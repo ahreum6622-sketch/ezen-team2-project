@@ -1,0 +1,92 @@
+/* 공통 스타일 — 팀장만 수정. 각자 페이지에서는 아래 변수를 가져다 쓴다. */
+:root {
+  --color-primary: #222222;   /* 브랜드 메인 컬러 (확정되면 변경) */
+  --color-point: #e5533d;     /* 포인트 컬러 */
+  --color-bg: #ffffff;
+  --color-text: #222222;
+  --color-line: #e5e5e5;
+  --font-base: 'Pretendard', sans-serif;
+  --app-width: 480px;         /* 모바일 웹 최대 폭: PC에서 봐도 가운데 이 폭으로 보인다 */
+  --header-height: 56px;
+  --side-padding: 20px;
+}
+
+body {
+  font-family: var(--font-base);
+  color: var(--color-text);
+  background: #f2f2f2;
+}
+
+/* 모든 페이지 내용은 이 폭 안에서. 각자 페이지의 main 에 class="app" 을 붙인다 */
+.app {
+  max-width: var(--app-width);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding-top: var(--header-height);
+  background: var(--color-bg);
+}
+
+/* ---------- 공통 헤더 ---------- */
+.gnb {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: var(--app-width);
+  height: var(--header-height);
+  padding: 0 var(--side-padding);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-line);
+}
+.gnb-logo { font-size: 18px; font-weight: 700; }
+.gnb-toggle { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 32px; height: 32px; }
+.gnb-toggle span { display: block; height: 2px; background: var(--color-text); transition: transform .3s, opacity .3s; }
+.is-menu-open .gnb-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.is-menu-open .gnb-toggle span:nth-child(2) { opacity: 0; }
+.is-menu-open .gnb-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- 공통 메뉴 (오른쪽에서 열리는 패널) ---------- */
+.gnb-menu {
+  position: fixed;
+  top: var(--header-height);
+  right: max(0px, calc((100vw - var(--app-width)) / 2));
+  z-index: 99;
+  width: 75%;
+  max-width: calc(var(--app-width) * .75);
+  height: calc(100vh - var(--header-height));
+  padding: 24px var(--side-padding);
+  background: var(--color-bg);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .3s, visibility .3s;
+}
+.is-menu-open .gnb-menu { transform: translateX(0); visibility: visible; }
+.gnb-link { display: block; padding: 14px 0; font-size: 17px; border-bottom: 1px solid var(--color-line); }
+.gnb-link.is-active { color: var(--color-point); font-weight: 700; }
+.gnb-dim {
+  position: fixed;
+  inset: var(--header-height) 0 0 0;
+  z-index: 98;
+  background: rgba(0, 0, 0, .4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s, visibility .3s;
+}
+.is-menu-open .gnb-dim { opacity: 1; visibility: visible; }
+.is-menu-open { overflow: hidden; }
+
+/* ---------- 공통 푸터 ---------- */
+.site-footer {
+  max-width: var(--app-width);
+  margin: 0 auto;
+  padding: 32px var(--side-padding);
+  font-size: 13px;
+  color: #888888;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-line);
+}
