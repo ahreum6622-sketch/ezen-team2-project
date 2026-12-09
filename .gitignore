@@ -1,0 +1,23 @@
+# 운영체제가 만드는 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 에디터 설정
+.vscode/
+.idea/
+
+# 올리지 않는 큰 원본 파일 (구글 드라이브에 둔다)
+*.psd
+*.ai
+*.fig
+*.mp4
+*.mov
+*.zip
+
+# 임시 파일
+*.tmp
+~$*
+
+# 각자 개인 정보 (AI가 만듦, 올리지 않음)
+*.local.md
