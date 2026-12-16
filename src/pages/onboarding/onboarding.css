@@ -1,0 +1,57 @@
+.onb { min-height: 100dvh; display: flex; flex-direction: column; background: radial-gradient(120% 45% at 50% 0%, #4a4f63 0%, #1c1e27 45%, #000 100%); }
+.onb.reveal { background: radial-gradient(120% 60% at 50% 0%, var(--top) 0%, var(--bg) 70%); }
+.onb-head { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--side) 0; }
+.onb-back { width: 36px; height: 36px; display: grid; place-items: center; }
+.onb-count { font-size: 15px; color: rgba(255, 255, 255, 0.5); }
+.onb-skip { min-width: 36px; min-height: 36px; font-size: 15px; color: #fff; }
+.onb-dots { display: flex; gap: 6px; }
+.onb-dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); transition: width 0.3s; }
+.onb-dots span.on { width: 18px; background: #fff; }
+.onb-dots span.done { background: var(--point-line); }
+.onb-body { flex: 1; display: flex; flex-direction: column; padding: 28px var(--side) 0; }
+.onb-title { font-size: 26px; font-weight: 700; line-height: 1.35; }
+.onb-title.center, .onb-desc.center { text-align: center; }
+.onb-desc { margin-top: 8px; font-size: 14px; color: var(--point-tint); line-height: 1.5; }
+.onb-countries { margin-top: 24px; display: grid; gap: 8px; }
+.onb-country { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid transparent; text-align: left; }
+.onb-country.on { background: color-mix(in srgb, var(--point) 35%, transparent); border-color: var(--point-line); }
+.onb-code { width: 40px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 6px; background: rgba(255, 255, 255, 0.1); font-family: var(--font-cond); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; }
+.onb-cname { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.onb-cname b { font-size: 15px; }
+.onb-cname small { font-size: 12px; color: var(--text-2); }
+.onb-radio { width: 22px; height: 22px; border-radius: 11px; border: 1.5px solid rgba(255, 255, 255, 0.3); display: grid; place-items: center; }
+.onb-country.on .onb-radio { background: var(--point-line); border-color: var(--point-line); color: #0b0a10; }
+.onb-cta { margin-top: auto; padding: 24px 0 calc(28px + env(safe-area-inset-bottom)); }
+.onb-cta .btn { min-height: 54px; border-radius: 16px; font-size: 16px; }
+.onb-cta .btn:disabled { opacity: 0.35; cursor: default; }
+
+/* 팀 선택 (첨부 시안 기준) */
+.onb-teamstep { padding-top: 40px; }
+.onb-teamstep .onb-title { font-size: 34px; }
+.onb-teamstep .onb-desc { color: #a3a6b4; font-size: 17px; margin-top: 12px; }
+.onb-teams { margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 12px; }
+.onb-team { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 15px; color: #a3a6b4; text-align: center; line-height: 1.3; }
+.onb-team-logo { width: 100%; max-width: 126px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12); transition: background 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.onb-team-logo .team-logo { opacity: 0.55; filter: grayscale(1); transition: opacity 0.2s, filter 0.2s; }
+.onb-team:hover .onb-team-logo .team-logo { opacity: 0.7; }
+.onb-team.on { color: #fff; }
+.onb-team.on .onb-team-logo { background: radial-gradient(circle, color-mix(in srgb, var(--tc) 45%, transparent), color-mix(in srgb, var(--tc) 18%, transparent)); border-color: var(--tc); box-shadow: 0 0 24px color-mix(in srgb, var(--tc) 45%, transparent); }
+.onb-team.on .onb-team-logo .team-logo { opacity: 1; filter: none; }
+.onb-none { margin-top: 40px; width: 100%; min-height: 66px; border-radius: 33px; border: 1px solid rgba(255, 255, 255, 0.35); font-size: 18px; font-weight: 700; color: #fff; }
+.onb-none.on { border-color: #fff; background: rgba(255, 255, 255, 0.1); }
+.onb-none-desc { margin-top: 14px; text-align: center; font-size: 14px; color: #a3a6b4; }
+.onb-apply { width: 100%; min-height: 74px; border-radius: 37px; background: #1d1e22; border: 1px solid rgba(255, 255, 255, 0.14); font-size: 20px; font-weight: 700; color: #fff; }
+.onb-apply:not(:disabled):hover { background: #26272c; }
+.onb-apply:disabled { color: rgba(255, 255, 255, 0.4); cursor: default; }
+
+/* 팀 선택 연출 */
+.onb-reveal { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0 var(--side); overflow: hidden; }
+.onb-beams { position: absolute; inset: 0; pointer-events: none; }
+.onb-beams i { position: absolute; top: -10%; width: 140px; height: 80%; background: linear-gradient(180deg, var(--point-line), transparent); opacity: 0.35; filter: blur(14px); transform-origin: top center; animation: beam 3s ease-in-out infinite alternate; }
+.onb-beams i:first-child { left: 8%; transform: rotate(-18deg); }
+.onb-beams i:last-child { right: 8%; transform: rotate(18deg); animation-delay: -1.5s; }
+@keyframes beam { to { opacity: 0.6; } }
+.onb-badge { margin-top: 22vh; width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 80px var(--point); animation: pop 0.6s cubic-bezier(.2,1.4,.4,1) both; margin-bottom: 32px; }
+.onb-penta { font-family: var(--font-num); font-style: italic; font-size: 64px; color: var(--point-line); }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.onb-reveal .onb-cta { width: 100%; }

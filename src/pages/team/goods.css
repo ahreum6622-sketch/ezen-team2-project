@@ -1,0 +1,53 @@
+.gd { padding-bottom: 120px; background: #000; min-height: 100dvh; }
+.gd-img { position: relative; height: 470px; background: #fff; overflow: hidden; }
+.gd-img .pagehead { position: absolute; left: 0; right: 0; top: 0; z-index: 3; }
+.gd-img .pagehead-btn.round { background: rgba(0, 0, 0, 0.35); }
+.gd-img-art { position: absolute; inset: 70px 40px 60px; transition: transform 0.3s; }
+.gd-img-art svg { width: 100%; height: 100%; }
+.gd-img-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+.gd-img-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #111; font-size: 13px; font-weight: 700; }
+.gd-img-soon { position: absolute; left: var(--side); bottom: 26px; display: flex; flex-direction: column; color: var(--point-ink); }
+.gd-img-soon b { font-size: 12px; }
+.gd-img-soon small { font-size: 12px; font-weight: 500; }
+.gd-pager { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 6px; }
+.gd-pager button { width: 6px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.3); }
+.gd-pager button.on { width: 18px; background: #111; }
+
+.gd-info { padding: 24px var(--side) 0; display: flex; flex-direction: column; gap: 24px; }
+.gd-info > * + * { border-top: 1px solid #2a2a2e; padding-top: 24px; }
+.gd-title small { font-size: 12px; font-weight: 500; color: #8e8e93; }
+.gd-title h1 { margin-top: 6px; font-size: 22px; font-weight: 700; line-height: 1.35; }
+.gd-title p { margin-top: 6px; display: flex; align-items: baseline; gap: 8px; }
+.gd-title p b { font-size: 24px; }
+.gd-title p b.muted { color: #8e8e93; }
+.gd-title p small { font-size: 12px; color: #8e8e93; }
+.gd-sec { display: flex; flex-direction: column; gap: 12px; }
+.gd-sec h2 { font-size: 16px; font-weight: 700; }
+.gd-sec-head { display: flex; align-items: baseline; justify-content: space-between; }
+.gd-sec-head small { font-size: 12px; font-weight: 500; color: #8e8e93; }
+.gd-chips { display: flex; gap: 8px; }
+.gd-chips.wrap { flex-wrap: wrap; }
+.gd-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 41px; padding: 0 14px; border-radius: 12px; background: #161618; border: 1px solid rgba(255, 255, 255, 0.08); font-size: 14px; font-weight: 500; color: #c7c7cc; }
+.gd-chip.out { color: #48484a; background: rgba(22, 22, 24, 0.6); }
+.gd-chip.on { background: color-mix(in srgb, var(--point) 18%, transparent); border-color: var(--point); color: #f5f5f7; font-weight: 700; }
+.gd-help { font-size: 12px; color: #8e8e93; line-height: 1.5; }
+.gd-dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.gd-dl > div { display: flex; gap: 12px; }
+.gd-dl dt { width: 64px; flex: none; font-size: 13px; font-weight: 500; color: #8e8e93; }
+.gd-dl dd { margin: 0; font-size: 13px; color: #d1d1d6; }
+.gd-count { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: color-mix(in srgb, var(--point) 12%, transparent); border: 1px solid color-mix(in srgb, var(--point) 50%, transparent); }
+.gd-dday { width: 64px; height: 64px; flex: none; border-radius: 32px; background: var(--point); display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+.gd-count b { display: block; font-size: 16px; }
+.gd-count > div span { display: block; font-size: 13px; font-weight: 500; color: #d1d1d6; margin-top: 3px; }
+.gd-count small { display: block; font-size: 12px; color: #8e8e93; margin-top: 3px; }
+.gd-fold { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+.gd-fold small { font-size: 13px; font-weight: 500; color: #8e8e93; }
+.gd-sample { font-size: 11px; color: #8e8e93; }
+.gd-info > .gd-sample { border-top: 0; padding-top: 0; }
+
+.gd-cta { position: fixed; left: 50%; bottom: 0; z-index: 30; width: 100%; max-width: var(--app-width); transform: translateX(-50%); display: flex; gap: 10px; padding: 24px var(--side) calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, #000 40%); }
+.gd-like { width: 54px; height: 54px; flex: none; border-radius: 27px; border: 1px solid rgba(255, 255, 255, 0.2); display: grid; place-items: center; }
+.gd-like.on { color: var(--point-line); }
+.gd-like.on svg { fill: currentColor; }
+.gd-main { flex: 1; min-height: 54px; border-radius: 27px; background: var(--point); display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; font-weight: 700; color: #fff; }
+.gd-main.done { background: transparent; border: 1px solid rgba(255, 255, 255, 0.25); }

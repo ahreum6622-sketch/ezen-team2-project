@@ -1,0 +1,28 @@
+.notice { min-height: 100dvh; padding-bottom: 40px; }
+.notice-head { display: flex; align-items: center; gap: 6px; padding: 14px var(--side) 18px 14px; }
+.notice-head button { display: grid; place-items: center; width: 24px; height: 32px; color: #fff; }
+.notice-head h1 { font-size: 24px; font-weight: 700; }
+.notice-filter { scroll-padding-left: var(--side); gap: 12px; padding-top: 6px; padding-bottom: 14px; border-bottom: 1px solid #292929; }
+.notice-f { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #8a8a8e; }
+.notice-f-circle { width: 50px; height: 50px; border-radius: 25px; background: color-mix(in srgb, var(--point) 22%, #1c1b24); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; border: 1px solid transparent; }
+.notice-f.on { color: #fff; font-weight: 700; }
+.notice-f.on .notice-f-circle { border: 2px solid #fff; background: #111; }
+.notice-body { padding: 24px var(--side) 0; }
+.notice-main { display: flex; flex-direction: column; gap: 16px; margin-bottom: 8px; }
+.notice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.notice-tile { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.notice-tile b { font-size: 16px; line-height: 1.35; }
+.notice-tile small, .notice-row small { font-size: 12px; color: var(--text-2); }
+.notice-thumb { position: relative; display: block; width: 96px; height: 64px; border-radius: 0; flex: none; overflow: hidden; object-fit: cover; }
+.notice-faces { position: absolute; inset: 4px 0 0; display: flex; justify-content: center; }
+.notice-faces img { width: 40%; height: 100%; object-fit: cover; object-position: top; margin: 0 -6%; }
+.notice-faces img:last-child { z-index: 1; }
+.notice-thumb.big { width: 100%; height: auto; aspect-ratio: 3 / 2; margin-bottom: 2px; }
+.notice-thumb-logo { position: absolute; right: 4px; bottom: 4px; z-index: 2; padding: 2px; border-radius: 50%; background: rgba(0,0,0,0.45); display: grid; }
+.notice-list li { border-top: 1px solid #292929; }
+.notice-row { width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px 0; text-align: left; }
+.notice-row-text { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.notice-row b { font-size: 16px; }
+.notice-open { padding: 0 0 16px; font-size: 14px; line-height: 1.6; color: #d1d1d6; }
+.notice-empty { padding: 40px 0; text-align: center; color: var(--text-2); font-size: 14px; }
+.notice-foot { margin-top: 20px; font-size: 11px; color: var(--text-3); }

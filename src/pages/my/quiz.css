@@ -1,0 +1,11 @@
+.qz { min-height: 100dvh; }
+.qz-body { padding: 30px var(--side); display: flex; flex-direction: column; gap: 18px; }
+.qz-body.result { align-items: center; text-align: center; }
+.qz-step { font-size: 13px; font-weight: 700; color: var(--point-tint); }
+.qz-body h1 { font-size: 24px; line-height: 1.4; }
+.qz-answers { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.qz-answers button { min-height: 60px; padding: 14px 18px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.08); text-align: left; font-size: 15px; line-height: 1.4; }
+.qz-answers button:hover { border-color: var(--point-line); }
+.qz-desc { font-size: 13px; color: var(--text-2); }
+.qz-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.qz-actions .btn { min-height: 52px; }

@@ -1,0 +1,41 @@
+/* 하단 메뉴바 */
+.tabbar {
+  position: fixed; left: 50%; bottom: 0; z-index: 40;
+  width: 100%; max-width: var(--app-width); transform: translateX(-50%);
+  display: flex; padding: 0 12px env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.tabbar-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding-bottom: 12px; min-height: var(--tab-h);
+  color: var(--text-2); font-size: 11px; font-weight: 500;
+}
+.tabbar-ind { width: 26px; height: 3px; border-radius: 2px; margin-bottom: 6px; background: transparent; }
+.tabbar-item.on { color: #fff; font-weight: 700; }
+.tabbar-item.on .tabbar-ind { background: var(--point-line); }
+
+/* 상단바 */
+.topbar { display: flex; align-items: center; gap: 16px; padding: 14px var(--side) 8px; min-height: 56px; }
+.topbar-title { flex: 1; font-size: 24px; font-weight: 700; }
+.topbar-small { flex: 1; font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
+.top-icons { display: flex; gap: 10px; }
+.top-icon { position: relative; width: 36px; height: 36px; display: grid; place-items: center; color: #fff; }
+.top-icon-dot { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 2px var(--bg); }
+
+/* 상세 화면 머리 */
+.pagehead { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px var(--side) 8px; min-height: 60px; }
+.pagehead-title { flex: 1; text-align: center; font-size: 16px; font-weight: 700; }
+.pagehead-btn { width: 36px; height: 36px; flex: none; display: grid; place-items: center; color: #fff; }
+.pagehead-btn.round { border-radius: 18px; background: rgba(255, 255, 255, 0.08); }
+
+/* 세그먼트 */
+.segment {
+  display: flex; gap: 4px; padding: 4px; margin: 0 var(--side);
+  background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;
+}
+.segment-item { flex: 1; min-height: 36px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-2); }
+.segment-item.on { background: var(--point); color: #fff; font-weight: 700; }
+.segment.small { display: inline-flex; margin: 0; border-radius: 12px; border-color: rgba(255, 255, 255, 0.08); padding: 3px; }
+.segment.small .segment-item { flex: none; min-height: 28px; padding: 0 12px; border-radius: 9px; font-size: 12px; }

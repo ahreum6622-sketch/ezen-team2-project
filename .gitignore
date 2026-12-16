@@ -21,3 +21,7 @@ desktop.ini
 
 # 각자 개인 정보 (AI가 만듦, 올리지 않음)
 *.local.md
+
+# 리액트(Vite) 설치·빌드 결과 (각자 npm install / npm run build 로 만들어짐)
+node_modules/
+dist/
