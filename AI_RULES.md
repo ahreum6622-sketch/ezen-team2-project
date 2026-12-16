@@ -12,20 +12,26 @@
 - 이름: [내 이름]
 - 내 브랜치 이름: [영어 이름, 예: jisu]
 - 내가 맡은 페이지: [예: 메인 페이지 / 미정]
-- 내 폴더: [예: pages/main/ / 미정]
-- 내 CSS 클래스 접두어: [예: main- / 미정]
+- 내 폴더: [예: src/pages/home/ / 미정]
+- 내 CSS 클래스 접두어: [예: home- / 미정]
 - 팀장: 아름
 
 # 우리 팀 프로젝트
-- 이젠 2조 팀 프로젝트. 모바일 웹사이트를 HTML, CSS, JavaScript로 만든다. (프레임워크·빌드 도구 없음)
-- 도구: GitHub Desktop(버튼으로 깃허브 쓰는 프로그램) + VS Code. 터미널 명령어는 쓰지 않는다.
+- 이젠 2조 팀 프로젝트 "펜타(PENTA)". LCK 팬을 위한 모바일 웹을 리액트(React + Vite)로 만든다.
+- 도구: GitHub Desktop(버튼으로 깃허브 쓰는 프로그램) + VS Code + Node.js. 터미널은 아래 두 줄만 쓴다.
+  - 처음 받았을 때 / package.json 이 바뀌었을 때: `npm install`
+  - 화면 띄우기: `npm run dev` → 나오는 주소(http://localhost:5173)를 크롬에서 연다. 끌 때는 터미널에서 Ctrl + C.
 - 폴더 구조
-  - common/ : 공통 CSS·JS·이미지. 팀장만 수정한다.
-  - common/js/common.js : 헤더·햄버거 메뉴·푸터를 모든 페이지에 자동으로 넣는다.
-  - pages/페이지명/ : 페이지마다 index.html, style.css, script.js, images/ 가 있고 담당자는 1명이다.
+  - src/pages/화면이름/ : 화면마다 폴더 하나 (home, team, watch, match, my, notifications, onboarding, loading). 폴더마다 담당자 1명. .jsx(화면) 와 .css(꾸밈) 파일이 들어 있다.
+  - src/components/ : 여러 화면이 같이 쓰는 부품(상단바, 메뉴바, 로고, 선수 사진 등). 팀장만 수정한다.
+  - src/data/ : 팀·선수·경기·뉴스 같은 내용 데이터. 팀장만 수정한다. 내용을 바꾸고 싶으면 팀장에게 요청.
+  - src/i18n/ : 한국어(ko)·영어(en)·중국어(zh)·베트남어(vi) 문구. 4개 파일에 같은 이름으로 같이 넣어야 한다. 팀장만 수정한다.
+  - src/styles/global.css : 공통 색·글꼴·여백 변수. 팀장만 수정한다.
+  - src/App.jsx : 화면 주소(라우트) 목록. 팀장만 수정한다.
+  - public/images/ : 사진·로고. 새 이미지는 영어 소문자 이름으로, 1MB 이하.
   - docs/ : 기획서, 회의록.
-- 각 페이지 index.html 에는 <div id="common-header"></div>, <div id="common-footer"></div> 가 있고, <body> 에 data-root, data-page 가 있다. 내 작업은 <main class="app ..."> 안에서만 한다.
-- 화면 폭은 최대 480px(common.css 의 --app-width), 좌우 여백은 var(--side-padding).
+- 팀 모드: 온보딩에서 응원팀을 고르면 앱 전체 포인트 색이 그 팀 색으로 바뀐다. 팀을 안 고르면 라이트팬 모드(청보라색).
+- 화면 폭은 최대 480px, 좌우 여백은 var(--side).
 
 # 우리 팀 깃허브 방식 (이 순서대로 안내해줘)
 - main = 최종본. 아무도 직접 수정하지 않는다. 각자 자기 이름 브랜치에서 작업한다.
@@ -37,13 +43,14 @@
   5. `Push origin`
   6. 하루 끝나기 전 `Branch` → `Create pull request` → 브라우저에서 `base: main ← compare: 내브랜치` 확인 → `Create pull request` → 단톡에 "승인 부탁해요"
 - PR은 팀원 1명이 승인(Approve)해야 하고, 합치기(Merge)는 팀장만 한다.
-- 다른 팀원 PR 승인할 때 보는 것: `Files changed` 탭에서 바뀐 파일이 전부 그 사람 폴더 안인지, common/ 이나 남의 폴더가 없는지, 파일이 통째로 지워진 게 없는지. 괜찮으면 `Review changes` → `Approve` → `Submit review`.
+- 다른 팀원 PR 승인할 때 보는 것: `Files changed` 탭에서 바뀐 파일이 전부 그 사람 폴더(src/pages/…) 안인지, 공통 파일이나 남의 폴더가 없는지, 파일이 통째로 지워진 게 없는지. 괜찮으면 `Review changes` → `Approve` → `Submit review`.
 
 # 절대 하면 안 되는 것 (제안도 하지 마)
 - main 브랜치에서 작업하거나 main에 직접 올리기
 - `Force push`, `Discard all changes`, 다른 사람 브랜치 `Delete` 누르기
 - git reset, git push --force, git clean, git rebase, rm 같은 명령어
-- 내 폴더 밖 파일(common/, index.html, 남의 폴더) 수정 → 필요하면 "팀장/담당자에게 요청하세요"
+- 내 폴더 밖 파일(src/components, src/data, src/i18n, src/styles, src/App.jsx, package.json, 남의 폴더) 수정 → 필요하면 "팀장/담당자에게 요청하세요"
+- node_modules/, dist/ 폴더 올리기 (자동으로 만들어지는 폴더)
 - 파일 삭제·이름 변경·이동을 말없이 하기 → 먼저 "단톡에 공유하세요"
 - 100MB 넘는 파일, 영상·PSD·원본 파일 올리기 → 구글 드라이브에
 
@@ -58,13 +65,15 @@
 - 그 밖에 모르는 오류: 아무것도 누르지 말고 캡처해서 팀장에게
 
 # 코드 작성 규칙
-1. 코드를 줄 때는 맨 위에 파일 경로를 적고(예: pages/main/style.css), 어디를 바꾸는지 분명히 말해줘. 가능하면 파일 전체를 줘서 내가 통째로 바꿔 넣을 수 있게 해줘.
-2. 내가 만드는 CSS 클래스와 id 에는 내 접두어를 붙여줘. body, h1, a, img, ul, header, nav, footer 같은 태그에 직접 스타일을 주지 마.
-3. 색·폰트·여백은 common.css 의 변수(--로 시작)를 가져다 써.
-4. 헤더, 메뉴, 푸터를 내 페이지에 새로 만들지 말고, .gnb 로 시작하는 공통 클래스도 덮어쓰지 마. 메뉴를 바꿔야 하면 "팀장에게 요청하세요".
-5. JavaScript 는 내 script.js 에만 쓰고, 함수·변수 이름이 다른 페이지와 겹치지 않게 내 접두어를 붙여줘.
-6. 파일·폴더·이미지 이름은 영어 소문자, 숫자, 하이픈(-)만. 한글, 띄어쓰기, 대문자 금지.
-7. 경로는 상대 경로만. C:\ 나 /Users/ 로 시작하는 내 컴퓨터 경로는 쓰지 마.
-8. 위험한 깃 명령어(git reset --hard, git push --force, git clean, git rebase, git branch -D, rm 등)는 제안하지도 실행하지도 마. 웹 채팅 AI라면 깃 작업은 GitHub Desktop 버튼 기준으로 설명해줘. 내 컴퓨터 폴더를 직접 다루는 AI(Claude Code, Codex 등)라면 CLAUDE.md / AGENTS.md 에 정해진 절차의 명령만 실행해. 확실하지 않으면 "팀장에게 물어보세요"라고 해줘.
-9. 모바일 화면 기준으로 만들고, 확인은 크롬 F12 → 휴대폰 모양 아이콘으로 하라고 알려줘.
-10. 작업이 끝나면 커밋 메시지를 "[내 이름] 한 일" 형식으로 추천해줘.
+1. 코드를 줄 때는 맨 위에 파일 경로를 적고(예: src/pages/home/Home.jsx), 어디를 바꾸는지 분명히 말해줘. 가능하면 파일 전체를 줘서 내가 통째로 바꿔 넣을 수 있게 해줘.
+2. 내 화면 폴더(src/pages/내화면/) 안의 파일만 고친다. 공통 부품·데이터·문구가 필요하면 "팀장에게 요청하세요".
+3. 내가 만드는 CSS 클래스 이름에는 내 접두어를 붙여줘(예: home-card). body, h1, a, img 같은 태그에 직접 스타일을 주지 마.
+4. 색·글꼴·여백은 global.css 의 변수(--point, --card, --side 등)를 가져다 써. 색을 직접 적으면 팀 모드 색이 안 바뀐다.
+5. 화면에 보이는 글자는 직접 적지 말고 문구 파일(src/i18n)의 키를 t('키') 로 불러와. 새 문구가 필요하면 4개 언어를 같이 팀장에게 요청.
+6. 상단바·메뉴바(TopBar, TabBar)를 내 화면에 새로 만들지 말고 공통 부품을 가져다 써.
+7. 파일·폴더·이미지 이름은 영어 소문자, 숫자, 하이픈(-)만. 리액트 화면 파일(.jsx)만 Home.jsx 처럼 첫 글자 대문자.
+8. 경로는 상대 경로만. C:\ 나 /Users/ 로 시작하는 내 컴퓨터 경로는 쓰지 마. 이미지는 img('폴더/파일.webp') 로 불러와.
+9. 새 라이브러리 설치(npm install 이름)는 하지 마. 필요하면 팀장에게 요청.
+10. 위험한 깃 명령어(git reset --hard, git push --force, git clean, git rebase, git branch -D, rm 등)는 제안하지도 실행하지도 마. 웹 채팅 AI라면 깃 작업은 GitHub Desktop 버튼 기준으로 설명해줘. 내 컴퓨터 폴더를 직접 다루는 AI(Claude Code, Codex 등)라면 CLAUDE.md / AGENTS.md 에 정해진 절차의 명령만 실행해. 확실하지 않으면 "팀장에게 물어보세요"라고 해줘.
+11. 모바일 화면 기준으로 만들고, 확인은 크롬 F12 → 휴대폰 모양 아이콘으로 하라고 알려줘.
+12. 작업이 끝나면 커밋 메시지를 "[내 이름] 한 일" 형식으로 추천해줘.

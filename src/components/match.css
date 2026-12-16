@@ -1,0 +1,29 @@
+/* 경기 한 줄 */
+.mrow { display: flex; align-items: center; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line-2); }
+.mrow:first-child { border-top: 1px solid var(--line-2); }
+.mrow-state { width: 52px; flex: none; display: flex; align-items: center; }
+.mrow-time { font-size: 13px; font-weight: 500; color: #fff; }
+.mrow-done { font-size: 13px; color: var(--text-2); }
+.mrow-team { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mrow-team.a { justify-content: flex-end; }
+.mrow-team b { font-size: 15px; font-weight: 700; }
+.mrow-team.dim { color: #828282; }
+.mrow-score { width: 64px; flex: none; text-align: center; font-size: 24px; color: #fff; }
+.mrow-score.dim { color: #828282; }
+.mrow-score.vs { font-size: 18px; color: var(--text-2); }
+
+/* 경기 카드 */
+.mcard { display: block; padding: 20px 22px; background: var(--card); border-radius: 24px; }
+.mcard-top { display: flex; align-items: center; justify-content: space-between; }
+.mcard-time { font-size: 16px; font-weight: 700; color: var(--text-soft); }
+.mcard-live { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 59, 92, 0.14); color: #ff3b5c; font-size: 11px; font-weight: 700; }
+.mcard-replay { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); color: var(--point-tint); font-size: 11px; font-weight: 700; }
+.mcard-alert { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border-radius: 10px; font-size: 11px; color: var(--text-2); }
+.mcard-alert.on { color: #fff; background: var(--point); }
+.mcard-body { display: flex; align-items: center; margin-top: 18px; }
+.mcard-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; text-align: center; }
+.mcard-team.lose { opacity: 0.4; }
+.mcard-score { display: flex; align-items: center; gap: 10px; font-size: 40px; }
+.mcard-score i { font-style: normal; font-size: 24px; color: #4f4d58; }
+.mcard-score .sub { color: var(--text-soft); }
+.mcard-vs { font-size: 20px; color: #4f4d58; }
