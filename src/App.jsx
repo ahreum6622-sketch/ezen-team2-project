@@ -20,6 +20,10 @@ import MatchDetail from './pages/match/MatchDetail.jsx'
 import Notifications from './pages/notifications/Notifications.jsx'
 import My from './pages/my/My.jsx'
 import Quiz from './pages/my/Quiz.jsx'
+import Settings from './pages/my/Settings.jsx'
+import Terms from './pages/my/Terms.jsx'
+import Support from './pages/my/Support.jsx'
+import NotificationSettings from './pages/notifications/NotificationSettings.jsx'
 
 // 하단 메뉴바가 보이는 화면 (피그마 기준: 탭 메인 4개 + 팀 상세)
 const showTabOn = (path) => ['/home', '/team', '/watch', '/match'].includes(path) || /^\/team\/[^/]+$/.test(path)
@@ -62,8 +66,12 @@ function Shell() {
           <Route path="/match" element={<MatchMain />} />
           <Route path="/match/:matchId" element={<MatchDetail />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/notifications/settings" element={<NotificationSettings />} />
           <Route path="/my" element={<My />} />
           <Route path="/my/quiz" element={<Quiz />} />
+          <Route path="/my/settings" element={<Settings />} />
+          <Route path="/my/terms" element={<Terms />} />
+          <Route path="/my/support" element={<Support />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       )}

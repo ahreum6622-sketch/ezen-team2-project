@@ -1,67 +1,75 @@
-// 알림 센터: 받은 알림 모음 (누르면 해당 화면으로 이동, 읽음 처리)
+// 알림 (피그마 '알림 · 목록 (누르면 해당 화면)')
+// 알림 받기 스위치 · 오늘 받은 알림 · 이전 알림(전체·경기·굿즈·공지) · 오른쪽 위 톱니 → 알림 설정
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useApp } from '../../store.jsx'
-import { NOTIFICATIONS } from '../../data/notifications.js'
-import { PageHeader } from '../../components/Layout.jsx'
-import { TeamLogo } from '../../components/Visuals.jsx'
+import { notisFor } from '../../data/notifications.js'
+import { SubHeader, Switch } from '../../components/Layout.jsx'
+import { TeamLogo, img } from '../../components/Visuals.jsx'
 import Icon from '../../components/Icon.jsx'
+import { teamById } from '../../data/teams.js'
 import './notifications.css'
 
-const ICON = { match: 'match', ticket: 'ticket', goods: 'bag', notice: 'megaphone' }
-const FILTERS = ['all', 'match', 'ticket', 'goods', 'notice']
+const FILTERS = ['all', 'match', 'goods', 'notice']
 
 export default function Notifications() {
   const { state, set, t, L } = useApp()
   const nav = useNavigate()
   const [f, setF] = useState('all')
-  const list = NOTIFICATIONS.filter((n) => f === 'all' || n.type === f)
   const open = (n) => {
     set((s) => ({ readNoti: { ...s.readNoti, [n.id]: true } }))
     nav(n.to)
   }
-  const readAll = () => set({ readNoti: Object.fromEntries(NOTIFICATIONS.map((n) => [n.id, true])) })
-  const groups = [['today', t('noti.today')], ['week', t('noti.week')]]
-  return (
-    <main className="nt page-enter top-grad">
-      <PageHeader title={t('noti.title')} round={false} right={<button className="nt-readall" onClick={readAll}>{t('noti.readAll')}</button>} />
-      <div className="nt-filter h-scroll">
-        {FILTERS.map((k) => (
-          <button key={k} className={'chip' + (f === k ? ' on' : '')} onClick={() => setF(k)} aria-pressed={f === k}>{t(`noti.f.${k}`)}</button>
-        ))}
-      </div>
-      <div className="nt-body">
-        {groups.map(([g, label]) => {
-          const items = list.filter((n) => n.when === g)
-          if (!items.length) return null
-          return (
-            <section key={g}>
-              <h2 className="nt-group">{label}</h2>
-              <ul>
-                {items.map((n) => {
-                  const unread = !state.readNoti[n.id]
-                  return (
-                    <li key={n.id}>
-                      <button className={'nt-item' + (unread ? ' unread' : '')} onClick={() => open(n)}>
-                        <span className="nt-icon"><Icon name={ICON[n.type]} size={20} /><span className="nt-team"><TeamLogo id={n.team} size={16} /></span></span>
-                        <span className="nt-text">
-                          <small>{t(`noti.f.${n.type}`)} · {n.time}</small>
-                          <b>{L(n.title)}</b>
-                          <span>{L(n.body)}</span>
-                        </span>
-                        {unread && <span className="nt-dot" aria-label={t('noti.unread')} />}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          )
-        })}
-        {!list.length && <p className="nt-empty">{t('noti.empty')}</p>}
-        <button className="nt-setting" onClick={() => nav('/my')}>
-          <Icon name="bell" size={16} /> {t('noti.settings')} ›
+  const md = (d) => new Intl.DateTimeFormat({ ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', vi: 'vi-VN' }[state.lang], { month: 'long', day: 'numeric' }).format(new Date(d + 'T12:00'))
+  const list = notisFor(state.teamId)
+  const today = list.filter((n) => n.when === 'today')
+  const past = list.filter((n) => n.when === 'past' && (f === 'all' || n.type === f))
+
+  const Item = ({ n }) => {
+    // 오늘 알림도 한 번 누르면(확인) 빨간 점이 사라지고 이전 알림과 같은 회색 카드가 돼요
+    const unread = n.when === 'today' && !state.readNoti[n.id]
+    const tm = n.team ? teamById(n.team) : null
+    return (
+      <li>
+        <button className={'nt-item' + (unread ? ' today' : '')} onClick={() => open(n)}>
+          <span className="nt-logo" style={{ background: tm ? tm.color : 'var(--point)' }}>{!tm ? <img src={img('chat/p-mark.svg')} alt="PENTA" /> : n.team === 't1' ? <img src={img('logos/t1-white.png')} alt={tm.abbr} /> : <TeamLogo id={n.team} size={22} />}</span>
+          <span className="nt-text"><b>{L(n.title)}</b><small>{L(n.body)}</small></span>
+          <span className="nt-when">
+            {n.when === 'today' ? t('noti.hoursAgo', { n: n.ago }) : md(n.date)}
+            {unread && <i className="nt-dot" aria-label={t('noti.unread')} />}
+          </span>
         </button>
+      </li>
+    )
+  }
+
+  return (
+    <main className="nt page-enter">
+      <SubHeader title={t('noti.title')} right={<Link to="/notifications/settings" className="subhead-back" aria-label={t('noti.settings')}><Icon name="settings" size={24} /></Link>} />
+      <div className="set-body nt-body">
+        <div className="set-card">
+          <div className="set-row">
+            <Icon name="bellFill" size={20} />
+            <span className="set-row-txt"><b className="nt-on">{t('noti.receive')}</b></span>
+            <Switch on={state.notifyOn} onChange={(v) => set({ notifyOn: v })} label={t('noti.receive')} />
+          </div>
+        </div>
+
+        <section className="nt-sec">
+          <h2>{t('noti.todayTitle')}</h2>
+          <ul>{today.map((n) => <Item key={n.id} n={n} />)}</ul>
+        </section>
+
+        <section className="nt-sec">
+          <h2>{t('noti.pastTitle')}</h2>
+          <div className="set-chips" role="tablist">
+            {FILTERS.map((k) => (
+              <button key={k} role="tab" aria-selected={f === k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{t(`noti.f.${k}`)}</button>
+            ))}
+          </div>
+          <ul>{past.map((n) => <Item key={n.id} n={n} />)}</ul>
+          {!past.length && <p className="nt-empty">{t('noti.empty')}</p>}
+        </section>
       </div>
     </main>
   )

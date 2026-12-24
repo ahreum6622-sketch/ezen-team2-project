@@ -30,7 +30,10 @@ const DEFAULT = {
   teamId: null, // null 이면 라이트 팬 (응원팀 없음)
   teamTheme: true, // 팀 테마 켜기/끄기
   timeMode: 'kst', // 'kst' 또는 'local'(내 시간)
-  notify: { match: true, ticket: true, goods: true, notice: false },
+  nickname: null, // 마이에 보이는 닉네임 (없으면 시안 예시 이름)
+  notifyOn: true, // 알림 받기 전체 켜기/끄기
+  notify: { start: true, result: true, schedule: true, release: true, restock: true, notice: false },
+  marketing: false, // 마케팅 정보 수신 동의
   alerts: {}, // 사용자가 누른 알림 신청 (경기·굿즈 id: true)
   readNoti: {}, // 읽은 알림
   likes: {}, // 찜한 굿즈
@@ -57,7 +60,8 @@ export function AppProvider({ children }) {
     } catch {
       /* 저장이 막힌 브라우저에서는 그냥 넘어가요 */
     }
-    document.documentElement.lang = state.lang === 'zh' ? 'zh-Hans' : state.lang
+    // 중국어: 홍콩·대만은 번체(zh-Hant), 그 밖은 간체(zh-Hans) → global.css 가 글꼴을 골라요
+    document.documentElement.lang = state.lang === 'zh' ? (['hk', 'tw'].includes(state.country) ? 'zh-Hant' : 'zh-Hans') : state.lang
   }, [state])
 
   const value = useMemo(() => {

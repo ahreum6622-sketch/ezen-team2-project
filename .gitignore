@@ -12,6 +12,8 @@ desktop.ini
 *.ai
 *.fig
 *.mp4
+# 단, 앱 화면에 직접 나오는 영상(온보딩 배경·워치 라이브)은 올린다 (팀장 결정 2026-12-24)
+!public/videos/*.mp4
 *.mov
 *.zip
 
