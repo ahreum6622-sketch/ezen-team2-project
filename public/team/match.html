@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=430">
+<title>경기 탭</title>
+<style>@font-face{font-family:BarlowC;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}@font-face{font-family:BarlowC;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:BarlowC;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}[data-pl]{cursor:pointer}
+/* 예정 경기 상세 히어로 (팀원 최신 시안: 카운트다운 없이 대진 + 알림) */
+.hero5{position:relative;background:#0c0c0c;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.hero5 .st{font-size:12px;line-height:1.3;color:#9f9f9f;font-weight:400;position:relative}
+.hmu5{height:auto;padding:32px 20px 32px}
+.mh{position:relative;width:390px;height:92px;margin-top:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.mh-t{display:flex;align-items:center;justify-content:center;gap:20px}
+.mh-t .mh-tm{flex:none;width:128px;justify-content:center}
+.mh-tm{display:flex;align-items:center;gap:8px}.mh-tm:last-child{flex-direction:row-reverse}
+.mh-tm b{font-size:24px;font-weight:600;line-height:1.3;color:#f5f5f5}
+.mh-sc{font-size:24px;font-weight:600;line-height:1.3;color:#6f6f6f}
+.mh-i{font-size:10px;font-weight:400;line-height:1.3;color:#6f6f6f}
+.hero5 .h5p{position:relative;margin-top:4px}
+.jwp .jt5 .jbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;filter:grayscale(1)}   /* 12-24 팀원 시안: 흑백 팀 사진 배경 (우리 선수 프로필 사진 5장으로 구성) */
+.jwp .jt5 .jdm{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.82) 64%,#000 86%)}
+.jwp .jsrc{position:relative;z-index:1;margin:6px 0 0;text-align:center;font-size:10px;line-height:1.3;color:#6f6f6f}
+.gbp7 .g7t{position:absolute!important;top:28px;font-family:Georgia,'Times New Roman',serif;font-size:9px;letter-spacing:.04em;color:#d9d9de}
+.gbp7 .g7t.l{left:76px}.gbp7 .g7t.r{right:24px}
+.gbp7 .g7b{position:absolute!important;top:84px;left:0;right:0;font-family:BarlowC,'Barlow Condensed',sans-serif;font-weight:800;font-size:76px;line-height:1;letter-spacing:-.01em;color:#f2f2f4}
+.gbp7 .g7b em{position:absolute;right:58px;top:-22px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:30px;color:rgba(235,235,240,.72);letter-spacing:0}
+.gbp7 .g7m{position:absolute!important;top:164px;font-family:Georgia,'Times New Roman',serif;font-size:8.5px;letter-spacing:.06em;color:#d9d9de}
+.gbp7 .g7m.l{left:70px}.gbp7 .g7m.r{right:66px}
+.gbp7 .g7l{position:absolute!important;top:186px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px}
+#pf .gbp7 .g7l img{height:22px!important;width:auto!important;max-width:44px;object-fit:contain;filter:brightness(0) invert(1)}
+#pf .gbp7 img.g7k{position:absolute;top:310px;left:50%;transform:translateX(-50%);height:24px!important;width:auto!important;filter:brightness(0) invert(1);opacity:.85}
+/* 12-24 코멘트 '여기 동일하게' (#phone): 하단 탭바를 팀원 시안과 같게 — 배경 #19161A · 윗선 없음 · 비활성 #6E6870 · 활성 팀 테마색, 홈 인디케이터 없음 */
+.tabbar{background:#19161a!important;box-shadow:none!important}.tabbar button{color:#6e6870!important}.tabbar button.on{color:#f5f5f5!important}/* 선택 탭 = 컬러 시스템 Text/Main */.hind{display:none!important}
+#pf .pfp>img.p27{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover;display:block}
+</style>
+<style>
+:root{color-scheme:dark;--pt:#e4002b;--ptx:#e4002b;--grad:rgba(200,23,43,.40);--tabon:#e8283c;--btn:#e4002b;--btnh:#e4002b}
+body[data-mode=gen]{--pt:#d4b780;--ptx:#d4b780;--grad:rgba(212,183,128,.32);--tabon:#d4b780;--btn:#d4b780;--btnh:#d4b780}
+body[data-mode=dk]{--pt:#0ec7b5;--ptx:#0ec7b5;--grad:rgba(14,199,181,.36);--tabon:#0ec7b5;--btn:#0ec7b5;--btnh:#0ec7b5}
+body[data-mode=none]{--pt:#48188d;--ptx:#a99bff;--grad:rgba(72,24,141,.55);--tabon:#a99bff;--btn:#7246e8;--btnh:#7246e8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;width:430px;height:932px;overflow:hidden;background:#0f0d0f}
+body{color:#f5f5f5;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",-apple-system,sans-serif;letter-spacing:-.02em;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none}
+button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #a99bff;outline-offset:2px}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:84px}.scroll::-webkit-scrollbar{display:none}
+.app{min-height:848px;background:#0f0d0f}.app.grad{background:linear-gradient(180deg,var(--grad) 0,rgba(0,0,0,0) 320px),#0f0d0f}.app.black{background:#000}
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:16px;font-weight:600}.sb svg{display:block}
+.topbar{height:56px;display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:0 20px}.topbar>span{display:flex}
+.bell{position:relative}.bell i{position:absolute;right:2px;top:2px;width:6px;height:6px;border-radius:3px;background:var(--btn)}
+.snav{display:flex;justify-content:space-between;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.snav button{width:80px;height:40px;font-size:14px;font-weight:500;color:#9f9f9f;position:relative}.snav button.on{color:#f5f5f5}
+.snav button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ptx)}
+.body{padding:20px 20px 40px;display:flex;flex-direction:column;gap:40px}
+.h{font-size:20px;font-weight:600;margin:0}.sec{display:flex;flex-direction:column;gap:16px}
+.logo{object-fit:contain;flex:none;display:block}.lgb{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}.lgb>.logo{flex:none}.tr .t .lgb{width:32px!important}/* 순위표: 로고 칸 폭 고정 → 팀명 시작 위치 정렬 */
+.tg{margin-bottom:-16px;display:inline-flex;padding:2px;border-radius:4px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);align-self:flex-start}
+.tg button{height:28px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;color:#6f6f6f}.tg button.on{background:var(--pt);color:#f5f5f5}
+.mycard{position:relative;height:216px;border-radius:8px;background:#19161a;overflow:hidden;padding:28px 24px}
+.mycard .l3d{position:absolute;right:22px;top:28px;width:180px;height:160px;perspective:900px}
+.l3d .halo{position:absolute;inset:20px;filter:blur(48px);opacity:.18}.l3d .halo i{position:absolute;inset:0}
+.l3d .floor{position:absolute;left:25%;right:25%;bottom:-14px;height:14px;border-radius:50%;background:rgba(255,255,255,.07);filter:blur(8px)}
+.l3d .spin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(6deg);animation:spin3d 9s ease-in-out infinite}
+.l3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.l3d img.f{filter:brightness(0) invert(1) drop-shadow(0 0 2px rgba(255,255,255,.25));backface-visibility:hidden}
+.l3d img.f.c{filter:drop-shadow(0 0 2px rgba(255,255,255,.2))}.l3d img.e.c{filter:brightness(.4) saturate(1.2)}.l3d img.e{filter:brightness(0) invert(.5)}
+.l3d .shine{position:absolute;inset:0;backface-visibility:hidden;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.7) 50%,transparent 58%) 0 0/300% 100% no-repeat;animation:shine 9s ease-in-out infinite}
+@keyframes spin3d{0%{transform:rotateX(6deg) rotateY(0)}55%,100%{transform:rotateX(6deg) rotateY(360deg)}}
+@keyframes shine{0%,58%{background-position:100% 0}74%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.l3d .spin{animation:none;transform:rotateY(-20deg)}.l3d .shine{animation:none}}
+.mycard .tn{font-size:20px;font-weight:600}.mycard .rk{position:absolute;left:24px;bottom:24px}.mycard .rk b{font-size:48px;font-weight:600;line-height:1.3}.mycard .rk span{font-size:20px;font-weight:600;margin-left:4px}.mycard .rk p{margin:6px 0 0;font-size:12px;color:#d0cbd0}
+.gt{display:flex;align-items:baseline;gap:6px}.gt b{font-size:24px;font-weight:800}.gt span{font-size:16px;font-weight:700;color:#a39ba1}
+.tbl-h,.tr{display:grid;grid-template-columns:21px minmax(0,1fr) 32px 28px 38px 44px;align-items:center;padding:0 4px;font-variant-numeric:tabular-nums}
+.tbl-h{font-size:12px;font-weight:500;color:#6f6f6f;height:32px}.tbl-h span:nth-child(n+3),.tr>span:nth-child(n+3){text-align:center}.tbl-h .wr{color:#9f9f9f;font-weight:700}
+.tr{height:56px;font-size:14px;font-weight:400;color:#9f9f9f}.tr .n{color:#6f6f6f;font-weight:500;text-align:center}.tr .ls{color:#6f6f6f}.tr .wr{font-weight:500;color:#f5f5f5}
+.tr .t{display:flex;align-items:center;gap:8px;margin-left:8px;font-size:16px;font-weight:500;color:#f5f5f5}.tr.me .t{color:var(--ptx)}
+.more{border-radius:4px;background:#191919;display:flex;align-items:center;justify-content:center;color:#a39ba1;width:100%}
+.more.l{background:rgba(255,255,255,.07);color:#f5f5f5}
+.chev{transition:transform .2s}.open .chev{transform:rotate(180deg)}
+.search{margin-bottom:-24px;height:48px;border-radius:8px;background:rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;padding:0 16px}
+.search input{flex:1;background:none;border:0;color:#f5f5f5;font:inherit;font-size:16px;outline:none;-webkit-user-select:text;user-select:text}.search input::placeholder{color:#6f6f6f}
+#q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.chips button{flex:none;height:32px;padding:0 14px;border-radius:4px;background:rgba(255,255,255,.07);color:#9f9f9f;font-size:12px;font-weight:500}.chips button.on{background:var(--pt);color:#fff}
+.strip{display:flex;flex-direction:column;gap:16px}.st{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500}
+.pcols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pc{display:flex;flex-direction:column;gap:4px;text-align:left}
+.pc b{font-size:12px;font-weight:500}.pc small{font-size:10px;color:#9f9f9f}.pc em{font-style:normal;font-size:12px;font-weight:500;color:var(--ptx)}
+.ph{position:relative;overflow:hidden;display:grid;place-items:center;color:rgba(255,255,255,.75);font-weight:700}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.top5{cursor:grab;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-20px;padding-right:20px}
+.t5{flex:none;width:140px;scroll-snap-align:start;background:#0c0c0c;border-radius:8px;padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.t5 .r{align-self:flex-start;font-size:24px;font-weight:600;line-height:1}.t5 .av{position:relative;width:96px;height:96px}
+.t5 .bd{position:absolute;right:-6px;bottom:-4px;width:32px;height:32px;border-radius:16px;background:#0c0c0c;display:grid;place-items:center}
+.t5 .nm b{display:block;font-size:20px;font-weight:600}.t5 .nm small{font-size:12px;color:#9f9f9f}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:12px;font-size:12px;background:var(--pt);color:#fff}.pill b{font-size:14px;font-weight:500}
+.pth,.ptr{display:grid;grid-template-columns:24px 36px minmax(0,1fr) 84px 52px;align-items:center;padding:0 8px}
+.pth{font-size:12px;font-weight:500;color:#9f9f9f;height:32px}.pth .pkh-r{grid-column:1/2}.pth .pkh-p{grid-column:2/4}.pth .pkh-c{grid-column:4/5;text-align:center;margin-right:12px}.pth .pkh-t{grid-column:5/6;text-align:center;color:#f5f5f5}
+.ptr{height:64px}.ptr .n{font-size:14px;font-weight:500;color:#9f9f9f}.ptr .ph{width:36px;height:36px;border-radius:50%;font-size:12px}
+.ptr .nm{margin-left:8px;margin-right:12px}.ptr .nm b{display:block;font-size:14px;font-weight:500}.ptr .nm small{display:block;margin-top:2px;font-size:12px;color:#9f9f9f}
+.ptr .tm{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#9f9f9f;text-align:center;margin-right:12px}.ptr .pt{text-align:center;font-size:16px;font-weight:500}
+.noday{min-height:380px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#6f6f6f}.empty{padding:28px 0;text-align:center;color:#6f6f6f;font-size:14px}
+.frow{display:flex;justify-content:space-between;align-items:center}.body>.frow{margin-bottom:-16px}
+.month{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:500}
+.tz{display:flex;padding:2px;border-radius:4px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.tz button{height:28px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;color:#6f6f6f}.tz button.on{background:var(--pt);color:#f5f5f5}
+.days{display:flex;gap:calc((100% - 308px)/6);padding:0 4px;overflow-x:auto;scrollbar-width:none;cursor:grab}.days::-webkit-scrollbar{display:none}
+.mwrap{position:relative}.mpop{position:absolute;top:36px;left:0;z-index:5;width:132px;max-height:264px;overflow:auto;background:#1c1c1c;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:4px 0;scrollbar-width:none}.mpop button{display:block;width:100%;text-align:left;padding:10px 14px;font-size:14px;color:#9f9f9f}.mpop button.on{color:#f5f5f5;font-weight:500}
+.day{flex:0 0 44px;width:44px;display:flex;flex-direction:column;align-items:center;gap:4px}.day small{font-size:12px;color:#6f6f6f}.day b{font-size:20px;font-weight:400;color:#6f6f6f;height:34px;padding-top:8px}.day i{width:4px;height:4px;border-radius:2px;background:transparent}
+.day.has b{color:#bdbdbd}.day.on b{color:#f5f5f5;font-weight:600}.day.on i{background:var(--ptx)}.day.on small{color:#f5f5f5;font-weight:500}
+.dt{font-size:16px;font-weight:500}
+.mc{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);border-radius:4px;padding:16px 20px;display:flex;flex-direction:column;gap:20px}
+.mc-top{display:flex;align-items:center;gap:8px;font-size:10px}.chip{padding:2px 6px;border-radius:4px;font-size:10px;background:rgba(255,255,255,.2)}.chip.live{background:#f00}
+.mc.mine{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pt) 45%,transparent)}
+.mu{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:40px;align-items:center;padding-bottom:6px}
+.mu .tm{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:12px;font-weight:500}.mu .tm.r{justify-content:flex-start}
+.mu .sc{position:relative;text-align:center}.mu .sc b{display:block;font-size:20px;font-weight:600;line-height:36px;white-space:nowrap}.mu .sc small{position:absolute;left:50%;top:34px;transform:translateX(-50%);font-size:10px;color:#6f6f6f;white-space:nowrap}
+.btns{display:flex;align-items:center;height:32px;border-radius:4px;background:var(--btn)}
+.btns button{flex:1;height:100%;font-size:12px;font-weight:500;line-height:1;display:flex;align-items:center;justify-content:center;color:#fff}
+.btns>span{width:1px;height:18px;background:rgba(255,255,255,.3)}
+.btns button svg{display:inline-block;width:14px;height:14px;margin:0 2px 0 -1.75px;vertical-align:-3px}
+.btns button svg[stroke]{stroke:currentColor}.btns button svg path[fill]{fill:currentColor}
+.tt{display:block;white-space:nowrap;flex:none;text-box:trim-both cap alphabetic}
+.more,.more.l,.shop a{height:48px;border-radius:4px;font-size:14px;font-weight:500;line-height:1;gap:2px;background:var(--btn);color:#fff}
+/* 12-24 펜타 원본과 동일: 공식 예매처는 어두운 칸 + 1px 테두리, 누를 때만 팀 색 */
+.shop a{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#f5f5f5;transition:background-color .15s,color .15s}.shop a:hover,.shop a:active{background:var(--btnh);color:#fff}
+.more svg,.shop a svg{display:block;flex-shrink:0;width:16px;height:16px}.shop a svg path,.shop a svg{stroke:currentColor}
+.tbody{padding:20px 20px 56px;display:flex;flex-direction:column;gap:40px}
+.nx-dd{position:absolute;top:16px;right:16px;padding:4px 8px;border-radius:4px;background:var(--pt);font-size:12px;font-weight:500;line-height:16px;color:#fff}
+.shops{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shop small{display:block;font-size:12px;color:#9f9f9f;margin-bottom:4px}
+.shop a{text-decoration:none;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.tl{display:flex;flex-direction:column}.tlr{display:grid;grid-template-columns:10px 44px minmax(0,1fr);gap:12px;width:100%;text-align:left}
+.rail{display:flex;flex-direction:column;align-items:center}.rail i{width:8px;height:8px;border-radius:4px;box-shadow:inset 0 0 0 1px #fff;margin-top:28px}.rail i.on{background:var(--ptx);box-shadow:none}
+.rail span{flex:1;width:1px;background:rgba(255,255,255,.14);margin-top:4px}.tlr:last-child .rail span{display:none}
+.tld{height:64px;display:flex;flex-direction:column;justify-content:center}.tld b{display:block;font-size:16px;font-weight:500}.tld small{font-size:10px;color:#9f9f9f}
+.tlc{height:64px;margin-bottom:12px;background:#0c0c0c;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px}
+.tlc .vs{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:#6f6f6f}.tlr.out .tlc .vs img{opacity:.4}
+.st-on{background:var(--pt);padding:4px 8px;border-radius:4px;font-size:12px;font-weight:500;color:#fff}.st-soon{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);padding:4px 8px;border-radius:4px;font-size:12px}.st-out{background:rgba(255,255,255,.08);color:#6f6f6f;padding:4px 8px;border-radius:4px;font-size:12px}
+.tkf{display:flex;gap:12px}.tkf button{font-size:12px;color:#6f6f6f}.tkf button.on{color:#f5f5f5;font-weight:500}
+.guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gd{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.gd .ic{width:60px;height:60px;border-radius:30px;background:rgba(255,255,255,.06);display:grid;place-items:center}.gd b{font-size:14px;font-weight:500}.gd small{font-size:10px;color:#9f9f9f}
+.dnav{height:48px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:0 12px}.dnav b{text-align:center;font-size:16px;font-weight:500}.dnav button{height:44px;font-size:24px;font-weight:600}
+.hero6{position:relative;background:#0c0c0c;overflow:hidden;display:grid;grid-template-columns:132px minmax(0,1fr) 132px;align-items:center;padding:40px 20px}
+.hx{position:relative;height:120px;display:flex;align-items:center;justify-content:center;padding-top:24px}
+.hx img{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:108px;height:65px;object-fit:contain;opacity:.35}
+.hx b{position:relative;font-family:BarlowC,sans-serif;font-weight:800;font-size:var(--fs,80px);white-space:nowrap;line-height:1;letter-spacing:0}
+.lg6{grid-column:1/-1;justify-self:center;font-size:12px;color:#9f9f9f;margin-bottom:20px}
+.hc6{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 4px}.hc6 small{font-family:BarlowC,sans-serif;font-weight:700;font-size:16px;color:#6f6f6f}
+.dt6{font-family:BarlowC,sans-serif;font-weight:700;font-size:24px;line-height:1.1;white-space:nowrap}.lv{font-size:12px;font-weight:600;color:#f00}
+.cd{grid-column:1/-1;display:flex;justify-content:center;align-items:flex-start;gap:6px;margin-top:12px}.cd span{display:flex;flex-direction:column;align-items:center;min-width:37px}.cd i{font-family:BarlowC,sans-serif;font-weight:400;font-style:normal;font-size:50px;line-height:41px;width:13px;text-align:center;color:rgba(255,255,255,.2)}
+.cd b{font-family:BarlowC,sans-serif;font-weight:600;font-size:50px;line-height:50px;font-variant-numeric:tabular-nums;color:#f5f5f5}.cd small{font-size:10px;line-height:13px;letter-spacing:-.02em;color:#6f6f6f}
+.hero6 .apill{grid-column:1/-1;justify-self:center;margin-top:20px}
+/* 12-24: 경기 상세 히어로 = 팀 메인 NEXT MATCH(Figma 2124:21788)와 같은 구성 — 라벨 →4→ 카운트다운 →20→ 로고 vs 로고 →20→ 알림 */
+.nm7{background:#0c0c0c;display:flex;flex-direction:column;align-items:center;padding:40px 20px}.nm7 .nmt{font-size:12px;line-height:15.6px;letter-spacing:-.02em;color:#6f6f6f}.nm7 .cd{margin-top:4px}.nm7 .nmu{display:flex;align-items:center;gap:12px;margin-top:20px;font-size:12px;color:#6f6f6f}.nm7 .nmp{margin-top:20px;width:auto;height:24px;padding:0 8px 0 6px;gap:4px;justify-content:center}.nm7 .nmp .tt{font-size:12px;line-height:15.6px}
+.apill{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;gap:2px;height:28px;width:60px;padding:0 0 0 12px;border-radius:100px;background:var(--pt);color:#f5f5f5;font-size:12px;white-space:nowrap}
+.apill svg{display:block;flex-shrink:0;width:14px;height:14px;margin-left:-1px}
+.apill.on{background:transparent;box-shadow:inset 0 0 0 1px var(--ptx);color:var(--ptx)}
+.dbody{background:#0c0c0c;padding:48px 20px;display:flex;flex-direction:column;gap:40px}
+.hr{display:flex;justify-content:space-between;align-items:center;padding:14px 0}.hr+.hr{border-top:1px solid #262626}
+.hlft{display:flex;align-items:center;gap:8px}.wl{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:4px;font-style:normal;font-size:12px;font-weight:500;flex:none}
+.wl.w{background:var(--pt);color:#fff}.wl.l{outline:1px solid rgba(255,255,255,.2);outline-offset:-.5px}
+.hr .d b{display:block;font-size:14px;font-weight:500}.hr .d small{font-size:12px;color:#6f6f6f}
+.hs{display:grid;grid-template-columns:28px 14px 6px 14px 28px;justify-items:center;align-items:center;column-gap:6px;font-size:18px}.hs img{object-fit:contain}
+.hs .w{font-weight:500;color:#f5f5f5}.hs .l{color:#6f6f6f}.hs .p{color:var(--ptx);font-weight:500}.hs i{font-style:normal;font-size:14px;color:#6f6f6f}
+.fm+.fm{border-top:1px solid #262626}.fm.open{background:rgba(255,255,255,.04);margin:0 -16px;padding:0 16px}
+.fs{width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 0}.fs .tn{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:500}
+.fs .rec{display:flex;align-items:center;gap:14px;color:#9f9f9f}.fs .cnt{display:flex;align-items:baseline;gap:2px;font-size:12px}.fs .cnt b{font-size:20px;font-weight:600;color:#f5f5f5;margin-left:6px}.fs .cnt b.dim{color:#6f6f6f}
+.fl{padding:0 0 4px;border-top:1px solid rgba(255,255,255,.08)}
+.lu-h{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid rgba(255,255,255,.12)}.lu-h div{height:62px;display:grid;place-items:center}
+.lu-c{display:grid;grid-template-columns:1fr 1px 1fr;padding:6px 0}.lu-c>span{background:rgba(255,255,255,.12)}
+.lp{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 0}.lu-c>div+span+div .lp{padding-left:16px}
+.lp .ph{width:44px;height:44px;border-radius:4px;font-size:13px}.lp b{display:block;font-size:16px;font-weight:400}.lp small{font-size:10px;color:#6f6f6f}
+.hb{display:flex;flex-direction:column;align-items:center;gap:8px}.hb .hmu{width:100%;padding:0 20px 18px}.hb .hmu .sc b{font-size:40px;line-height:44px}.hb .hmu .sc small{top:46px}.hb .hmu .tm{font-size:20px;font-weight:600}
+.dsec{padding:0 20px;display:flex;flex-direction:column;gap:40px}
+.jt5 .jtx{padding:40px 0 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.jt5 .jcup{font-family:BarlowC,sans-serif;font-weight:700;font-size:16px;line-height:1;color:#9f9f9f}
+.jt5 .jwn{font-family:BarlowC,sans-serif;font-weight:800;font-size:64px;line-height:1;color:#f5f5f5;margin-top:12px;display:flex;overflow:hidden}.jt5 .jwn i{font-style:normal;display:inline-block}
+.jt5 .jln{display:block;width:40px;height:2px;background:var(--wc);margin-top:20px}
+.jt5 .jlgw{position:relative;display:block;width:200px;height:86px;margin-top:28px}.jt5 .jlg{width:100%;height:100%;object-fit:contain}
+.jt5 .jtn{font-size:16px;font-weight:500;margin-top:16px}
+.jplay .jwn i{animation:jlt .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*50ms)}.jplay .jlgw{animation:jbin .8s .35s cubic-bezier(.2,.8,.2,1) both}.jplay .jtn{animation:jfu .6s .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes jlt{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}@keyframes jbin{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}@keyframes jfu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.jtop{display:flex;flex-direction:column}
+.jwp .jt5{position:relative;height:500px;overflow:hidden;background:#000}
+.jwp .jwm{position:absolute;left:50%;top:44%;width:560px;height:300px;transform:translate(-50%,-50%);object-fit:contain;opacity:.14;filter:grayscale(1) brightness(1.6);pointer-events:none}
+.jwp .jdm{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.35) 40%,rgba(0,0,0,.82) 64%,#000 86%)}
+.jwp .jt5 .jtx{position:absolute;inset:0;padding:56px 0 0;justify-content:flex-start}
+.jwp .jt5 .jcup{letter-spacing:.24em;color:#d0d0d0}.jwp .jt5 .jwn{font-size:60px;letter-spacing:.12em;padding-left:.12em}
+.jwp .jt5 .jlgw{width:auto;height:110px;display:flex;align-items:center;justify-content:center;margin-top:28px}.jwp .jt5 .jlg{width:auto}
+.jwp .jt5 .jtn{margin-top:12px}
+.jsc{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:-136px;padding:0 40px}
+.jsc .jt{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#f5f5f5}.jsc .jlb{height:48px;display:flex;align-items:center;justify-content:center}
+.jsc .jt.jl span{color:#6f6f6f}.jsc .jt.jl img{opacity:.35}
+.jsc b{display:flex;align-items:center;gap:20px;font-size:56px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.jsc b i{font-style:normal;font-size:40px;color:#9f9f9f}.jsc b .jdim{color:#6f6f6f}
+.jmt{position:relative;z-index:1;margin:16px 0 0;text-align:center;font-size:12px;color:#9f9f9f}
+.jhlb{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:2px;height:48px;margin:24px 20px 0;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font-size:14px;font-weight:500;line-height:1}.jhlb svg{width:14px;height:14px}
+.jwp .jt5 .jtx{padding-top:56px}
+.jwp .jt5 .jcup{font-family:BarlowC,sans-serif;font-weight:400;font-size:12px;line-height:18px;letter-spacing:-.02em;color:#f5f5f5}
+.jwp .jt5 .jwn{font-size:40px;line-height:52px;letter-spacing:.01em;padding-left:0;margin-top:0}
+.jwp .jt5 .jlgw{height:auto;margin-top:36px}
+.jsc4{position:relative;z-index:1;margin-top:-145px;height:62px;display:flex;justify-content:center;align-items:center;gap:20px}
+.jsc4 .tm{flex:none;width:84px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:400;line-height:16px;letter-spacing:-.02em;color:#f5f5f5}
+.jsc4 .tm .d{color:#6f6f6f}
+.jsc4 .sc{flex:none;width:98px;display:flex;justify-content:center;align-items:flex-end;gap:20px}
+.jsc4 .sc b{font-family:BarlowC,sans-serif;font-weight:700;font-size:48px;line-height:62px;letter-spacing:-.02em;color:#f5f5f5;font-variant-numeric:tabular-nums}
+.jsc4 .sc b.d{color:#6f6f6f}.jsc4 .sc i{font-style:normal;font-weight:700;font-size:40px;line-height:52px;color:#9f9f9f}
+.jwp .jmt{margin-top:22px;color:#f5f5f5}
+.jwp .jhlb{margin-top:32px;box-shadow:none;background:var(--btn);color:#fff}
+.jwp .jt5{margin-top:12px}
+.jwp .jt5 .jtopf{position:absolute;left:0;right:0;top:0;height:80px;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,0) 100%);pointer-events:none}
+.jsc4{margin-top:-163px!important}
+.jwp .jt5 .jlgw{height:75px!important;display:flex;align-items:center;justify-content:center}
+.jhlr{display:flex;justify-content:flex-end;margin:24px 20px 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}.jhlt{display:flex;align-items:center;gap:2px;color:var(--ptx);font-size:14px;font-weight:500;line-height:1}.jhlt svg{width:14px;height:14px}
+.hdr{display:flex;justify-content:space-between;align-items:center}.exp{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:500;height:32px;line-height:1}
+.rt{background:rgba(255,255,255,.06);border-radius:8px}.rt-h{height:60px;display:grid;grid-template-columns:1fr 83px 1fr;justify-items:center;align-items:center;border-bottom:1px solid rgba(255,255,255,.12)}
+.rt-r{display:grid;grid-template-columns:1fr 83px 1fr;align-items:center;height:48px;font-size:16px;font-weight:500}.rt-r+.rt-r{border-top:1px solid rgba(255,255,255,.06)}.rt-r span{text-align:center}.rt-r em{font-style:normal;text-align:center;font-size:12px;color:#9f9f9f}
+.rt-s{padding:18px 20px;font-size:14px;color:#cfcfcf;display:flex;align-items:center;gap:10px}
+.sets{display:flex;gap:2px}.setx{height:28px;display:grid;place-items:center;font-size:16px;color:#6f6f6f}
+.set{flex:1;height:68px;border-radius:4px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:10px;color:rgba(255,255,255,.45)}
+.pog{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;height:64px}.pog b{display:block;font-size:24px;font-weight:600}.pog small{font-size:10px;color:#9f9f9f}
+.nodata{padding:18px 20px;border-radius:8px;background:rgba(255,255,255,.06);font-size:14px;color:#9f9f9f;line-height:1.5}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:#0c0c0c;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);z-index:5}
+.tabbar button{position:absolute;top:11px;width:107.5px;height:44px;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:500;letter-spacing:-.6px;line-height:14.4px;color:#9f9f9f}
+.tabbar button svg{display:block;width:24px;height:24px;margin-bottom:4px}.tabbar button.on{color:#f5f5f5;letter-spacing:-.24px}
+.hind{position:absolute;left:143px;bottom:8px;width:144px;height:5px;border-radius:100px;background:#fff;z-index:6;pointer-events:none}
+.toast{position:absolute;left:20px;right:20px;bottom:100px;z-index:9;background:rgba(38,38,42,.96);border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.4;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:none}.toast small{display:block;color:#9f9f9f;font-size:12px;margin-top:2px}
+.sample{font-size:10px;color:#6f6f6f;text-align:center;margin:0}
+#pf{position:relative;display:flex;gap:10px;margin:0 -20px;padding:0 43px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 43px;cursor:grab}#pf::-webkit-scrollbar{display:none}
+#pf .pfc{position:relative;flex:none;width:344px;border-radius:4px;overflow:hidden;background:#0c0c0c;scroll-snap-align:center;display:flex;flex-direction:column;transform-origin:50% 50%}
+#pf .pfp{position:relative;aspect-ratio:4/5;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#pf .pfp .pcap{position:absolute;top:28px;left:0;right:0;text-align:center;font-family:BarlowC,sans-serif;font-weight:700;font-size:15px;letter-spacing:.12em;color:rgba(255,255,255,.75)}
+#pf .pfp img{width:170px;height:96px;object-fit:contain}#pf .pfp .pvs{font-family:BarlowC,sans-serif;font-weight:800;font-size:40px;color:rgba(255,255,255,.55);line-height:1}
+.gbp{position:absolute;inset:0;overflow:hidden;background:#0a0612;display:flex;flex-direction:column;align-items:center;text-align:center;color:#f5f5f5}
+.gbp>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:28% 50%;filter:saturate(1.1) brightness(.55)}
+.gbp>i.tint{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 42%,rgba(72,24,141,.35),rgba(10,6,18,.85) 70%),linear-gradient(180deg,rgba(10,6,18,.55),rgba(10,6,18,.2) 40%,rgba(10,6,18,.95))}
+.gbp>*:not(img):not(i){position:relative}
+.gbp .glck{position:absolute;top:24px;left:50%;transform:translateX(-50%);height:16px;width:auto;filter:brightness(0) invert(1)}
+.gbp .gdt{margin-top:76px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:10.5px;letter-spacing:.08em;color:#cfcfd6}
+.gbp .gtt{margin-top:14px;font-family:BarlowC,'Barlow Condensed',sans-serif;font-weight:800;font-size:var(--gfs,84px);line-height:.86;color:#e6e6ea;letter-spacing:.005em;text-transform:uppercase;white-space:pre-line}
+.gbp .glg{position:absolute;top:var(--gly,130px);width:56px;height:40px;object-fit:contain;filter:brightness(0) invert(1)}
+.gbp .glg.a{left:14px}.gbp .glg.b{right:14px}
+.gbp .gcp{position:absolute!important;top:280px;left:0;right:0;font-family:Pretendard,sans-serif;font-weight:600;font-size:13px;letter-spacing:-.01em;color:#cfcfd6}
+.gbp .gvs{margin-top:8px;font-family:BarlowC,'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em}
+.gbp .gpk{margin-top:18px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:9px;letter-spacing:.06em;color:#9f9fa8}
+.gbp .gsp{position:absolute;top:40px;right:58px;font-size:14px;color:rgba(169,155,255,.7)}
+#pf .gbp img.glg{width:56px;height:40px}#pf .gbp img.glck{width:auto;height:26px;top:20px}#pf .gbp img.bg{width:100%;height:100%}#pf .pfd{top:24px;left:24px;right:auto;z-index:2}
+#pf .pfb{z-index:2}
+#pf .pfb{position:absolute;left:0;right:0;bottom:0;padding:56px 24px 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.85) 100%)}
+#pf .pfo{display:flex;flex-direction:column;gap:2px;line-height:1.3}#pf .pfo small{font-size:12px;color:rgba(245,245,245,.7)}#pf .pfo em{font-style:normal;font-size:16px;font-weight:600}
+#pf .apill.on{background:rgba(12,12,12,.72);backdrop-filter:blur(8px)}
+/* 12-24 코멘트 '여기 배경색 없애줘': 경기 결과 표·세트별 승리 칸 배경 제거 (표 안 구분선은 유지) */
+.rt{background:none;border-radius:0}.set{background:none}
+</style>
+<style>
+/* 앱 안에서 쓸 때: 상태바·상단바·하단바는 앱 공통 부품을 쓰므로 숨기고 자리만 남겨요 */
+html,body{height:100%}
+.sb,#tabbar{display:none!important}
+.topbar{height:96px;visibility:hidden}
+</style>
+</head>
+<body data-mode="t1">
+<div class="scroll" id="scroll"><div id="app"></div></div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="toast" id="toast"></div>
+<script>
+{
+/* 경기 탭 — 펜타 경기 탭 프로토타입을 이 시안에 얹은 화면.
+   팀·선수·최근 경기·맞대결·순위·KDA·일정·예매는 모두 실제 2026 LCK 데이터예요. 앱 속 오늘 = 2026-09-11(금), 시각 = 실제 현재 시각(KST). */
+const TEAMS={
+  t1:{ab:'T1',nm:'T1',c:'#e4002b',code:'T1'}, gen:{ab:'Gen.G',nm:'젠지',c:'#d4b780',code:'GEN'}, hle:{ab:'HLE',nm:'한화생명',c:'#ff6b01',code:'HLE'},
+  dk:{ab:'DK',nm:'디플러스 기아',c:'#0ec7b5',code:'DK'}, kt:{ab:'KT',nm:'KT 롤스터',c:'#ff3633',code:'KT'}, ns:{ab:'NS',nm:'농심 레드포스',c:'#970005',code:'NS'},
+  bfx:{ab:'BNK',nm:'BNK 피어엑스',c:'#ffb701',code:'BFX'}, bro:{ab:'BRO',nm:'한진 브리온',c:'#00492b',code:'BRO'}, drx:{ab:'DRX',nm:'키움 DRX',c:'#5a8dff',code:'DRX'}, dns:{ab:'DN',nm:'DN 수퍼스',c:'#0a52ec',code:'DNS'},
+  tbd:{ab:'TBD',nm:'결승 진출전 승자',c:'#3a3a3a',code:'TBD'}   /* 9/13 결승 상대 = 9/12 결승 진출전 승자 */
+};
+const BYCODE={};Object.keys(TEAMS).forEach(k=>BYCODE[TEAMS[k].code]=k);
+const OPP={'DN':'dns','DK':'dk','농심':'ns','한화생명':'hle','한진':'bro','T1':'t1','젠지':'gen','KT':'kt','피어엑스':'bfx','DRX':'drx'};
+const NMEN={dk:'Dplus KIA',t1:'T1',gen:'Gen.G Esports',hle:'Hanwha Life Esports',kt:'KT Rolster',ns:'Nongshim RedForce',bfx:'BNK FEARX',bro:'Hanjin BRION',drx:'DRX',dns:'DN SOOPers'};
+const WIDE={t1:2.5,dk:2.3,hle:1.8,gen:1.2};
+const POS=['TOP','JGL','MID','BOT','SPT'];
+const posL=p=>p==='BOT'?'AD':p;
+const PA=p=>` data-pl="${p.id.split('_')[0]}:${POS.indexOf(p.pos)}" role="link" tabindex="0" aria-label="${p.nick} 선수 상세"`;   /* 누르면 팀 앱의 선수 상세로 */
+let PL=[],RANKED=[],STAND=[],PAST={},DB=null;
+const rankOf=(p,list=RANKED)=>list.filter(x=>x.kda>p.kda).length+1;
+/* 12-24 '로고 내용도 동일하게': 2027 예매 포스터 = 팀원 시안 포스터 구성 — 위 'LCK CUP' · 'LoL PARK', 큰 단계명 + 필기체 보조어, 시간 · 요일·날짜, 가운데 작은 두 로고, 아래 LCK 로고 */
+const GBP7=(a,b,d)=>{const t=new Date(d+':00+09:00'),k=new Date(t.getTime()+9*36e5),ds=k.toISOString().slice(0,10);const W=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+ const [big,sc]=ds>='2027-02-05'?['PLAY','In']:ds>='2027-01-27'?['SUPER','Week']:['GROUP','Battle'];const p2=x=>String(x).padStart(2,'0');
+ return `<div class="gbp gbp7"><img class="bg" src="a/lolpark.webp" alt=""><i class="tint"></i><span class="g7t l">LCK CUP</span><span class="g7t r">LoL PARK</span>
+ <span class="g7b">${big}<em>${sc}</em></span><span class="g7m l">${p2(k.getUTCHours())}:${p2(k.getUTCMinutes())} KST</span><span class="g7m r">${W[k.getUTCDay()]} · ${p2(k.getUTCMonth()+1)}.${p2(k.getUTCDate())}</span>
+ <span class="g7l"><img src="lg/c_${a}.png" alt="${TEAMS[a].ab}"><img src="lg/c_${b}.png" alt="${TEAMS[b].ab}"></span><img class="g7k" src="a/lck_logo.png" alt="LCK"></div>`};
+const GBP=(a,b,d,ab,bb,lg)=>{/* 12-24 펜타 원본 포스터와 같은 구성: LCK 로고 · 일시 · 단계 제목(두 로고 사이 폭에 맞춤) · 하단 한 줄 */
+ const LCK='<img class="glck" src="a/lck_logo.png" alt="LCK">';
+ if(!d)return `<div class="gbp"><img class="bg" src="${lg.bg}" alt=""><i class="tint"></i>${LCK}<span class="gdt">2026 LCK</span><span class="gtt">SEASON\nOVER</span><img class="glg a" src="${lg.a}" alt="${ab}"><span class="gcp">2026 LCK</span></div>`;
+ const t=new Date(d.length<=16?d+':00+09:00':d);const W=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'],MO=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];const k=new Date(t.getTime()+9*36e5);const h=k.getUTCHours(),mi=k.getUTCMinutes();const ds=k.toISOString().slice(0,10);
+ const y27=ds>='2027';const st=y27?(ds>='2027-02-05'?'PLAY\nIN':ds>='2027-01-27'?'SUPER\nWEEK':'GROUP\nBATTLE'):ds>='2026-09-13'?'LCK\nFINALS':ds>='2026-09-12'?'FINALS\nQUALIFIER':ds>='2026-08-29'?'PLAY\nOFFS':'PLAY\nIN';const pk=!y27&&ds>='2026-09-12'?'KSPO DOME':'LoL PARK';/* 2027 = 팀원 시안 예매 샘플(LCK컵) */
+ const n=Math.max(...st.split('\n').map(x=>x.length));const fs=Math.min(84,Math.round(196/(n*.47)));/* 원본 'GROUP' 5자 = 84px → 글자 수가 많으면 두 로고 사이(196px)에 맞게 줄임 */
+ const gly=76+14+18+Math.round(fs*.86)-20;/* 로고는 제목 첫 줄과 둘째 줄 사이 높이 */
+ return `<div class="gbp" style="--gfs:${fs}px;--gly:${gly}px"><img class="bg" src="${lg.bg}" alt=""><i class="tint"></i>${LCK}<span class="gdt">${W[k.getUTCDay()]}, ${MO[k.getUTCMonth()]} ${k.getUTCDate()} @ ${(h%12)||12}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'} KST</span><span class="gtt">${st}</span><img class="glg a" src="${lg.a}" alt="${ab}"><img class="glg b" src="${lg.b}" alt="${bb}"><span class="gcp">${y27?'2027 LCK CUP':'2026 LCK'} · ${pk}</span></div>`};
+const STGOF=d=>{const m=M.find(x=>x.d===d);return m&&m.st?m.st:d>='2026-09-13'?'결승':d>='2026-09-12'?'결승 진출전':d>='2026-08-29'?'플레이오프':'플레이-인'};const NOWT=(()=>{const k=new Date(Date.now()+9*36e5);return String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0')})();const CLK=()=>{const k=new Date(Date.now()+9*36e5);return k.getUTCHours()+':'+String(k.getUTCMinutes()).padStart(2,'0')};/* 앱 속 현재 시각(LIVE 경기 중) */
+/* 실제 2026 LCK 포스트시즌 (출처: gol.gg 매치 리스트 · 라이엇 발표). 플레이-인·플레이오프 17:00 치지직 롤파크, 결승 진출전·결승 14:00 KSPO돔 */
+const M=[
+ {id:'0826',d:'2026-08-26T17:00',a:'kt',b:'bro',s:'done',sc:[3,2],st:'플레이-인 1R'},
+ {id:'0827',d:'2026-08-27T17:00',a:'bfx',b:'ns',s:'done',sc:[3,1],st:'플레이-인 2R'},
+ {id:'0828',d:'2026-08-28T17:00',a:'bfx',b:'bro',s:'done',sc:[3,2],st:'플레이-인 최종전'},
+ {id:'0829',d:'2026-08-29T17:00',a:'t1',b:'bfx',s:'done',sc:[3,2],st:'플레이오프 1R'},
+ {id:'0830',d:'2026-08-30T17:00',a:'kt',b:'dk',s:'done',sc:[3,0],st:'플레이오프 1R'},
+ {id:'0901',d:'2026-09-01T17:00',a:'gen',b:'kt',s:'done',sc:[3,0],st:'플레이오프 2R'},
+ {id:'0902',d:'2026-09-02T17:00',a:'hle',b:'t1',s:'done',sc:[3,2],st:'플레이오프 2R'},
+ {id:'0903',d:'2026-09-03T17:00',a:'dk',b:'bfx',s:'done',sc:[3,2],st:'플레이오프 패자조 1R'},
+ {id:'0904',d:'2026-09-04T17:00',a:'dk',b:'kt',s:'done',sc:[3,1],st:'플레이오프 패자조 2R'},
+ {id:'0905',d:'2026-09-05T17:00',a:'gen',b:'hle',s:'done',sc:[3,1],st:'플레이오프 승자조 결승'},
+ {id:'0906',d:'2026-09-06T17:00',a:'t1',b:'dk',s:'done',sc:[3,1],st:'플레이오프 패자조 3R'},
+ {id:'0912',d:'2026-09-12T14:00',a:'hle',b:'t1',s:'up',st:'결승 진출전',venue:'KSPO돔'},
+ {id:'0913',d:'2026-09-13T14:00',a:'gen',b:'hle',s:'up',st:'결승',venue:'KSPO돔'}/* 실제 2026 결승 대진 */
+];
+/* 실제 시리즈 기록 (출처: gol.gg 시리즈 합계 · 세트 승패는 gol.gg·국내 기사, POM은 LCK 발표 기사로 확인된 것만) — [킬, 타워, 드래곤, 바론] */
+const RES={
+ '0826':{t:{kt:[69,31,12,3],bro:[57,31,13,5]},sets:['kt','bro','bro','kt','kt']},
+ '0827':{t:{bfx:[74,27,9,4],ns:[59,18,8,1]},sets:['ns','bfx','bfx','bfx'],pog:'VicLa'},
+ '0828':{t:{bfx:[71,32,11,2],bro:[69,26,9,2]},sets:['bfx','bro','bro','bfx','bfx']},
+ '0829':{t:{t1:[79,33,13,4],bfx:[63,27,10,4]},sets:['t1','bfx','bfx','t1','t1'],pog:'Doran'},
+ '0830':{t:{kt:[44,26,10,4],dk:[35,18,7,2]},sets:['kt','kt','kt'],pog:'Jiwoo'},
+ '0901':{t:{gen:[45,29,7,3],kt:[26,10,7,1]},sets:['gen','gen','gen']},
+ '0902':{t:{hle:[86,27,17,3],t1:[75,24,2,1]},sets:['t1','t1','hle','hle','hle'],pog:'Zeka'},
+ '0903':{t:{dk:[72,28,13,3],bfx:[59,25,9,4]},sets:['bfx','bfx','dk','dk','dk']},
+ '0904':{t:{dk:[56,31,9,3],kt:[44,16,8,2]},sets:['kt','dk','dk','dk'],pog:'Smash'},
+ '0905':{t:{gen:[92,35,14,5],hle:[64,23,7,4]},sets:['hle','gen','gen','gen']},
+ '0906':{t:{t1:[74,28,14,4],dk:[50,19,7,2]},sets:['t1','dk','t1','t1']}
+};
+const DAYS=M.map(m=>m.d.slice(0,10));
+const TODAY='2026-09-11';
+/* 실제 2026 시리즈 (팀 탭의 최근 경기에서 열림): match-past-<팀코드>-<순번> */
+function pastMatch(id){const r=/^past-([A-Z0-9]+)-(d?)(\d+)$/.exec(id);if(!r||!DB)return;const code=r[1],j=r[2]?(DB.rs.matches.recent[code]||[]).findIndex(x=>x[0]===r[3].slice(0,2)+'.'+r[3].slice(2)):+r[3];   /* 12-24 'd0906' = 날짜로 찾기 (팀 앱은 9/11까지만 보여서 순번이 어긋났음) */const row=(DB.rs.matches.recent[code]||[])[j];if(!row)return;
+  const [md,wdk,opp,stage,x,y]=row;const a=BYCODE[code],b=OPP[opp]||String(opp).toLowerCase();
+  const pm=M.find(m=>m.d.slice(5,10)===md.replace('.','-')&&[m.a,m.b].includes(a)&&[m.a,m.b].includes(b));   /* 포스트시즌 경기면 시리즈 기록(경기 결과·세트·POG)도 붙임 */
+  return {id,real:true,code,j,a,b,s:'done',sc:[x,y],md,wdk,stage,d:'2026-'+md.replace('.','-')+'T12:00',res:pm?RES[pm.id]:null}}
+const tkM=id=>{const r=/^t(\d{4})(\d{2})(\d{2})-(\w+)-(\w+)$/.exec(id);if(!r)return;const d=`${r[1]}-${r[2]}-${r[3]}`;const x=TKraw.find(t=>t[0]===r[4]&&t[1]===r[5]&&t[2].startsWith(d));return x&&{id,d:x[2],a:x[0],b:x[1],s:'up'}};
+const realOf=m=>{if(!m||m.s!=='done'||!DB)return m;const md=m.d.slice(5,10).replace('-','.');for(const t of [m.a,m.b]){const code=TEAMS[t].code,j=(DB.rs.matches.recent[code]||[]).findIndex(r=>r[0]===md);if(j>=0){const r=DB.rs.matches.recent[code][j];return {...m,real:true,code,j,md,wdk:r[1],stage:m.st,res:RES[m.id]}}}return {...m,res:RES[m.id]}};
+/* 12-24 '일정 탭만 팀원 내용': 일정 화면은 팀원 시안의 2027년 1월 셋째 주 샘플 일정(오늘 1/15, 17:00 LIVE). 순위·예매·상세의 나머지 데이터는 실제 2026 유지 */
+const SC_TODAY='2027-01-15',SC_NOWT='17:30',SC_CUP='2027 LCK컵',SC_ST='그룹배틀';
+const SM=[
+ {id:'s0110a',d:'2027-01-10T17:00',a:'dns',b:'hle',s:'done',sc:[0,2]},{id:'s0110b',d:'2027-01-10T19:00',a:'hle',b:'gen',s:'done',sc:[1,2]},
+ {id:'s0113a',d:'2027-01-13T17:00',a:'kt',b:'t1',s:'done',sc:[1,2],src:{code:'T1',md:'08.21',lab:'2026 LCK 정규 4R · 8월 21일'}},{id:'s0113b',d:'2027-01-13T19:00',a:'bro',b:'dk',s:'done',sc:[0,2]},
+ {id:'s0114a',d:'2027-01-14T17:00',a:'dns',b:'gen',s:'done',sc:[0,2]},{id:'s0114b',d:'2027-01-14T19:00',a:'t1',b:'hle',s:'done',sc:[2,3],src:{code:'HLE',md:'09.02',res:'0902',lab:'2026 LCK 플레이오프 2R · 9월 2일'}},
+ {id:'s0115a',d:'2027-01-15T17:00',a:'bro',b:'bfx',s:'live',sc:[1,0],set:2},{id:'s0115b',d:'2027-01-15T19:30',a:'gen',b:'hle',s:'up'},
+ {id:'s0116a',d:'2027-01-16T17:00',a:'ns',b:'hle',s:'up'},{id:'s0116b',d:'2027-01-16T19:00',a:'t1',b:'dk',s:'up'},
+ {id:'s0117a',d:'2027-01-17T17:00',a:'gen',b:'drx',s:'up'},{id:'s0117b',d:'2027-01-17T19:00',a:'ns',b:'bfx',s:'up'}].map(m=>({...m,st:SC_ST,cup:SC_CUP,venue:'LoL PARK',sample:1}));
+const TMRES={"0113a": {"totals": [["킬", 35, 44], ["골드", "188.8k", "197.5k"], ["타워", 15, 20], ["드래곤", 7, 8]], "sets": ["kt", "t1", "t1"], "pog": ["Peyz", "25 / 2 / 16"]}, "0110b": {"totals": [["킬", 38, 49], ["골드", "192.0k", "198.4k"], ["타워", 14, 20], ["드래곤", 7, 8]], "sets": ["gen", "hle", "gen"], "pog": ["Ruler", "17 / 6 / 19"]}, "0110a": {"totals": [["킬", 20, 45], ["골드", "115.6k", "141.2k"], ["타워", 4, 16], ["드래곤", 1, 6]], "sets": ["hle", "hle"], "pog": ["Zeka", "4 / 0 / 5"]}, "0113b": {"totals": [["킬", 17, 30], ["골드", "110.2k", "137.8k"], ["타워", 4, 16], ["드래곤", 0, 5]], "sets": ["dk", "dk"], "pog": ["Siwoo", "8 / 0 / 5"]}, "0114a": {"totals": [["킬", 14, 36], ["골드", "109.8k", "142.0k"], ["타워", 4, 16], ["드래곤", 0, 6]], "sets": ["gen", "gen"], "pog": ["Kiin", "8 / 0 / 5"]}, "0114b": {"totals": [["킬", 75, 86], ["골드", "272.6k", "280.1k"], ["타워", 24, 27], ["드래곤", 2, 17]], "sets": ["t1", "t1", "hle", "hle", "hle"], "pog": ["Zeka", "25 / 9 / 35"]}};   /* 12-24 팀원 시안(penta-match-prototype-1224) 샘플 경기 결과: 킬·골드·타워·드래곤 / 세트 / POG 그대로 */
+const sampleOf=m=>{if(!m||!m.src||!DB)return m;const R=DB.rs.matches.recent[m.src.code]||[],j=R.findIndex(r=>r[0]===m.src.md);if(j<0)return m;
+  return {...m,real:true,code:m.src.code,j,md:m.src.md,wdk:R[j][1],res:m.src.res?RES[m.src.res]:null}};   /* 같은 두 팀·같은 스코어의 실제 2026 시리즈가 있으면 그 기록을 씀 */
+const byId=id=>realOf(M.find(m=>m.id===id))||sampleOf(SM.find(m=>m.id===id))||pastMatch(id)||tkM(id);
+const dayMatches=d=>SM.filter(m=>m.d.startsWith(d));
+const monthDays=ym=>{const [y,mo]=ym.split('-').map(Number);const n=new Date(Date.UTC(y,mo,0)).getUTCDate();return Array.from({length:n},(_,i)=>`${ym}-${String(i+1).padStart(2,'0')}`)};
+const MONTHS=['2026-09','2026-08'];   /* 실제 2026 LCK 포스트시즌 (정규 시즌 경기는 팀 탭의 최근 경기) */
+const TKraw=[['hle','t1','2026-09-12T14:00','2026-09-07T14:00'],['gen','hle','2026-09-13T14:00','2026-09-08T14:00']];   /* 2026 LCK FINALS 2차 예매(대진 확정 후) · NOL 티켓·NOL World */
+const TKF=()=>TKraw.map(([a,b,d,open])=>({a,b,d,open,s:open<=TODAY+'T'+NOWT?'on':'soon'}));
+
+const S={mode:'t1',tab:'schedule',rt:'team',pos:'ALL',q:'',moreT:false,moreP:false,day:SC_TODAY/* 팀원 시안: 오늘(1/15) */,ym:'2027-01',monOpen:false,dsl:null,tz:'kst',tkf:'t1',route:null,resOpen:false,form:{a:false,b:false},alerts:{},tkAl:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const my=()=>S.mode==='none'?null:S.mode;
+/* 12-24: 펜타 경기 탭 원본과 같은 규칙 — 여백을 잘라낸 로고(lg/c_*)를 칸에 꽉 맞춤, 가로로 긴 로고는 폭을 최대 1.6배까지 */
+/* 12-24 로고 위계 검증: 칸 크기(s)가 같으면 '칠해진 면적'이 같도록 크기를 정함 (Figma 2124:21630의 T1 56×28 · 젠지 36×36이 칠해진 면적 510 : 598로 거의 같은 것을 기준으로 함)
+   면적 = 0.43·s², 높이 ≤ s, 폭 ≤ 1.6·s. [가로/세로 비, 칠한 비율]은 lg/c_* 파일에서 잰 값 */
+const LGR={"t1":[2.474,0.402],"gen":[1.173,0.541],"hle":[1.791,0.224],"dk":[2.33,0.549],"kt":[1.429,0.577],"ns":[0.749,0.778],"bfx":[1.0,0.774],"bro":[1.048,0.469],"drx":[0.788,0.693],"dns":[0.533,0.543],"tbd":[0.732,0.362]};
+const OPT=(id,s)=>{const [r,f]=LGR[id]||[1,.5];let h=Math.sqrt(.43*s*s/(r*f)),w;h=Math.min(h,s);w=r*h;if(w>1.6*s){w=1.6*s;h=w/r}return [w,h]};
+const IMG=(id,s,extra='')=>{const [w,h]=OPT(id,s);return `<img class="logo" src="lg/c_${id}.png" alt="${TEAMS[id].ab}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;${extra}">`};
+const sq=(id,s)=>`<span class="lgb" style="width:${Math.max(s*.6,OPT(id,s)[0]).toFixed(1)}px;height:${s}px">${IMG(id,s)}</span>`;   /* 높이 칸은 s, 폭은 로고 실제 폭 — 옆 글자와 겹치지 않게 */
+const logo=(id,h)=>sq(id,h);
+const photo=(p,extra='')=>`<div class="ph" style="background:${TEAMS[p.team].c};${extra}">${p.img?`<img src="${p.img}" alt="">`:esc(p.nick[0])}</div>`;
+const kdate=s=>new Date(s+':00+09:00');
+const ZONE=()=>S.tz==='la'?'America/Los_Angeles':'Asia/Seoul';
+const fmt=(s,o)=>new Intl.DateTimeFormat('ko-KR',{timeZone:ZONE(),...o}).format(kdate(s));
+const hm=s=>new Intl.DateTimeFormat('en-GB',{timeZone:ZONE(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(kdate(s));
+const wd=s=>new Intl.DateTimeFormat('ko-KR',{timeZone:ZONE(),weekday:'short'}).format(kdate(s));
+const mdd=s=>new Intl.DateTimeFormat('en-CA',{timeZone:ZONE(),month:'2-digit',day:'2-digit'}).format(kdate(s)).replace('-','.');
+const ewd=s=>new Intl.DateTimeFormat('en-US',{timeZone:ZONE(),weekday:'short'}).format(kdate(s)).toUpperCase();
+const wmS=t=>TEAMS[t].ab.length<=3?'76px':'50px';const wmC=t=>t==='dk'?'#f5f5f5':TEAMS[t].c;
+const vNow=()=>{const n=new Date();const k=new Date(n.getTime()+9*36e5);return new Date(kdate(TODAY+'T00:00').getTime()+((k.getUTCHours()*60+k.getUTCMinutes())*60+k.getUTCSeconds())*1e3+n.getMilliseconds())};
+function cdHTML(d){const t=Math.max(0,Math.floor((kdate(d)-vNow())/1e3));const p=x=>String(x).padStart(2,'0');const h=Math.floor(t/3600),mi=Math.floor(t%3600/60),se=t%60;
+  const P=[[Math.floor(h/24),'DAYS'],[h%24,'HRS'],[mi,'MINS'],[se,'SECS']];return P.map(([v,u])=>`<span><b>${p(v)}</b><small>${u}</small></span>`).join('<i>:</i>')}/* 12-24: Figma 2170:28278 카운트다운과 동일 */
+setInterval(()=>{document.querySelectorAll('.cd[data-cd]').forEach(el=>el.innerHTML=cdHTML(el.dataset.cd));document.querySelectorAll('.clk').forEach(el=>{const c=CLK();if(el.textContent!==c)el.textContent=c})},1000);
+const tzTag=()=>S.tz==='la'?' (LA)':'';
+const KWD=d=>['일','월','화','수','목','금','토'][new Date(d+'T12:00:00+09:00').getUTCDay()];
+const winner=m=>m.s==='done'?(m.sc[0]>m.sc[1]?m.a:m.b):null;
+const I={
+ bell:(s=24,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 14 14" fill="none" stroke="${c}" stroke-width="${s<=16?0.8:1}" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.833A3.5 3.5 0 0 1 10.5 5.833V8.167l.875 1.75h-8.75L3.5 8.167z"/><path d="M5.833 11.667h2.334"/></svg>`,
+ user:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>`,
+ chev:(s=12)=>`<svg class="chev" width="${s}" height="${s}" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg>`,
+ play:`<svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="#fff"/></svg>`,
+ search:`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#9f9f9f" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><path d="m12.5 12.5 3 3"/></svg>`,
+ ext:`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5"/></svg>`,
+ id:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#f5f5f5" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="6" width="20" height="14" rx="2"/><circle cx="9.5" cy="12" r="2.2"/><path d="M6 17c.8-1.6 2-2.3 3.5-2.3S12.2 15.4 13 17M15.5 11h4.5M15.5 14.5h3"/></svg>`,
+ users:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#f5f5f5" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="9" r="3.5"/><path d="M3.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="18" cy="10" r="2.6"/><path d="M18 15c2.3 0 4 1.2 4.7 3.8"/></svg>`,
+ tk:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#f5f5f5" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9V6.5h18V9a3 3 0 0 0 0 6v2.5H4V15a3 3 0 0 0 0-6z"/><path d="M15.5 8v2M15.5 12v2M15.5 16v.5" stroke-linecap="round"/></svg>`
+};
+/* 하단 GNB 아이콘: 팀 탭과 같은 Figma 아이콘 (tabler) */
+const TABI={"홈": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M5 12H3L12 3L21 12H19V19C19 19.5304 18.7893 20.0391 18.4142 20.4142C18.0391 20.7893 17.5304 21 17 21H7C6.46957 21 5.96086 20.7893 5.58579 20.4142C5.21071 20.0391 5 19.5304 5 19V12Z\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/><path d=\"M9 21V15C9 14.4696 9.21071 13.9609 9.58579 13.5858C9.96086 13.2107 10.4696 13 11 13H13C13.5304 13 14.0391 13.2107 14.4142 13.5858C14.7893 13.9609 15 14.4696 15 15V21\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/></svg>", "팀": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M3 21V19C3 17.9391 3.42143 16.9217 4.17157 16.1716C4.92172 15.4214 5.93913 15 7 15H11C12.0609 15 13.0783 15.4214 13.8284 16.1716C14.5786 16.9217 15 17.9391 15 19V21M16 3.13C16.8604 3.3503 17.623 3.8507 18.1676 4.55231C18.7122 5.25392 19.0078 6.11683 19.0078 7.005C19.0078 7.89317 18.7122 8.75608 18.1676 9.45769C17.623 10.1593 16.8604 10.6597 16 10.88M21 21V19C20.9949 18.1172 20.6979 17.2608 20.1553 16.5644C19.6126 15.868 18.8548 15.3707 18 15.15M5 7C5 8.06087 5.42143 9.07828 6.17157 9.82843C6.92172 10.5786 7.93913 11 9 11C10.0609 11 11.0783 10.5786 11.8284 9.82843C12.5786 9.07828 13 8.06087 13 7C13 5.93913 12.5786 4.92172 11.8284 4.17157C11.0783 3.42143 10.0609 3 9 3C7.93913 3 6.92172 3.42143 6.17157 4.17157C5.42143 4.92172 5 5.93913 5 7Z\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/></svg>", "시청": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M7 4V20L20 12L7 4Z\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/></svg>", "경기": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M16 3V7M8 3V7M4 11H20M4 7C4 6.46957 4.21071 5.96086 4.58579 5.58579C4.96086 5.21071 5.46957 5 6 5H18C18.5304 5 19.0391 5.21071 19.4142 5.58579C19.7893 5.96086 20 6.46957 20 7V19C20 19.5304 19.7893 20.0391 19.4142 20.4142C19.0391 20.7893 18.5304 21 18 21H6C5.46957 21 4.96086 20.7893 4.58579 20.4142C4.21071 20.0391 4 19.5304 4 19V7Z\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/></svg>"};
+const statusBar=`<div class="sb"><span class="clk">9:41</span><svg width="73" height="13" viewBox="0 0 73 13" fill="#fff"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="1" width="3" height="12" rx="1"/><path d="M31 3.5a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM33.4 6.2a5.5 5.5 0 0 1 7.2 0L39.2 7.7a3.4 3.4 0 0 0-4.4 0zM37 12l-1.7-1.9a2.4 2.4 0 0 1 3.4 0z"/><rect x="46.5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" opacity=".5"/><rect x="48.5" y="2.5" width="19" height="8" rx="2"/><rect x="71" y="4.5" width="2" height="4" rx="1" opacity=".45"/></svg></div>`;
+const topBar=`<div class="topbar"><span class="bell" aria-label="알림">${I.bell()}<i></i></span><span aria-label="마이">${I.user}</span></div>`;
+const snav=()=>`<div class="snav">${[['rank','순위'],['schedule','일정'],['ticket','예매']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+const ALERT=(on,attr)=>`<button class="apill ${on?'on':''}" ${attr}>${I.bell(14)}<span class="tt">${on?'ON':'알림'}</span></button>`;
+
+/* ---------- 순위 ---------- */
+function rankTeam(){
+  const t=my();const lead=t||'gen';const r=STAND.findIndex(x=>x[0]===lead);const st=STAND[r];
+  const logo3d=k=>{const N=36,src=`lg/hero_${k}.png`,mk=`-webkit-mask:url(${src}) center/contain no-repeat;mask:url(${src}) center/contain no-repeat`;let h='';for(let i=0;i<N;i++){const z=(i-(N-1)/2)*.5;h+=`<img src="${src}" alt="" class="${i>0&&i<N-1?'e':'f'} c" style="transform:translateZ(${z}px)${i===0?' rotateY(180deg)':''}">`}const zf=((N-1)/2)*.5+.3;return `<div class="l3d" role="img" aria-label="${TEAMS[k].nm} 로고"><div class="halo"><i style="background:${TEAMS[k].c};${mk}"></i></div><span class="floor"></span><div class="spin">${h}<div class="shine" style="transform:translateZ(${zf}px);${mk}"></div><div class="shine" style="transform:translateZ(-${zf}px) rotateY(180deg);${mk}"></div></div></div>`};
+  const card=!t?'':`<div class="mycard">${logo3d(t)}<div class="tn">${TEAMS[t].ab}</div><div class="rk"><b>${r+1}</b><span>위</span><p>승률 ${st[4]} · ${st[1]}승 ${st[2]}패</p></div></div>`;
+  const rows=STAND.slice(0,(!t||S.moreT)?10:3).map((x,i)=>`<div class="tr ${x[0]===t?'me':''}"><span class="n">${i+1}</span><span class="t">${sq(x[0],20)}${TEAMS[x[0]].nm}</span><span>${x[1]}</span><span class="ls">${x[2]}</span><span>${x[3]}</span><span class="wr">${x[4]}</span></div>`).join('');
+  return `${card}<div class="sec" style="gap:10px"><div class="gt"><b>LCK</b><span>2026 정규시즌</span></div>
+   <div><div class="tbl-h"><span></span><span></span><span>승</span><span>패</span><span>득실</span><span class="wr">승률</span></div>${rows}</div>
+   ${t?`<button class="more ${S.moreT?'open':''}" data-act="moreT">${S.moreT?'접기':'더보기'} ${I.chev(14)}</button>`:''}</div>`;
+}
+function rankPlayer(){
+  const t=my();const list=S.pos==='ALL'?RANKED:RANKED.filter(p=>p.pos===S.pos);
+  const q=S.q.trim().toLowerCase();const shown=q?list.filter(p=>p.nick.toLowerCase().includes(q)||TEAMS[p.team].nm.includes(S.q.trim())):list;
+  const strip=t?`<div class="strip"><div class="st">${logo(t,20)}${TEAMS[t].ab} 선수 KDA</div><div class="pcols">${RANKED.filter(p=>p.team===t).map(p=>`<div class="pc"${PA(p)}>${photo(p,'height:84px;border-radius:4px;margin-bottom:2px')}<b>${p.nick}</b><small>${posL(p.pos)} · ${rankOf(p)}위</small><em>${p.kda.toFixed(2)}</em></div>`).join('')}</div></div>`:'';
+  const top5=S.pos!=='ALL'&&!q?`<div class="sec" style="gap:12px"><h3 class="h">TOP 5</h3><div class="top5">${list.slice(0,5).map(p=>`<div class="t5"${PA(p)}><div class="av">${photo(p,'width:96px;height:96px;border-radius:50%')}<span class="bd">${sq(p.team,20)}</span></div><div class="nm"><b>${p.nick}</b><small>${posL(p.pos)}</small></div><span class="pill">KDA <b>${p.kda.toFixed(2)}</b></span></div>`).join('')}</div></div>`:'';
+  const lim=q||S.moreP?shown.length:3;
+  const rows=shown.slice(0,lim).map(p=>`<div class="ptr"${PA(p)}><span class="n">${rankOf(p)}</span>${photo(p)}<span class="nm"><b>${p.nick}</b><small>${posL(p.pos)} · ${p.games}경기</small></span><span class="tm">${sq(p.team,20)}${TEAMS[p.team].nm}</span><span class="pt">${p.kda.toFixed(2)}</span></div>`).join('')||`<div class="empty">'${esc(S.q)}'에 맞는 선수가 없어요</div>`;
+  return `<div class="search">${I.search}<input id="q" type="search" placeholder="선수 이름 검색" value="${esc(S.q)}" aria-label="선수 이름 검색"></div>
+  <div class="chips" role="tablist">${['ALL',...POS].map(p=>`<button class="${S.pos===p?'on':''}" data-pos="${p}" role="tab" aria-selected="${S.pos===p}">${p==='ALL'?'전체':posL(p)}</button>`).join('')}</div>
+  ${strip}${top5}
+  <div class="sec" style="gap:12px"><h3 class="h">2026 시즌 KDA 순위</h3><div><div class="pth"><span class="pkh-r">순위</span><span class="pkh-p">선수</span><span class="pkh-c">소속</span><span class="pkh-t">KDA</span></div>${rows}</div>
+  ${!q&&shown.length>3?`<button class="more l ${S.moreP?'open':''}" data-act="moreP">${S.moreP?'접기':'더보기'} ${I.chev(14)}</button>`:''}</div>`;
+}
+const rankView=()=>`<div class="app grad">${statusBar}${topBar}${snav()}<div class="body"><div class="tg"><button class="${S.rt==='team'?'on':''}" data-rt="team">팀</button><button class="${S.rt==='player'?'on':''}" data-rt="player">선수</button></div>${S.rt==='team'?rankTeam():rankPlayer()}</div></div>`;
+
+/* ---------- 일정 ---------- */
+function card(m){
+  const w=winner(m),live=m.s==='live',up=m.s==='up';
+  const chip=live?`<span class="chip live">LIVE</span>`:up?`<span class="chip">예정</span>`:`<span class="chip">종료</span>`;
+  const lg=id=>w&&id!==w?sq(id,36).replace('style="','style="opacity:.35;'):sq(id,36);
+  const col=id=>!w||id===w?'#f5f5f5':'#6f6f6f';
+  const num=(i,id)=>`<span style="color:${col(id)}">${m.sc[i]}</span>`;
+  const sc=up?`<b style="color:#6f6f6f">VS</b><small>${hm(m.d)} 시작</small>`:`<b>${num(0,m.a)} : ${num(1,m.b)}</b><small>${live?`${m.set}세트 진행 중`:'세트 스코어'}</small>`;
+  const on=S.alerts[m.id];
+  const btn=live?`<button data-act="watch"><span class="tt">${I.play}LIVE 보기</span></button>`
+   :up?`<button data-go="match-${m.id}"><span class="tt">경기 상세</span></button><span></span><button data-alert="${m.id}"><span class="tt">${I.bell(14)}${on?'ON':'알림'}</span></button>`
+   :`<button data-go="match-${m.id}"><span class="tt">경기 상세</span></button><span></span><button data-act="toast" data-msg="하이라이트 영상으로 이동해요" data-sub="프로토타입이라 실제로 열리지 않아요"><span class="tt">${I.play}하이라이트</span></button>`;
+  const mine=my()&&(m.a===my()||m.b===my());
+  return `<div class="mc ${mine?'mine':''}"><div class="mc-top">${chip}<span>${m.sample?'LCK컵 '+m.st:STGOF(m.d)} · ${hm(m.d)}${tzTag()}</span></div>
+  <div class="mu"><div class="tm">${lg(m.a)}<span style="color:${col(m.a)}">${TEAMS[m.a].ab}</span></div><div class="sc">${sc}</div><div class="tm r"><span style="color:${col(m.b)}">${TEAMS[m.b].ab}</span>${lg(m.b)}</div></div>
+  <div class="btns">${btn}</div></div>`;
+}
+function scheduleView(){
+  const t=my();let list=dayMatches(S.day);
+  if(t) list=[...list].sort((x,y)=>((y.a===t||y.b===t)-(x.a===t||x.b===t))||x.d.localeCompare(y.d));
+  const has=d=>dayMatches(d).length>0;
+  const dl=`${S.day.slice(5,7)}월 ${S.day.slice(8,10)}일 (${KWD(S.day)})`;
+  return `<div class="app grad">${statusBar}${topBar}${snav()}<div class="body">
+  <div class="frow"><div class="mwrap"><button class="month ${S.monOpen?'open':''}" data-act="mon" aria-expanded="${S.monOpen}">${S.ym.replace('-','.')} ${I.chev(12)}</button>${S.monOpen?`<div class="mpop">${['2027-01'].map(y=>`<button class="${y===S.ym?'on':''}" data-ym="${y}">${y.replace('-','.')}</button>`).join('')}</div>`:''}</div>
+   <div class="tz"><button class="${S.tz==='kst'?'on':''}" data-tz="kst">KST</button><button class="${S.tz==='la'?'on':''}" data-tz="la">내 시간</button></div></div>
+  <div class="days">${monthDays(S.ym).map(d=>`<button class="day ${d===S.day?'on':''} ${has(d)?'has':''}" data-day="${d}"><small>${d===SC_TODAY?'오늘':KWD(d)}</small><b>${Number(d.slice(8))}</b><i></i></button>`).join('')}</div>
+  <div class="sec"><div class="dt">${dl}</div>${list.length?list.map(card).join(''):`<div class="noday">이 날은 경기가 없어요</div>`}</div>
+  ${S.tz==='la'?`<p class="sample">시간은 LA(태평양 표준시) 기준이에요</p>`:''}</div></div>`;
+}
+
+/* ---------- 예매 ---------- */
+/* 12-24 '예매도 동일하게': 예매 탭은 팀원 시안의 2027년 1월 예매 샘플 (오늘 1/15 17:30 기준, 경기 9일 전 오픈, T1 vs DK 매진) */
+const TK27raw=[['ns','hle','2027-01-16T17:00'],['t1','dk','2027-01-16T19:00',1],['gen','drx','2027-01-17T17:00'],['ns','bfx','2027-01-17T19:00'],['t1','kt','2027-01-23T17:00'],['hle','dk','2027-01-24T19:00'],['t1','gen','2027-01-31T17:00'],['bfx','dns','2027-02-06T17:00'],['dns','kt','2027-02-07T17:00']];
+const TK27=()=>TK27raw.map(([a,b,d,out])=>{const o=new Date(kdate(d).getTime()-216*36e5);const k=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(o).replace(' ','T');
+  return {a,b,d,open:k,s:out?'out':k<=SC_TODAY+'T'+SC_NOWT?'on':'soon'}});
+const SQ30=id=>`<img class="logo" src="lg/c_${id}.png" alt="${TEAMS[id].ab}" style="width:30px;height:30px;object-fit:contain">`;   /* 팀원 시안: 예매 오픈 일정 로고는 30×30 칸에 맞춤 */
+function ticketView(){
+  const TODAY=SC_TODAY;const TK=TK27();const mt=my();const inT=x=>x.a===mt||x.b===mt;
+  const dd=o=>Math.round((kdate(o.slice(0,10)+'T00:00')-kdate(TODAY+'T00:00'))/864e5);
+  const TKo=[...TK].sort((x,y)=>x.open<y.open?-1:x.open>y.open?1:0);const TKl=TKo.filter(x=>x.s!=='out'&&Math.abs(dd(x.open))<=7);const L=(mt&&S.tkf==='t1'?TKl.filter(inT):TKl).slice(0,5);/* 오늘 ±7일 안에 열리는 예매, 매진 제외, 최대 5개, 오픈 날짜순 */
+  const PFa=TKo.filter(x=>x.s==='soon');/* 팀원 시안: 아직 오픈 전인 예매만 포스터로 */const PF=(mt?[...PFa.filter(inT),...PFa.filter(x=>!inT(x))]:PFa).slice(0,3);
+  const DD=d=>d?'D-'+String(d).padStart(2,'0'):'D-DAY';
+  const rows=L.map((x,i)=>{const d=dd(x.open);const chip=x.s==='on'?`<span class="st-on">예매 중</span>`:x.s==='out'?`<span class="st-out">매진</span>`:`<span class="st-soon">${DD(d)}</span>`;
+    return `<div class="tlr ${x.s==='out'?'out':''}"><span class="rail"><i class="${i===0?'on':''}"></i><span></span></span><span class="tld"><b>${mdd(x.open)}</b><small>${wd(x.open)} ${hm(x.open)}${tzTag()}</small></span><div class="tlc"><span class="vs">${SQ30(x.a)}vs${SQ30(x.b)}</span>${chip}</div></div>`}).join('');
+  const P27={hledk:'hle_dk',bfxdns:'bfx_dns',t1gen:'t1_gen'};   /* Figma 1988:3 · 2072:21271 · 2013:19304 예매 포스터 (그대로 이미지로) */
+  const poster=x=>`<div class="pfp">${P27[x.a+x.b]?`<img class="p27" src="a/poster27_${P27[x.a+x.b]}.webp" alt="${TEAMS[x.a].ab} vs ${TEAMS[x.b].ab} 포스터">`:x.d>='2027'?GBP7(x.a,x.b,x.d):GBP(x.a,x.b,x.d,TEAMS[x.a].ab,TEAMS[x.b].ab,{bg:'a/lolpark.webp',a:`lg/hero_${x.a}.png`,b:`lg/hero_${x.b}.png`})}<span class="nx-dd pfd">${x.s==='on'?'예매 중':DD(dd(x.open))}</span></div>`;
+  return `<div class="app grad">${statusBar}${topBar}${snav()}<div class="tbody">
+  <div class="sec" style="gap:20px"><h3 class="h">다가오는 예매</h3>
+  <div id="pf">${[...PF,...PF,...PF].map(x=>`<div class="pfc">${poster(x)}<div class="pfb"><span class="pfo"><small>예매 오픈</small><em>${mdd(x.open)}(${wd(x.open)}) ${hm(x.open)}${tzTag()}</em></span>${ALERT(!!S.tkAl[x.a+x.b],`data-act="pfAl" data-k="${x.a+x.b}"`)}</div></div>`).join('')}</div></div>
+  <div class="sec" style="gap:20px"><h3 class="h">공식 예매처</h3><div class="shops">
+   <div class="shop"><small>국내 예매</small><a href="https://nol.yanolja.com/ticket/genre/sports/lck" target="_blank" rel="noopener">NOL 티켓 ${I.ext}</a></div>
+   <div class="shop"><small>해외 예매</small><a href="https://world.nol.com" target="_blank" rel="noopener">NOL World ${I.ext}</a></div></div></div>
+  <div class="sec" style="gap:20px"><div class="frow"><h3 class="h">예매 오픈 일정</h3>${mt?`<div class="tkf"><button class="${S.tkf==='all'?'on':''}" data-tkf="all">전체</button><button class="${S.tkf==='t1'?'on':''}" data-tkf="t1">${TEAMS[mt].ab}</button></div>`:''}</div><div class="tl">${rows||`<div class="noday" style="min-height:0;padding:24px 0">7일 안에 열리는 ${S.tkf==='t1'&&mt?TEAMS[mt].ab+' ':''}예매가 없어요</div>`}</div></div>
+  <div class="sec" style="gap:20px"><h3 class="h">예매 가이드</h3><div class="guides">
+   <div class="gd"><span class="ic">${I.id}</span><b>본인 명의 예매</b><small>신분증·여권과 동일한 이름으로 예매해 주세요.</small></div>
+   <div class="gd"><span class="ic">${I.users}</span><b>1인 최대 2매</b><small>2매 예매 시 동반인과 함께 수령해 주세요.</small></div>
+   <div class="gd"><span class="ic">${I.tk}</span><b>티켓 현장 수령</b><small>경기 시작 2시간 전부터 수령할 수 있어요.</small></div></div></div>
+  </div></div>`;
+}
+
+/* ---------- 경기 상세 (실제 2026 기록 기반) ---------- */
+const BEF=(r,before)=>!before||before.slice(0,4)>'2026'||r[1]<'2026.'+before.slice(5,10).replace('-','.');   /* 2027 샘플 경기면 2026 기록 전부가 '이전 경기' */
+function h2h(a,b,before){
+  const seen={},out=[];
+  [[a,b,false],[b,a,true]].forEach(([x,y,flip])=>(PAST[x]||[]).forEach(r=>{if(r[2]!==y||!BEF(r,before))return;const k=r[1];if(seen[k])return;seen[k]=1;out.push([r[0],r[1],flip?r[4]:r[3],flip?r[3]:r[4]])}));
+  return out.sort((p,q)=>q[1].localeCompare(p[1])).slice(0,3);
+}
+function recent(team,before){
+  return (PAST[team]||[]).filter(r=>BEF(r,before)).slice(0,5);   /* 실제 2026 기록 중 이 경기 전 5경기 */
+}
+const hrow=(st,d,a,b,x,y,wl)=>`<div class="hr"><span class="hlft">${wl?`<i class="wl ${wl}"><span class="tt">${wl==='w'?'승':'패'}</span></i>`:''}<span class="d"><b>${st}</b><small>${d}</small></span></span><span class="hs">${sq(a,20)}<span class="${x>y?'w':'l'}">${x}</span><i>:</i><span class="${y>x?'w':'l'}">${y}</span>${sq(b,20)}</span></div>`;
+function upView(m){
+  const on=S.alerts[m.id];const H=h2h(m.a,m.b,m.d);
+  const form=(team,key)=>{const R=recent(team,m.d);const w=R.filter(r=>r[3]>r[4]).length;const open=S.form[key];
+    return `<div class="fm ${open?'open':''}"><button class="fs" data-form="${key}" aria-expanded="${open}"><span class="tn">${logo(team,28)}${TEAMS[team].ab}</span><span class="rec"><span class="cnt"><b>${w}</b>승<b class="dim">${R.length-w}</b>패</span>${I.chev(12)}</span></button>
+    ${open?`<div class="fl">${R.map(r=>hrow(r[0],r[1],team,r[2],r[3],r[4],r[3]>r[4]?'w':'l')).join('')}</div>`:''}</div>`};
+  const lineup=team=>PL.filter(p=>p.team===team).map(p=>`<div class="lp"${PA(p)}>${photo(p,`width:44px;height:44px;border-radius:4px`)}<span><b>${p.nick}</b><small>${posL(p.pos)}</small></span></div>`).join('');
+  const LGU=id=>{const AR={t1:2.51,dk:2.33,hle:1.8,gen:1.18,bro:1.05,bfx:1,kt:.98,drx:.77,ns:.75,dns:.43,tbd:1};const r=AR[id]||1;let x=Math.sqrt(1800/r);if(x>44)x=44;return `<img class="logo" src="lg/c_${id}.png" alt="${TEAMS[id].ab}" style="width:${(x*r).toFixed(1)}px;height:${x.toFixed(1)}px">`};
+  return `<div class="app black">${statusBar}<div class="dnav"><button data-act="back" aria-label="뒤로">‹</button><b>경기 상세</b><span></span></div>
+  <div class="hero5 hmu5">
+   <span class="st">${m.cup?m.cup+' '+m.st:'2026 LCK '+STGOF(m.d)}</span>
+   <div class="mh"><div class="mh-t"><span class="mh-tm">${LGU(m.a)}<b>${TEAMS[m.a].ab}</b></span><span class="mh-sc">VS</span><span class="mh-tm">${LGU(m.b)}<b>${TEAMS[m.b].ab}</b></span></div>
+   <span class="mh-i">${m.d.slice(2,10).replace(/-/g,'.')} · ${hm(m.d)}${tzTag()} · ${m.venue==='KSPO돔'?'KSPO DOME':'LoL PARK'}</span></div>
+   <div class="h5p">${ALERT(on,`data-alert="${m.id}"`)}</div>
+  </div>
+  <div class="dbody">
+   <div class="sec" style="gap:20px"><h3 class="h">2026 맞대결 전적</h3><div>${H.length?H.map(h=>hrow(h[0],h[1],m.a,m.b,h[2],h[3])).join(''):'<div class="nodata">2026 시즌에는 두 팀의 맞대결 기록이 최근 경기 안에 없어요</div>'}</div></div>
+   <div class="sec" style="gap:20px"><h3 class="h">최근 5경기</h3><div>${form(m.a,'a')}${form(m.b,'b')}</div></div>
+   <div class="sec" style="gap:20px"><h3 class="h">예상 라인업</h3><div><div class="lu-h"><div>${logo(m.a,32)}</div><div>${logo(m.b,32)}</div></div><div class="lu-c"><div>${lineup(m.a)}</div><span></span><div>${lineup(m.b)}</div></div></div></div>
+  </div></div>`;
+}
+let JPLAY=false;
+const JPH=['t1','gen','dk','hle','kt','ns','drx','dns','bfx'];   /* 팀원 시안 흑백 팀 사진 (BRO는 사진 없음 → 기존 배경) */
+function doneView(m){
+  const w=winner(m);
+  const l=w===m.a?m.b:m.a,ws=Math.max(...m.sc),ls=Math.min(...m.sc);
+  const TR=m.sample?TMRES[m.id.slice(1)]:null;
+  const cup=m.sample?'2027 LCK CUP':'2026 LCK';
+  const meta=m.sample?`${m.cup} ${m.st} · ${+m.d.slice(5,7)}월 ${+m.d.slice(8,10)}일 (${wd(m.d)}) ${hm(m.d)}${tzTag()}`:m.real?`2026 LCK ${m.stage} · ${+m.md.slice(0,2)}월 ${+m.md.slice(3)}일 (${m.wdk})`:`2026 LCK ${STGOF(m.d)} · ${+m.d.slice(5,7)}월 ${+m.d.slice(8,10)}일 (${wd(m.d)}) ${hm(m.d)}${tzTag()}`;
+  const PS=DB.rs.matches.playerSeries;
+  const kdaList=(team)=>{const code=TEAMS[team].code;let k=-1;if(m.real){if(code===m.code)k=m.j;else k=(DB.rs.matches.recent[code]||[]).findIndex(r=>r[0]===m.md)}
+    return PL.filter(p=>p.team===team).map(p=>{const v=k>=0&&(PS[code]||{})[p.nick]?PS[code][p.nick][k]:null;return `<div class="lp"${PA(p)}>${photo(p,'width:44px;height:44px;border-radius:4px')}<span><b>${p.nick}</b><small>${posL(p.pos)}${v?' · KDA '+v:''}</small></span></div>`}).join('')};
+  const record=m.real?`<div class="sec" style="gap:20px"><h3 class="h">선수 기록</h3><div><div class="lu-h"><div>${logo(w,32)}</div><div>${logo(l,32)}</div></div><div class="lu-c"><div>${kdaList(w)}</div><span></span><div>${kdaList(l)}</div></div></div><p class="sample" style="text-align:left">KDA는 해당 시리즈 합산이에요 (킬/데스/어시스트)</p></div>`
+   :`<div class="sec" style="gap:20px"><h3 class="h">경기 기록</h3><div class="nodata">${m.sample?'샘플 일정 경기라 세트별 결과와 선수 기록이 없어요. 같은 두 팀·같은 스코어의 실제 2026 시리즈가 있는 경기만 기록을 보여줘요.':'이 경기의 선수별 기록은 아직 데이터에 없어요.'}</div></div>`;
+  const AR={t1:2.51,dk:2.33,hle:1.8,gen:1.18,bro:1.05,bfx:1,kt:.98,drx:.77,ns:.75,dns:.43};
+  const LG=(id,A,mh)=>{const r=AR[id]||1;let h=Math.sqrt(A/r);if(mh&&h>mh)h=mh;return `<img class="logo" src="lg/c_${id}.png" alt="${TEAMS[id].ab}" style="width:${(h*r).toFixed(1)}px;height:${h.toFixed(1)}px">`};
+  const T=(id,cls)=>`<div class="jt ${cls}"><span class="jlb">${LG(id,1300,44)}</span><span>${TEAMS[id].ab}</span></div>`;
+  return `<div class="app black">${statusBar}<div class="dnav"><button data-act="back" aria-label="뒤로">‹</button><b>경기 상세</b><span></span></div>
+  <div style="display:flex;flex-direction:column;gap:40px;padding-bottom:40px">
+  <div class="jtop jwp${JPLAY?' jplay':''}"><div class="jt5" role="img" aria-label="${cup} ${TEAMS[w].nm} 승리"><img class="jbg" src="${JPH.includes(w)?'a/jph_'+w:'a/jbg_'+w}.webp" alt=""><i class="jdm"></i><i class="jtopf"></i>
+   <div class="jtx"><span class="jcup">${cup}</span><span class="jwn">${[...'VICTORY'].map((ch,i)=>`<i style="--i:${i}">${ch}</i>`).join('')}</span><span class="jlgw">${LG(w,13000,75).replace('class="logo"','class="jlg"')}</span></div></div>
+   <div class="jsc4"><div class="tm">${LG(w,1300,40)}<span>${TEAMS[w].ab}</span></div><div class="sc"><b>${ws}</b><i>:</i><b class="d">${ls}</b></div><div class="tm r"><span class="d">${TEAMS[l].ab}</span>${LG(l,1300,40).replace('style="','style="opacity:.35;')}</div></div>
+   <p class="jmt">${meta}</p>
+   <button class="jhlb" data-act="toast" data-msg="경기 하이라이트로 이동해요" data-sub="프로토타입이라 실제로 열리지 않아요"><svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M4.5 2.8v10.4L13 8z"/></svg>경기 하이라이트</button></div>
+  <div class="dsec">${TR?(()=>{const [L,Rr]=m.sc[1]>m.sc[0]?['b','a']:['a','b'];const val=(v,side)=>{const A=parseFloat(v[1]),B=parseFloat(v[2]);const lead=side==='a'?A>=B:B>=A;return `<span style="color:${lead?'#f5f5f5':'#6f6f6f'}">${side==='a'?v[1]:v[2]}</span>`};
+    const pg=PL.find(p=>p.nick===TR.pog[0]);
+    return `<div class="sec" style="gap:20px"><h3 class="h">경기 결과</h3><div class="rt"><div class="rt-h">${logo(m[L],32)}<span></span>${logo(m[Rr],32)}</div>${TR.totals.map(v=>`<div class="rt-r">${val(v,L)}<em>${v[0]}</em>${val(v,Rr)}</div>`).join('')}</div></div>
+    <div class="sec" style="gap:20px"><h3 class="h">세트별 승리</h3><div class="sets">${[0,1,2,3,4].map(i=>`<div class="set">SET ${i+1}${TR.sets[i]?logo(TR.sets[i],28):'<span class="setx">-</span>'}</div>`).join('')}</div></div>
+    ${pg?`<div class="sec" style="gap:20px"><h3 class="h">POG</h3><div class="pog"${PA(pg)}>${photo(pg,`width:80px;height:64px;background:${TEAMS[pg.team].c}`)}<span><b>${pg.nick}</b><small>${TEAMS[pg.team].ab} · ${posL(pg.pos)} · ${TR.pog[1]}</small></span></div></div>`:''}`})():(()=>{const R=m.res;if(!R)return '';const L=w,Rt=l;const num=(v,lead)=>`<span style="color:${lead?'#f5f5f5':'#6f6f6f'}">${v}</span>`;
+    const rows=['킬','타워','드래곤','바론'].map((k,i)=>{const a=R.t[L][i],b=R.t[Rt][i];return `<div class="rt-r">${num(a,a>=b)}<em>${k}</em>${num(b,b>=a)}</div>`}).join('');
+    const pg=R.pog&&PL.find(p=>p.nick===R.pog);let pgk='';if(pg&&DB){const code=TEAMS[pg.team].code,md=m.md||m.d.slice(5,10).replace('-','.'),k=(DB.rs.matches.recent[code]||[]).findIndex(r=>r[0]===md),PS=DB.rs.matches.playerSeries;pgk=k>=0&&(PS[code]||{})[pg.nick]?PS[code][pg.nick][k]:''}
+    return `<div class="sec" style="gap:20px"><h3 class="h">경기 결과</h3><div class="rt"><div class="rt-h">${logo(L,32)}<span></span>${logo(Rt,32)}</div>${rows}</div></div>
+    <div class="sec" style="gap:20px"><h3 class="h">세트별 승리</h3><div class="sets">${[0,1,2,3,4].map(i=>`<div class="set">SET ${i+1}${R.sets[i]?logo(R.sets[i],28):'<span class="setx">-</span>'}</div>`).join('')}</div></div>
+    ${pg?`<div class="sec" style="gap:20px"><h3 class="h">POG</h3><div class="pog"${PA(pg)}>${photo(pg,'width:80px;height:64px')}<span><b>${pg.nick}</b><small>${TEAMS[pg.team].ab} · ${posL(pg.pos)}${pgk?' · '+pgk:''}</small></span></div></div>`:''}`})()}${TR?'':record}</div>
+  </div></div>`;
+}
+
+/* ---------- render ---------- */
+let LASTVIEW=null;
+function render(keepScroll){
+  document.body.dataset.mode=S.mode;
+  const vk=S.route?'m:'+S.route:'t:'+S.tab;JPLAY=vk!==LASTVIEW;LASTVIEW=vk;
+  const sc=$('scroll');const top=sc.scrollTop;
+  let html;
+  if(S.route){const m=byId(S.route);html=m.s==='done'?doneView(m):upView(m)}
+  else html=S.tab==='rank'?rankView():S.tab==='schedule'?scheduleView():ticketView();
+  $('app').innerHTML=html;document.querySelectorAll('.clk').forEach(el=>el.textContent=CLK());pfInit();
+  const ds=document.querySelector('.days');if(ds){if(S.dsl!=null){ds.scrollLeft=S.dsl;S.dsl=null}else{const on=ds.querySelector('.day.on');if(on){const w=new Date(S.day+'T12:00:00+09:00').getUTCDay();const st=ds.children[Math.max(0,[...ds.children].indexOf(on)-((w+6)%7))];ds.scrollLeft=st.offsetLeft-ds.offsetLeft-4}}}
+  $('tabbar').innerHTML=['홈','팀','시청','경기'].map((k,i)=>`<button class="${k==='경기'?'on':''}" data-nav="${k}" style="left:${i*107.5}px">${TABI[k]}${k}</button>`).join('')+'<i class="hind"></i>';
+  sc.scrollTop=keepScroll?top:0;
+  tellView();
+  const q=$('q');if(q&&keepScroll==='q'){q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+}
+function go(h){
+  if(h.startsWith('match-')&&byId(h.slice(6))&&byId(h.slice(6)).s!=='live'){S.route=h.slice(6);S.resOpen=false;S.form={a:false,b:false}}
+  else{S.route=null;if(h==='players'){S.tab='rank';S.rt='player'}else if(h==='rank'){S.tab='rank';S.rt='team'}else if(h==='schedule'||h==='ticket')S.tab=h}
+  render();
+}
+function goBack(){if(S.from==='parent'){parent.postMessage({penta:'back'},'*');return}if(S.route)go(S.from==='ticket'?'ticket':S.from==='rank'?(S.rt==='player'?'players':'rank'):'schedule')}
+/* 지금 목록인지 상세인지, 스크롤했는지 앱에 알려줌 */
+function tellView(){parent.postMessage({penta:'view',root:!S.route,scrolled:$('scroll').scrollTop>8},'*')}
+$('scroll').addEventListener('scroll',tellView);
+let tt;
+function toast(msg,sub){const t=$('toast');t.innerHTML=esc(msg)+(sub?`<small>${esc(sub)}</small>`:'');t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+document.addEventListener('click',e=>{
+  const pl=e.target.closest('[data-pl]');if(pl){const [code,i]=pl.dataset.pl.split(':');if(window.parent!==window)parent.postMessage({penta:'player',code,i:+i},'*');else toast('선수 상세는 팀 탭에서 열려요');return}
+  const b=e.target.closest('button');if(!b){if(S.monOpen){S.monOpen=false;render(true)}return}
+  const d=b.dataset;
+  if(S.monOpen&&!d.ym&&d.act!=='mon'){S.monOpen=false;render(true)}
+  if(d.nav){if(d.nav==='팀')parent.postMessage({penta:'team'},'*');else if(d.nav==='경기'){if(S.route)go(S.tab);else $('scroll').scrollTo({top:0,behavior:'smooth'})}else toast(`${d.nav} 탭은 이번 시안에 없어요`,'팀·경기 탭만 연결돼 있어요');return}
+  if(d.ym){S.ym=d.ym;S.monOpen=false;const ds=monthDays(d.ym);S.day=d.ym===SC_TODAY.slice(0,7)?SC_TODAY:ds[0];render(true);return}
+  if(d.go){if(!S.route)S.from=S.tab;go(d.go);return}
+  if(d.tab){go(d.tab==='rank'&&S.rt==='player'?'players':d.tab);return}
+  if(d.rt){S.rt=d.rt;go(d.rt==='player'?'players':'rank');return}
+  if(d.pos){S.pos=d.pos;S.moreP=false;render(true);return}
+  if(d.day){const ds=b.closest('.days');S.dsl=ds?ds.scrollLeft:null;S.day=d.day;render(true);return}
+  if(d.tz){S.tz=d.tz;render(true);return}
+  if(d.tkf){S.tkf=d.tkf;render(true);return}
+  if(d.form){S.form[d.form]=!S.form[d.form];render(true);return}
+  if(d.alert){const id=d.alert;S.alerts[id]=!S.alerts[id];const m=byId(id);render(true);toast(S.alerts[id]?'경기 알림을 켰어요':'경기 알림을 껐어요',`${TEAMS[m.a].ab} vs ${TEAMS[m.b].ab} · ${mdd(m.d)} ${hm(m.d)}${tzTag()}`);return}
+  switch(d.act){
+    case 'watch':parent.postMessage({penta:'app',to:'/watch'},'*');break;
+    case 'toast':toast(d.msg,d.sub);break;
+    case 'mon':S.monOpen=!S.monOpen;render(true);break;
+    case 'moreT':S.moreT=!S.moreT;render(true);break;
+    case 'moreP':S.moreP=!S.moreP;render(true);break;
+    case 'pfAl':{const k=d.k;const sl=$('pf').scrollLeft;S.tkAl[k]=!S.tkAl[k];render(true);$('pf').scrollLeft=sl;pfScale();toast(S.tkAl[k]?'예매 오픈 10분 전에 알려드릴게요':'예매 알림을 껐어요');break}
+    case 'back':goBack();break;
+  }
+});
+document.addEventListener('dragstart',e=>e.preventDefault());
+/* poster carousel: infinite loop + auto rotate + side cards smaller */
+const PFW=354;/* 12-24 팀원 시안: 포스터 344 + 간격 10, 양옆 카드가 보이게 */let pfT=null,pfIdle=0,dg=null;
+function pfInit(){const pf=$('pf');if(!pf)return;if(pf.dataset.init!=='1'){pf.scrollLeft=pf.children.length/3*PFW;pf.dataset.init='1'}pfScale()}
+function pfWrap(){const pf=$('pf');if(!pf)return;const n=pf.children.length/3;const i=Math.round(pf.scrollLeft/PFW);if(i<n||i>=2*n){pf.style.scrollSnapType='none';pf.scrollLeft+=(i<n?n:-n)*PFW;pf.offsetWidth;pf.style.scrollSnapType='';pfScale()}}
+function pfScale(){const pf=$('pf');if(!pf)return;const c=pf.scrollLeft+pf.clientWidth/2;[...pf.children].forEach(el=>{const cx=el.offsetLeft+el.offsetWidth/2;const k=Math.min(1,Math.abs(cx-c)/(el.offsetWidth+10));el.style.transformOrigin=cx<c-1?'100% 50%':cx>c+1?'0% 50%':'50% 50%';el.style.transform=`scale(${1-.12*k})`;el.style.opacity=1-.4*k})}
+document.addEventListener('scroll',e=>{if(e.target.id!=='pf')return;pfScale();clearTimeout(pfT);pfT=setTimeout(pfWrap,140)},true);
+setInterval(()=>{const pf=$('pf');if(!pf||Date.now()<pfIdle||dg)return;pf.scrollTo({left:(Math.round(pf.scrollLeft/PFW)+1)*PFW,behavior:'smooth'})},4000);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#pf'))pfIdle=Date.now()+6000;if(e.pointerType!=='mouse')return;const el=e.target.closest('.top5,.days,#pf');if(!el)return;dg={el,x:e.clientX,sl:el.scrollLeft,moved:false};el.style.scrollSnapType='none'},true);
+document.addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.x;if(Math.abs(dx)>3)dg.moved=true;dg.el.scrollLeft=dg.sl-dx});
+document.addEventListener('pointerup',()=>{if(!dg)return;const el=dg.el,w=dg.moved;dg=null;el.style.scrollSnapType='';if(w){const c=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('click',c,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',c,{capture:true}),0)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render('q')}});
+addEventListener('message',e=>{const d=e.data||{};if(d.penta==='mode'&&['none','t1','gen','dk'].includes(d.mode)){S.mode=d.mode;render(true)}if(d.penta==='go'&&d.h){S.from=d.parent||d.h.startsWith('match-past-')?'parent':null;go(d.h)}if(d.penta==='doBack')goBack()});
+
+/* ---------- 2026 검증 데이터 불러오기 ---------- */
+(window.PENTA_DATA?Promise.resolve(window.PENTA_DATA['db.json']):fetch('db.json').then(r=>r.json())).then(db=>{
+  DB=db;const R=db.rs;
+  STAND=R.matches.standings.map(([rk,code,w,l,diff,wr])=>[BYCODE[code],w,l,diff,Math.round(wr)+'%']);
+  Object.entries(R.matches.recent).forEach(([code,list])=>{PAST[BYCODE[code]]=list.map(([md,,opp,stage,a,b])=>[stage,'2026.'+md,OPP[opp]||String(opp).toLowerCase(),a,b])});
+  PL=[];Object.entries(R.players).forEach(([code,ps])=>Object.keys(ps).forEach((nick,i)=>{const st=(R.stats[code]||{})[nick]||{};
+    PL.push({id:code+'_'+nick,team:BYCODE[code],pos:POS[i],nick,kda:st.kda||0,games:st.games||0,img:`pl/${code}_${nick}.webp`})}));
+  RANKED=[...PL].filter(p=>p.games>0).sort((a,b)=>b.kda-a.kda);
+  const qs=new URLSearchParams(location.search);const md=qs.get('mode');if(['none','t1','gen','dk'].includes(md))S.mode=md;
+  const h0=qs.get('h')||'schedule';S.from=qs.get('from')||h0.startsWith('match-past-')?'parent':null;go(h0);
+  parent.postMessage({penta:'ready'},'*');
+});
+}
+</script>
+</body>
+</html>
