@@ -1,0 +1,76 @@
+/* ── 헤더 · 하단 메뉴바 작게 (상태바 줄 삭제) ── */
+#phone .ph-top {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--hdr) 62%, #000) 0%,
+    color-mix(in srgb, var(--hdr) 26%, #07060a) 50px,
+    #07060a 50px
+  ) !important;
+}
+#phone .ph-hd {
+  height: 50px;
+  padding: 0 10px 0 18px;
+  gap: 2px;
+}
+#phone .ph-logo {
+  height: 19px;
+}
+#phone .ph-ic {
+  width: 38px;
+  height: 38px;
+}
+#phone .ph-ic svg {
+  width: 22px;
+  height: 22px;
+}
+#phone .ph-dot {
+  top: 7px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+}
+#phone .ph-live {
+  height: 36px;
+  gap: 10px;
+  padding: 0 18px;
+}
+#phone .ph-live .pill {
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  font-size: 10px;
+}
+#phone .ph-live b {
+  font-size: 17px;
+}
+#phone .ph-live .set,
+#phone .ph-live .go {
+  font-size: 12px;
+}
+#phone .ph-tab {
+  height: 66px;
+  padding: 4px 6px 14px;
+}
+#phone .ph-tab a {
+  gap: 2px;
+  padding-top: 6px;
+  font-size: 11px;
+}
+#phone .ph-tab a svg {
+  width: 22px;
+  height: 22px;
+}
+#phone .ph-fab {
+  width: 52px;
+  height: 52px;
+  margin-top: -18px;
+  box-shadow:
+    0 0 0 3px #0a0a0b,
+    0 8px 18px color-mix(in srgb, var(--hdr) 40%, transparent);
+}
+#phone .ph-fab img {
+  width: 28px;
+}
+#phone .tabpad {
+  height: 66px !important;
+}

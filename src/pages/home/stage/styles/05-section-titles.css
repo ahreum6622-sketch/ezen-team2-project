@@ -1,0 +1,124 @@
+/* 섹션 제목: 다섯 섹션 모두 한글 20px */
+#phone .nx-hd h2,
+#phone .sy9 .sh h2 {
+  font:
+    700 20px/1.3 'Noto Sans KR',
+    sans-serif;
+  letter-spacing: -0.5px;
+  color: #f4f4f6;
+  margin: 0;
+}
+#phone .nx-hd,
+#phone .sy9 .sh {
+  align-items: center;
+  min-height: 32px;
+}
+#phone .sy9 .sh {
+  padding: 0 2px;
+}
+/* 더보기 2번: 경기 탭 더보기와 같은 모양, 제목 옆은 32px */
+#phone .nx-more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  background: none;
+  color: #f4f4f6;
+  font:
+    500 12px/1 PtM,
+    Pretendard,
+    'Noto Sans KR',
+    sans-serif;
+  letter-spacing: -0.2px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#phone .nx-more::after {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+#phone .nx-more:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+#phone .nx-more:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+/* LCK 배너 1번: 작은 심볼 로고 + 이름 */
+#phone .lckband {
+  height: 42px;
+}
+#phone .lckband .lab {
+  font-size: 13px;
+  padding: 0 14px 0 20px;
+  box-shadow: none;
+}
+#phone .lckband .row span {
+  padding: 0 15px;
+  gap: 7px;
+  color: #a6a6b0;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+#phone .lckband .row i {
+  flex: none;
+  display: block;
+  background: center/100% 100% no-repeat;
+}
+.lb-t1 {
+  width: 23.7px;
+  height: 9.5px;
+  background-image: url(/home/assets/images/logos/band/t1.png) !important;
+}
+.lb-gen {
+  width: 16.3px;
+  height: 13.8px;
+  background-image: url(/home/assets/images/logos/band/gen.png) !important;
+}
+.lb-hle {
+  width: 24.2px;
+  height: 9.3px;
+  background-image: url(/home/assets/images/logos/band/hle.png) !important;
+}
+.lb-kt {
+  width: 17.9px;
+  height: 12.6px;
+  background-image: url(/home/assets/images/logos/band/kt.png) !important;
+}
+.lb-dk {
+  width: 26.1px;
+  height: 8.6px;
+  background-image: url(/home/assets/images/logos/band/dk.png) !important;
+}
+.lb-bfx {
+  width: 15.8px;
+  height: 14.3px;
+  background-image: url(/home/assets/images/logos/band/bfx.png) !important;
+}
+.lb-ns {
+  width: 13px;
+  height: 17.3px;
+  background-image: url(/home/assets/images/logos/band/ns.png) !important;
+}
+.lb-bro {
+  width: 15.4px;
+  height: 14.6px;
+  background-image: url(/home/assets/images/logos/band/bro.png) !important;
+}
+.lb-drx {
+  width: 14.9px;
+  height: 15.1px;
+  background-image: url(/home/assets/images/logos/band/drx.png) !important;
+}
+.lb-dns {
+  width: 11px;
+  height: 20.5px;
+  background-image: url(/home/assets/images/logos/band/dns.png) !important;
+}

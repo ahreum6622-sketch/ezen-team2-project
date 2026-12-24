@@ -1,0 +1,191 @@
+/* ── 서연 편집형 ⑨ (굿즈 · 직관가이드) ── */
+.sy9 {
+  --tx: #f4f3f8;
+  --sub: #8a8a94;
+  --ac: var(--team);
+  --glow: var(--rgb);
+  padding: 0 20px;
+  margin-top: 104px;
+  font-family: 'Noto Sans KR', sans-serif;
+  letter-spacing: 0;
+  color: var(--tx);
+}
+.sy9[hidden] {
+  display: none;
+}
+.sy9 .sh {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+.sy9 .sh h2 {
+  font:
+    400 56px/0.9 Anton,
+    sans-serif;
+  letter-spacing: 0;
+}
+.sy9 .sh a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -14px 0;
+  font-size: 13px;
+  color: var(--sub);
+  text-decoration: none;
+}
+.sy9 .show2 {
+  position: relative;
+  height: 340px;
+  margin: 0 -20px;
+  overflow: visible;
+  background: radial-gradient(75% 60% at 50% 100%, rgba(var(--glow), 0.5), rgba(var(--glow), 0) 70%);
+}
+.sy9 .show2 .pr {
+  position: absolute;
+  inset: auto 0 auto auto;
+  top: 1px;
+  width: 272px;
+  height: 272px;
+  background: no-repeat center/contain;
+  transition:
+    opacity 0.3s,
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sy9 .show2 .pr.out {
+  opacity: 0;
+  transform: translateY(16px) scale(0.96);
+}
+.sy9 .show2 .tag {
+  position: absolute;
+  left: 20px;
+  bottom: 17px;
+}
+.sy9 .show2 .tag b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+.sy9 .show2 .tag .pp {
+  display: block;
+  font:
+    400 48px/1 Anton,
+    sans-serif;
+  color: #fff;
+  margin-top: 4px;
+}
+.sy9 .gl3 {
+  display: flex;
+  gap: 18px;
+  margin: 14px -20px 0;
+  padding: 0 20px;
+  box-shadow: inset 0 1px #1c1c21;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sy9 .gl3::-webkit-scrollbar {
+  display: none;
+}
+.sy9 .gl3 button {
+  flex: none;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font:
+    700 14px 'Noto Sans KR',
+    sans-serif;
+  color: var(--sub);
+  border-top: 2px solid transparent;
+}
+.sy9 .gl3 button.on {
+  color: var(--tx);
+  border-top-color: var(--ac);
+}
+/* 직관가이드: 용빈 #guide 기본 모양을 지우고 서연 모양으로 */
+#phone .sy9-go #guide {
+  display: block;
+  position: relative;
+  width: calc(100% + 40px);
+  margin: 0 -20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: 4/3;
+  overflow: visible;
+  background: none;
+  cursor: pointer;
+  color: var(--tx);
+}
+.sy9-go #guide .ph {
+  position: absolute;
+  inset: 0;
+  background: url(/home/assets/images/guide/lolpark-t1.webp) no-repeat;
+  background-size: 501px 334px;
+  background-position: -35px -12px;
+  overflow: hidden;
+}
+#phone[data-mode='none'] .sy9-go #guide .ph {
+  background-image: url(/home/assets/images/guide/lolpark-lck.webp);
+  background-size: 513px 342px;
+  background-position: -41px -9px;
+}
+#phone[data-mode='gen'] .sy9-go #guide .ph {
+  background-image: url(/home/assets/images/guide/lolpark-gen.webp);
+}
+#phone[data-mode='dk'] .sy9-go #guide .ph {
+  background-image: url(/home/assets/images/guide/lolpark-dk.webp);
+}
+.sy9-go #guide .lp {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 18px;
+  font:
+    400 min(112px, 26cqw)/0.85 Anton,
+    sans-serif;
+  letter-spacing: 0;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--tx);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.sy9-go #guide:active .ph {
+  filter: brightness(0.85);
+}
+.sy9-go .gwrap {
+  container-type: inline-size;
+  margin: 0 -20px;
+}
+#phone .sy9-go #guide {
+  width: 100%;
+  margin: 0;
+}
+.sy9-go {
+  padding-bottom: 40px;
+}
+.sy9-go .ls {
+  margin-top: 69px;
+}
+.sy9-go .ls a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  border-top: 1px solid #1c1c21;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tx);
+  text-decoration: none;
+}
+.sy9-go .ls a span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sub);
+}
+.sy9-go .ls a span::after {
+  content: ' ›';
+  color: var(--sub);
+}

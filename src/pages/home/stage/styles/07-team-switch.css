@@ -1,0 +1,82 @@
+/* 오른쪽 바: 팀 고르기 */
+.flow .teams {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #17171b;
+}
+.flow .teams button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.flow .teams i {
+  width: 9px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--c);
+}
+.flow .teams button:hover {
+  background: #26262c;
+}
+.flow .teams button.on {
+  background: var(--c);
+  color: var(--o);
+  font-weight: 700;
+}
+.flow .teams .on i {
+  background: currentColor;
+}
+@media (max-width: 820px) {
+  #flow.flow {
+    height: auto !important;
+    min-height: 0;
+    padding: 8px 12px;
+  }
+  body:not(.tools-open) #phone#phone {
+    height: calc(100dvh - 200px);
+    margin: 0 0 200px;
+  }
+}
+/* 합치기: 홈·하이라이트에서는 시안의 상단, 순위부터는 첨부 파일의 공통 헤더 */
+#phone .ph-top {
+  z-index: 21;
+  transform: translateY(-101%);
+  visibility: hidden;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.3, 1),
+    visibility 0s 0.32s;
+}
+/* 이음매: 하이라이트 맨 아래(하단 메뉴에 가려지는 66px)만 검은색으로 이어지게 */
+#sticky::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 66px;
+  z-index: 200;
+  pointer-events: none;
+  background: linear-gradient(transparent, #000 92%);
+}
+.side .trow button {
+  flex: 1 1 auto;
+}
+#phone.lower-on .ph-top {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.3, 1);
+}

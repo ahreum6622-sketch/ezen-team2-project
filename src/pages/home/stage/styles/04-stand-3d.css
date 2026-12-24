@@ -1,0 +1,3 @@
+body.grand:has(.pcut.is-3d) .stand3 {
+  visibility: hidden;
+} /* 3D 단상이 뜨면 그림 단상은 숨김 */

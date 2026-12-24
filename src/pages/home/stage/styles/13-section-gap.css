@@ -1,0 +1,24 @@
+/* ── 섹션 간격: --gap 하나만 바꾸면 아래 섹션 전체가 같이 바뀌어요 (눈에 보이는 빈 공간 기준) ── */
+#phone {
+  --gap: 72px;
+}
+#phone .pg {
+  margin: 0;
+  padding-top: var(--gap);
+  padding-bottom: 0;
+}
+#phone .pg.nx-sec {
+  padding-top: calc(var(--gap) - 4px);
+} /* 작은 글씨 윗여백 4px 보정 */
+.sy9 .sh {
+  margin-bottom: 18px;
+}
+#phone .pg .lckband {
+  margin: 0 0 8px;
+}
+#phone .pg #ranking {
+  margin-top: 20px;
+}
+#phone .tabpad {
+  height: 84px;
+}

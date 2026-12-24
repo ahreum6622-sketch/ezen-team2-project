@@ -1,0 +1,20 @@
+/* 번호 순서대로 불러옵니다. 뒤에 오는 파일이 앞의 모양을 덮어쓰므로 순서를 바꾸지 마세요. */
+@import './01-base.css';
+@import './02-phone.css';
+@import './03-edge-light.css';
+@import './04-stand-3d.css';
+@import './05-section-titles.css';
+@import './06-notice-page.css';
+@import './07-team-switch.css';
+@import './08-side-panel.css';
+@import './09-trophy-home.css';
+@import './10-sections.css';
+@import './11-goods-guide.css';
+@import './12-guide-photo.css';
+@import './13-section-gap.css';
+@import './14-ranking-gap.css';
+@import './15-header-tabbar.css';
+@import './16-header-tabbar-compact.css';
+@import './17-booking.css';
+@import './20-react.css';
+@import './21-embed.css';

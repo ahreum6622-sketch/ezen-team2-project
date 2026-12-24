@@ -1,0 +1,10 @@
+#app {
+  max-width: none;
+}
+#hdr {
+  padding-left: 22px;
+  padding-right: 22px;
+}
+#sheet {
+  padding-bottom: max(27px, env(safe-area-inset-bottom));
+}

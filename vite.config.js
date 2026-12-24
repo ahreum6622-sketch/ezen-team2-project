@@ -5,4 +5,9 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   base: './',
+  build: {
+    chunkSizeWarningLimit: 1500,
+    // home-stage.html: 홈 화면 안쪽(3D 트로피). 앱의 홈이 불러와요
+    rollupOptions: { input: ['index.html', 'home-stage.html'] },
+  },
 })

@@ -1,0 +1,4 @@
+/* React가 화면을 넣는 상자. 원래 body가 하던 가운데 정렬을 그대로 쓰도록 없는 것처럼 둡니다. */
+#root {
+  display: contents;
+}
