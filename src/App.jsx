@@ -31,8 +31,8 @@ const showTabOn = (path) => ['/home', '/team', '/watch', '/match'].includes(path
 function Shell() {
   const { state } = useApp()
   const loc = useLocation()
-  // 온보딩에서는 전에 고른 팀이 저장돼 있어도 항상 기본 보라색 (팀 색은 팀을 고르고 시작한 뒤부터)
-  const inOnboarding = loc.pathname.startsWith('/onboarding')
+  // 로딩·온보딩에서는 전에 고른 팀이 저장돼 있어도 항상 기본 보라색 (팀 색은 팀을 고르고 시작한 뒤부터)
+  const inOnboarding = loc.pathname === '/' || loc.pathname.startsWith('/onboarding')
   const vars = themeVars(inOnboarding ? null : activeTeam(state))
   const showTab = showTabOn(loc.pathname)
 
