@@ -1,14 +1,14 @@
-// 로딩 화면: 앱을 열면 잠깐 보여주고 온보딩 또는 홈으로 이동
+// 로딩 화면: 앱을 열면 잠깐 보여주고 항상 온보딩으로 이동 (전에 끝낸 사람도 처음부터 · 팀장 결정)
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../../store.jsx'
 import './loading.css'
 
 export default function Loading() {
-  const { state, t } = useApp()
+  const { t } = useApp()
   const nav = useNavigate()
   useEffect(() => {
-    const id = setTimeout(() => nav(state.onboarded ? '/home' : '/onboarding', { replace: true }), 1900)
+    const id = setTimeout(() => nav('/onboarding', { replace: true }), 1900)
     return () => clearTimeout(id)
   }, [])
   return (
