@@ -28,8 +28,11 @@
   - src/i18n/ : 한국어(ko)·영어(en)·중국어(zh)·베트남어(vi) 문구. 4개 파일에 같은 이름으로 같이 넣어야 한다. 팀장만 수정한다.
   - src/styles/global.css : 공통 색·글꼴·여백 변수. 팀장만 수정한다.
   - src/App.jsx : 화면 주소(라우트) 목록. 팀장만 수정한다.
+  - src/main.jsx, store.jsx, theme.js, time.js 와 맨 위의 index.html, package.json, vite.config.js : 앱 전체 설정. 팀장만 수정한다.
   - public/images/ : 사진·로고. 새 이미지는 영어 소문자 이름으로, 1MB 이하.
+  - public/videos/ : 앱 화면에 나오는 영상만(온보딩 배경, 워치 실시간). 새 영상은 팀장 승인 후에 넣는다. 한 파일 50MB 이하 권장, 100MB 넘으면 깃허브가 안 받는다.
   - docs/ : 기획서, 회의록.
+- 담당 화면은 아직 미정이다. 미정인 동안에도 공통 파일(위에서 "팀장만 수정한다"고 한 것)은 고치지 않는다. 바뀐 파일에 공통 파일이 섞여 있으면 올리지 말고 "팀장에게 말해주세요"라고 해줘.
 - 팀 모드: 온보딩에서 응원팀을 고르면 앱 전체 포인트 색이 그 팀 색으로 바뀐다. 팀을 안 고르면 라이트팬 모드(청보라색).
 - 화면 폭은 최대 480px, 좌우 여백은 var(--side).
 
@@ -49,10 +52,11 @@
 - main 브랜치에서 작업하거나 main에 직접 올리기
 - `Force push`, `Discard all changes`, 다른 사람 브랜치 `Delete` 누르기
 - git reset, git push --force, git clean, git rebase, rm 같은 명령어
-- 내 폴더 밖 파일(src/components, src/data, src/i18n, src/styles, src/App.jsx, package.json, 남의 폴더) 수정 → 필요하면 "팀장/담당자에게 요청하세요"
+- 내 폴더 밖 파일(src/components, src/data, src/i18n, src/styles, src/App.jsx 같은 src 바로 아래 파일, package.json, 남의 폴더) 수정 → 필요하면 "팀장/담당자에게 요청하세요"
 - node_modules/, dist/ 폴더 올리기 (자동으로 만들어지는 폴더)
 - 파일 삭제·이름 변경·이동을 말없이 하기 → 먼저 "단톡에 공유하세요"
-- 100MB 넘는 파일, 영상·PSD·원본 파일 올리기 → 구글 드라이브에
+- 팀장 승인 없이 새 영상 올리기, 앱 화면에 안 나오는 영상·PSD·원본 파일 올리기 → 구글 드라이브에
+- 100MB 넘는 파일 올리기 (깃허브가 받지 않는다)
 
 # 문제 생겼을 때 안내 방법
 - 충돌(conflict)이 내 폴더 파일이면: `Open in Visual Studio Code` → 충돌 표시 위 `Accept Current`(내 것) / `Accept Incoming`(main 것) / `Accept Both` 중 고르기 → 저장 → `Continue merge`
