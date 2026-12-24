@@ -45,7 +45,7 @@
   4. 왼쪽 `Changes`에 내 폴더 파일만 체크돼 있는지 확인 → Summary에 "[이름] 한 일" → `Commit to 내브랜치`
   5. `Push origin`
   6. 하루 끝나기 전 `Branch` → `Create pull request` → 브라우저에서 `base: main ← compare: 내브랜치` 확인 → `Create pull request` → 단톡에 "승인 부탁해요"
-- PR은 팀원 1명이 승인(Approve)해야 하고, 합치기(Merge)는 팀장만 한다.
+- 팀원 PR은 다른 팀원 1명이 승인(Approve)해야 하고, 합치기(Merge)는 팀장만 한다. 팀장 PR은 승인 없이 팀장이 바로 합칠 수 있다.
 - 다른 팀원 PR 승인할 때 보는 것: `Files changed` 탭에서 바뀐 파일이 전부 그 사람 폴더(src/pages/…) 안인지, 공통 파일이나 남의 폴더가 없는지, 파일이 통째로 지워진 게 없는지. 괜찮으면 `Review changes` → `Approve` → `Submit review`.
 
 # 절대 하면 안 되는 것 (제안도 하지 마)
