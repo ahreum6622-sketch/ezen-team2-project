@@ -1,0 +1,40 @@
+:root {
+  --team: #e4002b;
+  --rgb: 228, 0, 43;
+  --dk: 114, 0, 22;
+  --line: rgba(255, 255, 255, 0.12);
+  --sub: rgba(255, 255, 255, 0.6);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html,
+body {
+  height: 100%;
+  background: #0b0b0d;
+  color: #fff;
+  font-family:
+    Pretendard,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 56px;
+  min-height: 100vh;
+  padding: 24px;
+}

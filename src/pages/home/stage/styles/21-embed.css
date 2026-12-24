@@ -1,0 +1,26 @@
+/* 펜타 앱 안에 넣기: 휴대폰 틀 없이 화면을 꽉 채우고, 시안 확인용 도구(단계 목록·속도 조절·팀 버튼)는 숨깁니다.
+   도구는 engine이 값을 읽으므로 지우지 않고 숨기기만 합니다. 상단바·하단바는 앱의 공통 부품을 씁니다. */
+html body {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: #000;
+}
+body .side.side,
+body .tools.tools,
+body #flow.flow.flow {
+  display: none !important;
+}
+body:not(#a):not(#b) #phone#phone#phone {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* 앱 하단바에 가려지는 만큼 맨 아래를 비움 */
+#phone#phone .tabpad {
+  height: 104px !important;
+}

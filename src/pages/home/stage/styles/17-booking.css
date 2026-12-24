@@ -1,0 +1,112 @@
+#panel iframe[hidden] {
+  display: none;
+}
+/* ── 예매 버튼 (레퍼런스: Dribbble Boxing Night) : 남은 시간 + 꽉 찬 팀 색 버튼 하나 ── */
+/* 예매 1번 : 숫자만 남긴 남은 시간 + 경기 탭 더보기와 같은 버튼. #phone 의 data-bk=fill|hover, data-ink=dark|white 로 바뀜 */
+@font-face {
+  font-family: PtM;
+  font-weight: 500;
+  src: url(/home/assets/fonts/penta-medium.woff2) format('woff2');
+}
+.sy9-go .gcd {
+  padding-top: 22px;
+  font-family: 'Noto Sans KR', sans-serif;
+  letter-spacing: -0.3px;
+}
+.sy9-go .gcd p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.sy9-go .gcd p span {
+  font-size: 13px;
+  font-weight: 400;
+  color: #b4b4be;
+}
+.sy9-go .gcd .n {
+  display: flex;
+  margin: 16px 0 18px;
+}
+.sy9-go .gcd .n span {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+}
+.sy9-go .gcd .n b {
+  font:
+    400 28px/1.2 Anton,
+    sans-serif;
+  letter-spacing: 0.2px;
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+}
+.sy9-go .gcd .n small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a6a6b0;
+}
+.sy9-go .gcd .n i {
+  font:
+    400 22px/34px Anton,
+    sans-serif;
+  color: #55555f;
+}
+.sy9-go .gbook {
+  --bt: #e4002b;
+  --ik: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--bt);
+  color: var(--ik);
+  font:
+    500 14px/1 PtM,
+    Pretendard,
+    'Noto Sans KR',
+    sans-serif;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+#phone[data-mode='none'] .gbook {
+  --bt: #7246e8;
+}
+#phone[data-mode='gen'] .gbook {
+  --bt: #e5b967;
+}
+#phone[data-mode='dk'] .gbook {
+  --bt: #0ec7b5;
+}
+#phone[data-ink='dark']:is([data-mode='gen'], [data-mode='dk']) .gbook {
+  --ik: #0b0b0d;
+}
+#phone[data-bk='hover'] .gbook:not(.pr) {
+  background: #191919;
+  color: #a39ba1;
+}
+@media (hover: hover) {
+  #phone[data-bk='hover'] .gbook:hover {
+    background: var(--bt);
+    color: var(--ik);
+  }
+}
+.sy9-go .gbook:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+/* 맨 아래까지 내렸을 때 가운데 마스코트 버튼에 가리지 않게 */
+#phone .pg.sy9-go {
+  padding-bottom: 44px;
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>롤파크 좌석 선택 · 3D 공간</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style-2.css"><link rel="stylesheet" href="style-3.css"></head>
+<body>
+<div id="app">
+  <header id="hdr">
+    <div class="hbar">
+      <button class="round" id="backBtn" aria-label="뒤로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div class="title"><b>LoL PARK</b><span>LCK 아레나 · 3D 좌석 시야</span></div><button class="round" id="demo" title="D구역 3열 3번에서 보기">체험</button>
+
+    </div>
+    <div class="gtab" id="gtab" role="tablist"><button class="on" data-t="seat" role="tab" aria-selected="true">좌석 시야</button><button data-t="prep" role="tab" aria-selected="false">직관 준비</button></div><div class="cats" id="cats"></div><nav id="zones" aria-label="구역 이동"></nav>
+  </header>
+
+  <div class="layer" id="mapLayer"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+<div id="sectionCaption"></div>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="sheet" id="sheet">
+    <div><small id="shSmall">지도에서 구역을 눌러주세요</small><b id="shBig">구역을 선택하세요</b></div>
+    <button class="cont" id="contBtn">시야 보기</button>
+  </div>
+
+  <div class="layer hidden" id="threeLayer">
+    <div class="pov" id="pov">
+      <div class="t">
+        <button class="round glass" id="povBack" aria-label="뒤로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="pill glass" id="povPill"></div>
+        <button class="zoomBtn glass" id="zoomBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg><span id="zoomTxt">무대 확대</span></button>
+      </div>
+<div class="dock">
+<div><strong id="seatTitle"></strong><span style="font-size:11px;color:#9398aa">드래그로 둘러보기</span></div>
+<span id="note"></span>
+<div><button id="reset">무대 중앙</button><button id="desk">선수석</button><button id="screen">전광판</button><button id="light">경기 조명</button></div>
+<div><label>눈높이 <select id="height" aria-label="앉은 눈높이"><option value="1.1">110 cm</option><option selected value="1.22">122 cm</option><option value="1.34">134 cm</option></select></label><button id="changeSeat">다른 좌석</button></div>
+</div><button id="hide" class="round glass" title="메뉴 숨기기 / 보이기" aria-label="메뉴 숨기기 또는 보이기">⛶</button>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+</div>
+
+<script src="three.min.js"></script>
+<script src="app.js"></script>
+<script>document.querySelector('#gtab [data-t=prep]').onclick=()=>parent.postMessage('penta:prep','*')</script></body>
+</html>

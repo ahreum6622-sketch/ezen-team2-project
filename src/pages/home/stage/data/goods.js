@@ -1,0 +1,111 @@
+// 팀별 굿즈. 젠지(gen)와 담원(dk)은 T1 제품을 흑백으로 바꾼 임시 사진입니다. 실제 사진으로 바꾸면 filter를 지우세요.
+export const GOODS = {
+  t1: [
+    {
+      tab: '월즈 유니폼',
+      name: '홈 유니폼',
+      price: '₩89,000',
+      image: 'images/goods/goods-worlds.webp',
+    },
+    {
+      tab: '공식 응원봉',
+      name: '공식 응원봉',
+      price: '₩45,000',
+      image: 'images/goods/goods-lightstick.webp',
+    },
+    {
+      tab: '월즈 재킷',
+      name: '월즈 재킷',
+      price: '₩129,000',
+      image: 'images/goods/goods-jacket.webp',
+    },
+    {
+      tab: '로고 볼캡',
+      name: '로고 볼캡',
+      price: '₩39,000',
+      image: 'images/goods/goods-worlds.webp',
+      filter: 'grayscale(1) brightness(.5)',
+    },
+    {
+      tab: '유니폼 키링',
+      name: '유니폼 키링',
+      price: '₩15,000',
+      image: 'images/goods/goods-worlds.webp',
+      filter: 'grayscale(1) brightness(.5)',
+    },
+  ],
+  gen: [
+    {
+      tab: '홈 유니폼',
+      name: '홈 유니폼',
+      price: '₩85,000',
+      image: 'images/goods/goods-worlds.webp',
+      filter: 'grayscale(1)',
+    },
+    {
+      tab: '공식 응원봉',
+      name: '공식 응원봉',
+      price: '₩42,000',
+      image: 'images/goods/goods-lightstick.webp',
+      filter: 'grayscale(1)',
+    },
+    {
+      tab: '어웨이 재킷',
+      name: '어웨이 재킷',
+      price: '₩119,000',
+      image: 'images/goods/goods-jacket.webp',
+      filter: 'grayscale(1)',
+    },
+    {
+      tab: '로고 볼캡',
+      name: '로고 볼캡',
+      price: '₩39,000',
+      image: 'images/goods/goods-worlds.webp',
+      filter: 'grayscale(1) brightness(.5)',
+    },
+    {
+      tab: '유니폼 키링',
+      name: '유니폼 키링',
+      price: '₩15,000',
+      image: 'images/goods/goods-worlds.webp',
+      filter: 'grayscale(1) brightness(.5)',
+    },
+  ],
+  dk: [
+    {
+      tab: '홈 유니폼',
+      name: '홈 유니폼',
+      price: '₩85,000',
+      image: 'images/goods/goods-worlds.webp',
+      filter: 'grayscale(1)',
+    },
+    {
+      tab: '공식 응원봉',
+      name: '공식 응원봉',
+      price: '₩42,000',
+      image: 'images/goods/goods-lightstick.webp',
+      filter: 'grayscale(1)',
+    },
+    {
+      tab: '어웨이 재킷',
+      name: '어웨이 재킷',
+      price: '₩119,000',
+      image: 'images/goods/goods-jacket.webp',
+      filter: 'grayscale(1)',
+    },
+    {
+      tab: '로고 볼캡',
+      name: '로고 볼캡',
+      price: '₩39,000',
+      image: 'images/goods/goods-worlds.webp',
+      filter: 'grayscale(1) brightness(.5)',
+    },
+    {
+      tab: '유니폼 키링',
+      name: '유니폼 키링',
+      price: '₩15,000',
+      image: 'images/goods/goods-worlds.webp',
+      filter: 'grayscale(1) brightness(.5)',
+    },
+  ],
+};

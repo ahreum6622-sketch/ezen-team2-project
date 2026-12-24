@@ -1,56 +1,15 @@
-.home { padding-bottom: 32px; }
-.home-top { padding-bottom: 4px; }
-.home-result { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 28px var(--side) 0; }
-.home-result-label { font-size: 13px; color: rgba(255, 255, 255, 0.6); }
-.home-score { width: 100%; display: flex; align-items: center; }
-.home-score-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.home-score-team b { font-size: 16px; }
-.home-score-team.lose { opacity: 0.55; }
-.home-logo { width: 72px; height: 72px; border-radius: 36px; background: rgba(255, 255, 255, 0.06); display: grid; place-items: center; }
-.home-win { padding: 2px 6px; border-radius: 4px; background: #fff; color: #0a0a0a; font-size: 10px; font-weight: 700; }
-.home-score-num { display: flex; align-items: center; gap: 14px; font-size: 68px; line-height: 1.3; }
-.home-score-num i { font-style: normal; font-size: 40px; color: rgba(255, 255, 255, 0.35); }
-.home-score-num .lose { color: rgba(255, 255, 255, 0.45); }
-.home-sets { width: 100%; display: flex; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
-.home-sets div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.home-sets small { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
-.home-sets b { font-size: 13px; }
-.home-sets .dim { color: rgba(255, 255, 255, 0.5); }
-.home-hl-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 1px solid rgba(255, 255, 255, 0.9); font-size: 14px; font-weight: 700; }
-
-.home-sec { margin-top: 52px; display: flex; flex-direction: column; gap: 16px; }
-.home-sub { font-size: 12px; color: var(--text-2); margin-top: 4px; }
-.home-sec-right { display: flex; align-items: center; gap: 12px; }
-.home-filter { font-size: 14px; font-weight: 500; color: var(--text-2); background: none; border: 0; padding: 0; cursor: pointer; }
-.home-filter.on { color: #fff; font-weight: 700; }
-.home-matches { padding: 0 var(--side); }
-.home-empty { font-size: 13px; color: var(--text-2); padding: 20px 0; }
-
-/* 선수 카드 */
-.home-pcard { position: relative; width: 132px; height: 188px; overflow: hidden; display: block; }
-.home-pcard-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 12px 10px; }
-.home-pcard-cap small { display: block; font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.75); }
-.home-pcard-cap b { display: block; font-family: var(--font-cond); font-size: 28px; line-height: 1; }
-.home-pcard-cap b.long { font-size: 21px; }
-.home-pick { width: 132px; height: 188px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; border: 1px dashed rgba(164, 151, 242, 0.5); background: linear-gradient(180deg, #352873, #1a1433); text-align: center; }
-.home-pick-plus { width: 44px; height: 44px; border-radius: 22px; background: #fff; color: #352873; display: grid; place-items: center; }
-.home-pick b { font-size: 14px; line-height: 1.4; }
-
-/* 공지 카드 */
-.home-ev { width: 219px; border-radius: 10px; overflow: hidden; background: #141416; }
-.home-ev-thumb { height: 118px; padding: 12px 12px 6px; display: flex; flex-direction: column; justify-content: space-between; }
-.home-ev-logo { width: 36px; height: 32px; border-radius: 8px; background: #fff; display: grid; place-items: center; }
-.home-ev-date { font-family: var(--font-cond); font-size: 46px; line-height: 1; }
-.home-ev-cap { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
-.home-ev-cap b { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-ev-cap small { font-size: 12px; color: #8b8b90; }
-
-/* 직관 가이드 배너 */
-.home-guide { position: relative; display: block; border-radius: 20px; overflow: hidden; }
-.home-guide-art { display: block; width: 100%; height: 158px; object-fit: cover; }
-.home-guide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.55)); pointer-events: none; }
-.home-guide-cap { z-index: 1; }
-.home-guide-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 16px; }
-.home-guide-cap b { display: block; font-size: 16px; }
-.home-guide-cap small { display: block; font-size: 12px; margin-top: 3px; }
-.home-guide-go { width: 32px; height: 32px; border-radius: 16px; background: #fff; color: #111; display: grid; place-items: center; }
+/* 홈: 안쪽 화면(iframe)이 화면을 꽉 채우고, 공통 상단바를 그 위에 얹어요 */
+.home { height: calc(100dvh - var(--tab-h) - env(safe-area-inset-bottom)); }
+.home-frame {
+  position: fixed; top: 0; left: 50%; z-index: 1;
+  width: 100%; max-width: var(--app-width); height: 100dvh; transform: translateX(-50%);
+  display: block; border: 0; background: #000;
+}
+/* 공지사항·직관 가이드가 열리면 상단바·하단바까지 덮어요 (하단바 z-index 40) */
+.home-frame.full { z-index: 45; }
+.home-bar { position: fixed; top: 0; left: 50%; z-index: 30; width: 100%; max-width: var(--app-width); transform: translateX(-50%); pointer-events: none; }
+.home-bar a { pointer-events: auto; }
+.home-bar.solid { background: linear-gradient(180deg, var(--top) 0%, #07060a 60px); animation: home-bar-in 0.25s ease both; }
+.home-bar.solid .topbar-wrap { padding-bottom: 0; }
+.home-bar:not(.solid) .topbar-wrap { background: none; }
+@keyframes home-bar-in { from { opacity: 0; } to { opacity: 1; } }

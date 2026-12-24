@@ -1,0 +1,248 @@
+.edge-light {
+  --ice: #88fff6;
+  --tide: #419dff;
+  --sky: #9b86ff;
+  --edge-time: 7.25s;
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.edge-light i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.edge-light.play,
+.edge-light.play i {
+  animation-duration: var(--edge-time);
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+}
+.edge-light.play {
+  animation-name: edgeFade;
+}
+.edge-light.play .pool {
+  animation-name: edgePool;
+}
+.edge-light.play .trail {
+  animation-name: edgeTrail;
+}
+.edge-light.play .wave {
+  animation-name: edgeWave;
+}
+.edge-light.play .rim {
+  animation-name: edgeRim;
+}
+.edge-light .pool {
+  background:
+    radial-gradient(ellipse 50% 2.5% at 50% 100%, #fff 4%, var(--ice) 36%, transparent 100%),
+    radial-gradient(ellipse 71% 12% at 50% 103%, var(--ice), transparent 95%),
+    radial-gradient(ellipse 82% 28% at 50% 115%, var(--tide), transparent);
+}
+.edge-light .trail {
+  box-shadow:
+    inset 0 0 4px 1px #fff,
+    inset 0 0 13px 3px var(--ice),
+    inset 0 0 46px 5px var(--tide);
+  mask-image: linear-gradient(transparent 45%, #000 50%, #0008 53%, transparent 65%);
+  mask-size: 100% 300%;
+  mask-repeat: no-repeat;
+}
+.edge-light .wave {
+  height: 32%;
+  top: 84%;
+  bottom: auto;
+  background:
+    radial-gradient(ellipse 3% 12% at 0 50%, #fff, transparent),
+    radial-gradient(ellipse 3% 12% at 100% 50%, #fff, transparent),
+    radial-gradient(ellipse 13% 49% at 0 50%, var(--ice), transparent),
+    radial-gradient(ellipse 13% 49% at 100% 50%, var(--ice), transparent);
+  filter: blur(4px);
+}
+.edge-light .rim {
+  box-shadow:
+    inset 0 0 2px 1px #fff,
+    inset 0 0 9px 2px var(--sky),
+    inset 0 0 30px 2px var(--tide),
+    inset 0 0 65px #675fff38;
+  background:
+    radial-gradient(ellipse 66% 8% at 50% 0%, #edeaff91, transparent),
+    radial-gradient(ellipse 92% 14% at 50% 105%, var(--tide), transparent);
+}
+/* Original lift, first rim, pause, then a brighter full-edge pulse. */
+@keyframes edgeFade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  7.2%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes edgePool {
+  0% {
+    transform: scaleX(0.14);
+    opacity: 0.1;
+  }
+  8% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  18.4% {
+    opacity: 0.6;
+  }
+  34.4%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1.18);
+  }
+}
+@keyframes edgeTrail {
+  0%,
+  8% {
+    mask-position: 0 25%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.88;
+  }
+  40.8% {
+    opacity: 0.88;
+  }
+  44% {
+    mask-position: 0 75%;
+  }
+  51.2%,
+  100% {
+    opacity: 0;
+    mask-position: 0 79%;
+  }
+}
+@keyframes edgeWave {
+  0%,
+  8% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12%,
+  40% {
+    opacity: 0.94;
+  }
+  44% {
+    transform: translateY(-312.5%);
+    opacity: 0.5;
+  }
+  48%,
+  100% {
+    transform: translateY(-335%);
+    opacity: 0;
+  }
+}
+@keyframes edgeRim {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  51.2%,
+  56% {
+    opacity: 1;
+  }
+  65%,
+  68% {
+    opacity: 0.18;
+  }
+  78%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.edge-light.play .rim {
+  animation-timing-function: ease-in-out;
+}
+.edge-light.play .rim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 4px 1px #fff,
+    inset 0 0 22px 3px var(--ice),
+    inset 0 0 64px 4px var(--sky);
+  animation: edgeEcho var(--edge-time) ease-in-out both;
+}
+@keyframes edgeEcho {
+  0%,
+  68%,
+  97%,
+  100% {
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-light.play {
+    animation-duration: 0.9s;
+  }
+  .edge-light.play i {
+    animation: none;
+  }
+  .edge-light.play .rim::after {
+    display: none;
+  }
+  .edge-light.play .wave,
+  .edge-light.play .trail,
+  .edge-light.play .pool {
+    display: none;
+  }
+}
+/* 하이라이트 카드 직전의 조명. 전체 길이는 아래 한 곳에서 조정합니다. */
+#phone .edge-light {
+  --edge-time: 1.8s;
+  --ice: #df9397;
+  --sky: #bc555e;
+  --tide: #a23440;
+  z-index: 33;
+}
+#phone .edge-light .rim {
+  box-shadow:
+    inset 0 0 0 1px #ffe0dbad,
+    inset 0 0 4px #ffbabcad,
+    inset 0 0 9px #c5575b99,
+    inset 0 0 22px 1px #992c35bc;
+  background:
+    radial-gradient(ellipse 64% 7% at 50% 0%, #fad9da56, transparent),
+    radial-gradient(ellipse 85% 12% at 50% 105%, #9a3f46a6, transparent);
+}
+#phone .edge-light.play .rim::after {
+  box-shadow:
+    inset 0 0 2px #fff0e966,
+    inset 0 0 10px #c9606659,
+    inset 0 0 23px #aa41475c;
+}
+#phone .edge-light .trail {
+  box-shadow:
+    inset 0 0 2px #fff3efbd,
+    inset 0 0 7px 1px #df8889bb,
+    inset 0 0 19px #af3540bd;
+}
+#phone .edge-light .pool {
+  filter: blur(4px) opacity(0.67);
+}
+
+#phone .edge-light .wave {
+  --beam: #fff0ebce 0%, #dd8388a6 14%, #b3414d62 40%, #a2344024 72%, transparent 100%;
+  background:
+    radial-gradient(ellipse 23px 49% at 0 50%, var(--beam)), radial-gradient(ellipse 23px 49% at 100% 50%, var(--beam));
+  filter: blur(1px) opacity(0.74);
+}

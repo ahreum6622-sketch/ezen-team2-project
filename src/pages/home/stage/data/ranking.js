@@ -1,0 +1,86 @@
+// LCK 순위. 위에서부터 1위입니다. 한 팀이 치른 경기 수는 GAMES
+// crop: 원본 로고 그림에서 심볼만 잘라 쓰는 위아래 범위 (0~1)
+export const GAMES = 26;
+
+export const RANKING = [
+  {
+    id: 'GEN',
+    name: '젠지',
+    win: 19,
+    setDiff: 22,
+    color: '#E5B967',
+    crop: [0.27, 1],
+  },
+  {
+    id: 'HLE',
+    name: '한화생명e스포츠',
+    win: 19,
+    setDiff: 22,
+    color: '#FF6B01',
+    crop: [0.27, 0.73],
+  },
+  {
+    id: 'T1',
+    name: 'T1',
+    win: 17,
+    setDiff: 17,
+    color: '#E4002B',
+    crop: [0.25, 0.75],
+  },
+  {
+    id: 'DK',
+    name: '디플러스 기아',
+    win: 17,
+    setDiff: 10,
+    color: '#0EC7B5',
+    crop: [0, 0.79],
+  },
+  {
+    id: 'KT',
+    name: 'KT 롤스터',
+    win: 15,
+    setDiff: 6,
+    color: '#FF3633',
+    crop: [0, 0.71],
+  },
+  {
+    id: 'BRO',
+    name: '한진 브리온',
+    win: 10,
+    setDiff: -7,
+    color: '#00492B',
+    crop: [0, 1],
+  },
+  {
+    id: 'NS',
+    name: '농심 레드포스',
+    win: 10,
+    setDiff: -11,
+    color: '#970005',
+    crop: [0, 1],
+  },
+  {
+    id: 'BFX',
+    name: 'BNK 피어엑스',
+    win: 10,
+    setDiff: -11,
+    color: '#FFB701',
+    crop: [0, 1],
+  },
+  {
+    id: 'KRX',
+    name: '키움 DRX',
+    win: 7,
+    setDiff: -19,
+    color: '#5A8DFF',
+    crop: [0, 1],
+  },
+  {
+    id: 'DNS',
+    name: 'DN 수퍼스',
+    win: 6,
+    setDiff: -29,
+    color: '#0A52EC',
+    crop: [0, 0.83],
+  },
+];

@@ -1,0 +1,8 @@
+/* ── 12/21 16:10 수정 ── */
+/* LoL PARK: 글자 밑선을 사진 맨 아래에 딱 맞춤 (bottom은 글꼴 크기로 계산해서 넣어요) */
+.sy9-go .gwrap {
+  position: relative;
+}
+.sy9-go #guide .lp {
+  line-height: 1 !important;
+}

@@ -1,0 +1,147 @@
+/* ── 공통 헤더 · 하단 메뉴바 (12/21 확정 디자인) ── */
+#phone {
+  --hdr: var(--team);
+}
+#phone[data-mode='none'] {
+  --hdr: #7246e8;
+}
+#phone .ph-top {
+  pointer-events: auto;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--hdr) 62%, #000) 0%,
+    color-mix(in srgb, var(--hdr) 22%, #07060a) 104px,
+    #07060a 104px
+  );
+}
+#phone .ph-top .status {
+  background: none !important;
+}
+#phone .ph-hd {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 22px;
+}
+#phone .ph-logo {
+  height: 24px;
+  width: auto;
+  margin-right: auto;
+  display: block;
+}
+#phone .ph-ic {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+#phone .ph-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffc83a;
+  box-shadow: 0 0 0 2px #1a0d2a;
+}
+#phone .ph-live {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 22px;
+  background: #07060a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: #fff;
+  text-decoration: none;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+#phone .ph-live .pill {
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #f2264b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+#phone .ph-live b {
+  font:
+    700 21px 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.02em;
+}
+#phone .ph-live .set {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+}
+#phone .ph-live .go {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--hdr) 45%, #fff);
+}
+#phone.below .icons {
+  visibility: visible;
+}
+/* 하단 메뉴바 */
+#phone .ph-tab {
+  height: 84px;
+  padding: 6px 8px 22px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: start;
+  background: #0a0a0b !important;
+  border-top: 1px solid #1f1f22;
+}
+#phone .ph-tab a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+  font:
+    500 12.5px 'Noto Sans KR',
+    sans-serif;
+  color: #8b8e9b !important;
+  text-decoration: none;
+}
+#phone .ph-tab a.on {
+  color: color-mix(in srgb, var(--hdr) 55%, #fff) !important;
+  font-weight: 700;
+}
+#phone .ph-tab a:not(.on) svg path[fill] {
+  fill: none;
+}
+#phone .ph-fab {
+  justify-self: center;
+  margin-top: -26px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--hdr);
+  box-shadow:
+    0 0 0 4px #0a0a0b,
+    0 10px 24px color-mix(in srgb, var(--hdr) 40%, transparent);
+  cursor: pointer;
+}
+#phone .ph-fab img {
+  width: 34px;
+  height: auto;
+  display: block;
+}
+#phone .ph-fab:active {
+  transform: scale(0.94);
+}
+#phone:is([data-mode='gen'], [data-mode='dk']) .ph-fab img {
+  filter: brightness(0) opacity(0.8);
+}
