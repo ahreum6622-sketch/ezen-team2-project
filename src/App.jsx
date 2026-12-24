@@ -5,7 +5,6 @@ import { AppProvider, useApp } from './store.jsx'
 import { themeVars, activeTeam } from './theme.js'
 import { TabBar, Toast } from './components/Layout.jsx'
 
-import Loading from './pages/loading/Loading.jsx'
 import Onboarding from './pages/onboarding/Onboarding.jsx'
 import Home from './pages/home/Home.jsx'
 import Notice from './pages/home/Notice.jsx'
@@ -26,7 +25,7 @@ const showTabOn = (path) => ['/home', '/watch'].includes(path) || /^\/(team|good
 function Shell() {
   const { state } = useApp()
   const loc = useLocation()
-  // 로딩·온보딩에서는 전에 고른 팀이 저장돼 있어도 항상 기본 보라색 (팀 색은 팀을 고르고 시작한 뒤부터)
+  // 온보딩에서는 전에 고른 팀이 저장돼 있어도 항상 기본 보라색 (팀 색은 팀을 고르고 시작한 뒤부터)
   const inOnboarding = loc.pathname === '/' || loc.pathname.startsWith('/onboarding')
   const vars = themeVars(inOnboarding ? null : activeTeam(state))
   const showTab = showTabOn(loc.pathname)
@@ -50,7 +49,8 @@ function Shell() {
         <Navigate to="/onboarding" replace />
       ) : (
         <Routes>
-          <Route path="/" element={<Loading />} />
+          {/* 앱을 열면 로딩 화면 없이 바로 온보딩부터 (팀장 결정) */}
+          <Route path="/" element={<Navigate to="/onboarding" replace />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/home" element={<Home />} />
           <Route path="/home/notice" element={<Notice />} />
