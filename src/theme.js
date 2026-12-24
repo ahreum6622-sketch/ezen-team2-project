@@ -3,8 +3,12 @@
 // - 팀 모드: 응원팀 상징색으로 아래 변수들을 자동으로 만들어요
 import { teamById } from './data/teams.js'
 
+// 펜타 고정 보라 (라이트팬 버튼색). 팀 모드여도 바뀌지 않아요 — 온보딩 버튼 등에 써요
+const BRAND = '#7246E8'
+
 const LIGHT_FAN = {
-  '--point': '#352873', // 선택된 버튼·칩 배경
+  '--brand': BRAND,
+  '--point': BRAND, // 선택된 버튼·칩 배경 (라이트팬 버튼색, 바론+장로 보라)
   '--point-line': '#A497F2', // 탭 표시줄, 강조 선, 강조 글자
   '--point-tint': '#CFC8FF', // 연한 강조 글자
   '--point-ink': '#352873', // 흰 배경 위에 쓰는 강조 글자
@@ -32,6 +36,7 @@ export function themeVars(team) {
   const c = team.color
   const [r, g, b] = hexToRgb(mix(c, '#000000', 0.55))
   return {
+    '--brand': BRAND,
     '--point': c,
     '--point-line': mix(c, '#FFFFFF', 0.3),
     '--point-tint': mix(c, '#FFFFFF', 0.72),

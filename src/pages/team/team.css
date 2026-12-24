@@ -4,7 +4,7 @@
 
 /* 라이트 팬: 팀 고르기 */
 .tm-pick { padding: 0 var(--side) 28px; text-align: center; }
-.tm-pick-top { display: flex; justify-content: flex-end; padding-top: 12px; }
+.tm-pick > .topbar-wrap { margin: 0 calc(-1 * var(--side)); text-align: left; }
 .tm-pick-mark { margin-top: 18px; font-size: 52px; line-height: 1; letter-spacing: 0.01em; }
 .tm-pick-mark i { font-style: normal; color: var(--point-line); }
 .tm-pick-title { margin-top: 16px; font-size: 22px; font-weight: 700; line-height: 1.4; white-space: pre-line; }
@@ -20,7 +20,6 @@
 
 /* 팀 모드: 선수 카드 */
 .tm-hero { position: relative; padding-bottom: 20px; overflow: hidden; }
-.tm-hero-top { display: flex; justify-content: space-between; padding: 12px var(--side) 0; }
 .tm-hero-logo { display: block; margin: 10px auto 0; width: max-content; }
 .tm-hero-img { width: 200px; height: auto; display: block; }
 .tm-hero-abbr { display: block; font-size: 84px; line-height: 1; font-style: italic; transform: skewX(-8deg); color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35); }

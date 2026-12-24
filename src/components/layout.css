@@ -1,28 +1,41 @@
-/* 하단 메뉴바 */
+/* 하단 메뉴바 (피그마 'L7 해설자 헤드셋' 하단바) */
 .tabbar {
   position: fixed; left: 50%; bottom: 0; z-index: 40;
   width: 100%; max-width: var(--app-width); transform: translateX(-50%);
-  display: flex; padding: 0 12px env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex; align-items: flex-end; padding: 0 8px calc(14px + env(safe-area-inset-bottom));
+  background: #0a0a0b;
+  border-top: 1px solid #1e1e21;
 }
 .tabbar-item {
-  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
-  padding-bottom: 12px; min-height: var(--tab-h);
-  color: var(--text-2); font-size: 11px; font-weight: 500;
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 0 4px; color: #8a90a2; font-size: 11px; font-weight: 500;
 }
-.tabbar-ind { width: 26px; height: 3px; border-radius: 2px; margin-bottom: 6px; background: transparent; }
-.tabbar-item.on { color: #fff; font-weight: 700; }
-.tabbar-item.on .tabbar-ind { background: var(--point-line); }
+.tabbar-item.on { color: var(--point-line); font-weight: 700; }
+.tabbar-icon { position: relative; width: 24px; height: 24px; display: grid; place-items: center; }
+.tabbar-live { position: absolute; top: -1px; right: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 2px #0a0a0b; }
+.tabbar-center { flex: 1; display: flex; justify-content: center; align-self: stretch; position: relative; }
+.tabbar-poro {
+  position: absolute; top: -9px; width: 60px; height: 60px; border-radius: 50%; /* 피그마: 하단바 위로 9px만 튀어나와요 */
+  display: grid; place-items: center; background: var(--point);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--point-line) 45%, transparent), 0 6px 18px color-mix(in srgb, var(--point) 45%, transparent);
+  transition: transform 0.15s;
+}
+.tabbar-poro:active { transform: scale(0.94); }
+.tabbar-poro img { width: 26px; height: auto; margin-left: 2px; }
 
-/* 상단바 */
-.topbar { display: flex; align-items: center; gap: 16px; padding: 14px var(--side) 8px; min-height: 56px; }
-.topbar-title { flex: 1; font-size: 24px; font-weight: 700; }
-.topbar-small { flex: 1; font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
-.top-icons { display: flex; gap: 10px; }
+/* 상단바 (피그마 'LIVE 띠 상단바') */
+.topbar-wrap { position: relative; z-index: 2; padding-bottom: 14px; }
+.topbar-wrap.solid { background: linear-gradient(180deg, color-mix(in srgb, var(--point) 90%, transparent) 0%, var(--bg) 100%); }
+.topbar { display: flex; align-items: center; gap: 16px; padding: 12px 12px 0 20px; min-height: 48px; }
+.topbar-logo { width: 66px; height: auto; margin-right: auto; }
+.top-icons { display: flex; gap: 4px; }
 .top-icon { position: relative; width: 36px; height: 36px; display: grid; place-items: center; color: #fff; }
-.top-icon-dot { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 2px var(--bg); }
+.top-icon-dot { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #ae90ff; box-shadow: 0 0 0 2px transparent; }
+.live-strip { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 16px 8px 20px; background: rgba(0, 0, 0, 0.35); font-size: 12px; }
+.live-strip-tag { padding: 3px 6px; border-radius: 4px; background: #ff2b4e; font-size: 10px; font-weight: 700; line-height: 1; color: #fff; }
+.live-strip-score { font-family: var(--font-cond); font-size: 15px; font-weight: 700; white-space: pre; }
+.live-strip-set { margin-left: 5px; color: #b8b8c0; }
+.live-strip-go { margin-left: auto; font-weight: 700; color: var(--point-tint); }
 
 /* 상세 화면 머리 */
 .pagehead { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px var(--side) 8px; min-height: 60px; }
@@ -39,3 +52,33 @@
 .segment-item.on { background: var(--point); color: #fff; font-weight: 700; }
 .segment.small { display: inline-flex; margin: 0; border-radius: 12px; border-color: rgba(255, 255, 255, 0.08); padding: 3px; }
 .segment.small .segment-item { flex: none; min-height: 28px; padding: 0 12px; border-radius: 9px; font-size: 12px; }
+
+/* 알림·마이 하위 화면 머리 */
+.subhead { display: flex; align-items: center; gap: 8px; margin: 0 var(--side); padding: 10px 0 18px; min-height: 60px; border-bottom: 1px solid #404040; }
+.subhead-back { width: 32px; height: 32px; flex: none; display: grid; place-items: center; margin-left: -8px; color: #fff; }
+.subhead h1 { flex: 1; text-align: center; font-size: 18px; font-weight: 700; }
+.subhead > :last-child:not(h1) { margin-left: 0; margin-right: -4px; }
+
+/* 스위치 */
+.switch { position: relative; width: 46px; height: 24px; flex: none; border-radius: 12px; background: #595959; transition: background 0.2s; }
+.switch span { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.switch.on { background: var(--point); }
+.switch.on span { transform: translateX(22px); }
+
+/* 설정 목록 공통 (알림·마이) */
+.set-body { padding: 30px var(--side) 40px; display: flex; flex-direction: column; gap: 35px; }
+.set-group { display: flex; flex-direction: column; gap: 8px; }
+.set-label { font-size: 16px; font-weight: 500; line-height: 1.5; letter-spacing: -0.02em; color: #8b8b90; }
+.set-card { border-radius: 12px; border: 1px solid #26262a; background: #141416; overflow: hidden; }
+.set-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 14px 16px; text-align: left; color: #fff; }
+.set-row + .set-row { border-top: 1px solid #26262a; }
+.set-row-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.set-row-txt b { font-size: 15px; font-weight: 500; }
+.set-row-txt small { font-size: 12px; color: #8b8b90; }
+.set-row-val { font-size: 14px; color: #8b8b90; }
+.set-chev { color: #8b8b90; }
+.set-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.set-chips::-webkit-scrollbar { display: none; }
+.set-chips button { flex: none; padding: 7px 14px; border-radius: 16px; border: 1px solid #26262a; background: #141416; font-size: 13px; font-weight: 700; color: #c7c7cc; }
+.set-chips button.on { border-color: #fff; background: #fff; color: #000; }
+.topbar-wrap.overlay { background: linear-gradient(180deg, #151517 0%, rgba(21, 21, 23, 0) 100%); }

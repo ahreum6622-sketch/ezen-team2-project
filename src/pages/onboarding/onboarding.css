@@ -1,4 +1,4 @@
-.onb { min-height: 100dvh; display: flex; flex-direction: column; background: radial-gradient(120% 45% at 50% 0%, #4a4f63 0%, #1c1e27 45%, #000 100%); }
+.onb { min-height: 100dvh; display: flex; flex-direction: column; background: #0b0b0d; }
 .onb.reveal { background: radial-gradient(120% 60% at 50% 0%, var(--top) 0%, var(--bg) 70%); }
 .onb-head { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--side) 0; }
 .onb-back { width: 36px; height: 36px; display: grid; place-items: center; }
@@ -14,7 +14,7 @@
 .onb-desc { margin-top: 8px; font-size: 14px; color: var(--point-tint); line-height: 1.5; }
 .onb-countries { margin-top: 24px; display: grid; gap: 8px; }
 .onb-country { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid transparent; text-align: left; }
-.onb-country.on { background: color-mix(in srgb, var(--point) 35%, transparent); border-color: var(--point-line); }
+.onb-country.on { background: color-mix(in srgb, var(--brand) 35%, transparent); border-color: var(--point-line); }
 .onb-code { width: 40px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 6px; background: rgba(255, 255, 255, 0.1); font-family: var(--font-cond); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; }
 .onb-cname { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .onb-cname b { font-size: 15px; }
@@ -23,26 +23,58 @@
 .onb-country.on .onb-radio { background: var(--point-line); border-color: var(--point-line); color: #0b0a10; }
 .onb-cta { margin-top: auto; padding: 24px 0 calc(28px + env(safe-area-inset-bottom)); }
 .onb-cta .btn { min-height: 54px; border-radius: 16px; font-size: 16px; }
+.onb-next { background: var(--brand); color: #fff; }
 .onb-cta .btn:disabled { opacity: 0.35; cursor: default; }
 
-/* 팀 선택 (첨부 시안 기준) */
-.onb-teamstep { padding-top: 40px; }
-.onb-teamstep .onb-title { font-size: 34px; }
-.onb-teamstep .onb-desc { color: #a3a6b4; font-size: 17px; margin-top: 12px; }
-.onb-teams { margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 12px; }
-.onb-team { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 15px; color: #a3a6b4; text-align: center; line-height: 1.3; }
-.onb-team-logo { width: 100%; max-width: 126px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12); transition: background 0.2s, border-color 0.2s, box-shadow 0.2s; }
-.onb-team-logo .team-logo { opacity: 0.55; filter: grayscale(1); transition: opacity 0.2s, filter 0.2s; }
-.onb-team:hover .onb-team-logo .team-logo { opacity: 0.7; }
-.onb-team.on { color: #fff; }
-.onb-team.on .onb-team-logo { background: radial-gradient(circle, color-mix(in srgb, var(--tc) 45%, transparent), color-mix(in srgb, var(--tc) 18%, transparent)); border-color: var(--tc); box-shadow: 0 0 24px color-mix(in srgb, var(--tc) 45%, transparent); }
-.onb-team.on .onb-team-logo .team-logo { opacity: 1; filter: none; }
-.onb-none { margin-top: 40px; width: 100%; min-height: 66px; border-radius: 33px; border: 1px solid rgba(255, 255, 255, 0.35); font-size: 18px; font-weight: 700; color: #fff; }
-.onb-none.on { border-color: #fff; background: rgba(255, 255, 255, 0.1); }
-.onb-none-desc { margin-top: 14px; text-align: center; font-size: 14px; color: #a3a6b4; }
-.onb-apply { width: 100%; min-height: 74px; border-radius: 37px; background: #1d1e22; border: 1px solid rgba(255, 255, 255, 0.14); font-size: 20px; font-weight: 700; color: #fff; }
-.onb-apply:not(:disabled):hover { background: #26272c; }
-.onb-apply:disabled { color: rgba(255, 255, 255, 0.4); cursor: default; }
+/* 팀 선택 — Favorite Team (F1 앱 레퍼런스 기준) */
+.onb:has(.onb-teamstep) { background: #080808; }
+.onb:has(.onb-teamstep) .onb-skip { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.onb-teamstep { padding-top: 20px; }
+.onb-teamstep .onb-title { font-size: 32px; letter-spacing: -0.01em; }
+.onb-teamstep .onb-desc { color: #9a9aa0; font-size: 15px; margin-top: 8px; }
+.onb-teams { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 18px; }
+.onb-team { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.onb-team-name { font-size: 13px; color: #8a8a90; text-align: center; line-height: 1.3; transition: color 0.25s; }
+.onb-team.on .onb-team-name { color: #fff; font-weight: 700; }
+/* 고르기 전: 원 없이 로고만 */
+.onb-team-logo {
+  width: 100%; max-width: 94px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid transparent; background: transparent;
+}
+/* 고르기 전: 로고 색이 제각각이라 모두 흑백으로 통일 (고르면 그 팀만 원래 색) */
+.onb-team-logo .team-logo { filter: grayscale(1) brightness(0.75); opacity: 0.7; transition: filter 0.25s, opacity 0.25s; }
+.onb-team:hover .onb-team-logo .team-logo { opacity: 0.9; }
+/* 고르면: 팀 색으로 반짝이는 테두리 원 — 대각선 두 곳만 빛나고 옆은 흐려지는 얇은 테두리 (--tc = 팀 색) */
+.onb-team.on .onb-team-logo {
+  background:
+    linear-gradient(#0b0b0c, #0b0b0c) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--tc) 55%, #fff), color-mix(in srgb, var(--tc) 12%, transparent) 40%, color-mix(in srgb, var(--tc) 12%, transparent) 60%, var(--tc)) border-box;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--tc) 35%, transparent);
+  animation: onb-shine-in 0.35s ease-out;
+}
+.onb-team.on .onb-team-logo .team-logo { filter: none; opacity: 1; }
+@keyframes onb-shine-in { from { box-shadow: 0 0 0 transparent; opacity: 0.4; } }
+/* 고르면 나머지 팀 로고는 흑백으로 */
+.onb-teams.has-pick .onb-team:not(.on) .team-logo { filter: grayscale(1) brightness(0.5); }
+.onb-none { width: 100%; min-height: 58px; border-radius: 29px; background: var(--brand); font-size: 17px; font-weight: 700; color: #fff; }
+.onb-none:hover { filter: brightness(1.08); }
+.onb-none-desc { margin-top: 10px; text-align: center; font-size: 13px; color: #8a8a90; }
+/* 소환사 배너 시안: 안 고르면 보라색, 고르면 팀 색으로 바뀌는 시작 버튼 */
+.onb-start { width: 100%; min-height: 58px; border-radius: 29px; background: var(--tc, var(--brand)); font-size: 17px; font-weight: 700; color: #fff; transition: background 0.3s, color 0.3s; }
+
+/* 선택 연출: 스포트라이트 — 고른 팀만 커지고 나머지는 더 어두워져요 */
+.onb-team-logo, .onb-team { transition: transform 0.35s cubic-bezier(.2, 1.3, .4, 1), opacity 0.35s, box-shadow 0.25s, background 0.25s; }
+.onb-teams.has-pick .onb-team:not(.on) { opacity: 0.3; }
+.onb-team.on .onb-team-logo { transform: scale(1.14); }
+
+/* inline 확인: 고른 원 가운데 OK */
+.onb-team-logo { position: relative; }
+.onb-team.on { position: relative; z-index: 6; }
+.onb-team-out { position: fixed; inset: 0; z-index: 5; }
+.onb-team.on .onb-team-logo .team-logo { transition: opacity 0.25s, filter 0.25s; }
+.onb-teams.has-pick .onb-team.on .onb-team-logo .team-logo { opacity: 0.25; }
+.onb-team-ok { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; letter-spacing: 0.04em; color: #fff; text-shadow: 0 0 12px var(--tc); animation: onb-ok 0.3s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes onb-ok { from { opacity: 0; transform: scale(0.6); } }
 
 /* 팀 선택 연출 */
 .onb-reveal { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0 var(--side); overflow: hidden; }
@@ -55,3 +87,152 @@
 .onb-penta { font-family: var(--font-num); font-style: italic; font-size: 64px; color: var(--point-line); }
 @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .onb-reveal .onb-cta { width: 100%; }
+.onb-teamstep .onb-cta { padding-top: 16px; position: relative; z-index: 6; } /* 고른 뒤에도 시작 버튼이 눌리도록 바깥 누르기 막보다 위로 */
+
+/* 팀 선택 — 챔피언 선택 시안 (위 큰 칸 + 아래 작은 칸) */
+.onb-hero {
+  margin-top: 24px; height: 340px; border-radius: 24px; position: relative; overflow: hidden;
+  display: grid; place-items: center; background: #111114; border: 1px solid #222228;
+  transition: background 0.35s, border-color 0.35s;
+}
+.onb-hero.on {
+  border-color: transparent;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tc) 60%, #000), color-mix(in srgb, var(--tc) 15%, #0b0b0c) 75%);
+}
+.onb-hero-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; color: #77777e; font-size: 14px; }
+.onb-hero-q { width: 120px; height: 120px; border-radius: 50%; border: 2px dashed #3a3a40; display: grid; place-items: center; font-size: 44px; font-weight: 800; color: #3a3a40; }
+.onb-hero-in { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.onb-hero-logo { display: grid; place-items: center; height: 140px; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55)); animation: onb-hero-pop 0.4s cubic-bezier(.2, 1.4, .4, 1) both; }
+.onb-hero-name { font-size: 22px; font-weight: 800; animation: onb-hero-up 0.35s 0.05s ease-out both; }
+.onb-hero-ok { width: 150px; height: 46px; border-radius: 23px; background: #fff; color: #111; font-size: 16px; font-weight: 800; animation: onb-hero-up 0.35s 0.1s ease-out both; }
+.onb-hero-ok:hover { background: #eee; }
+@keyframes onb-hero-pop { from { opacity: 0; transform: scale(0.7); } }
+@keyframes onb-hero-up { from { opacity: 0; transform: translateY(8px); } }
+.onb-tiles { margin-top: 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.onb-tile {
+  width: 100%; aspect-ratio: 1; border-radius: 16px; background: #141418; border: 2px solid transparent;
+  display: grid; place-items: center; transition: border-color 0.25s, background 0.25s, transform 0.2s;
+}
+.onb-tile .team-logo { filter: grayscale(1) brightness(0.75); opacity: 0.7; transition: filter 0.25s, opacity 0.25s; }
+.onb-tile:hover .team-logo { opacity: 0.95; }
+.onb-tile:active { transform: scale(0.95); }
+.onb-tile.on { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 18%, #141418); }
+.onb-tile.on .team-logo { filter: none; opacity: 1; }
+
+/* [후보 3] 응원봉 켜기 */
+.onb-teamstep { position: relative; }
+.onb-teamstep::after { content: ""; position: absolute; inset: auto calc(var(--side) * -1) -40px; height: 70%; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: radial-gradient(60% 70% at 50% 100%, color-mix(in srgb, var(--pc, #000) 45%, transparent), transparent 70%); z-index: 0; }
+.onb-teamstep.stick-lit::after { opacity: 1; }
+.onb-teamstep > * { position: relative; z-index: 1; }
+.onb-teamstep > .onb-team-out { position: fixed; z-index: 5; }
+.onb-sticks { margin-top: 44px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 8px; }
+.onb-stick { display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
+.onb-stick.on { z-index: 6; }
+.onb-stick-btn { display: flex; flex-direction: column; align-items: center; }
+.onb-stick-head {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: #16161a;
+  border: 1.5px solid #2c2c32; transition: background 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+.onb-stick-head .team-logo { filter: grayscale(1) brightness(0.75); opacity: 0.7; transition: filter 0.3s, opacity 0.3s; }
+.onb-stick-grip { width: 14px; height: 70px; margin-top: -2px; border-radius: 0 0 7px 7px; background: linear-gradient(90deg, #1c1c21, #2a2a30, #1c1c21); transition: background 0.3s; }
+.onb-stick-name { font-size: 12px; color: #77777e; font-weight: 700; }
+.onb-stick.on .onb-stick-head {
+  border-color: color-mix(in srgb, var(--tc) 60%, #fff);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tc) 35%, #fff) 0%, var(--tc) 55%, color-mix(in srgb, var(--tc) 60%, #000) 100%);
+  box-shadow: 0 0 24px var(--tc), 0 0 60px color-mix(in srgb, var(--tc) 50%, transparent);
+  animation: onb-stick-on 0.45s ease-out;
+}
+.onb-stick.on .onb-stick-head .team-logo { filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); opacity: 1; }
+.onb-stick.on .onb-stick-grip { background: linear-gradient(90deg, #26262c, color-mix(in srgb, var(--tc) 40%, #3a3a40), #26262c); }
+.onb-stick.on .onb-stick-name { color: #fff; }
+.onb-sticks.has-pick .onb-stick:not(.on) { opacity: 0.45; }
+.onb-stick-ok { position: absolute; top: -40px; height: 30px; padding: 0 16px; border-radius: 15px; background: #fff; color: #111; font-size: 13px; font-weight: 800; animation: onb-hero-up 0.3s ease-out both; }
+@keyframes onb-stick-on { 0% { box-shadow: 0 0 0 transparent; filter: brightness(0.6); } 40% { filter: brightness(1.5); } }
+
+/* [후보 4] 소환사 배너 */
+.onb-banners { margin-top: 30px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 10px; }
+.onb-banner { height: 150px; position: relative; display: flex; justify-content: center; }
+.onb-banner.on { z-index: 6; }
+/* 가로 막대: 롤 맵 배너 모양(막대 + 양 끝 창날 + 가운데 뾰족 장식)을 천과 같은 평면 그림체로 */
+.onb-banner-rod { position: absolute; top: -17px; left: 50%; width: 76px; height: 30px; transform: translateX(-50%); z-index: 2; pointer-events: none; overflow: visible; }
+.onb-rod-bar { fill: #3a3a42; }
+.onb-rod-metal { fill: #4a4a53; }
+.onb-banner.on .onb-rod-bar, .onb-banner.on .onb-rod-metal { fill: color-mix(in srgb, var(--tc) 70%, #fff); transition: fill 0.35s; }
+.onb-banner-flag {
+  position: absolute; top: 3px; width: 62px; height: 132px; display: flex; flex-direction: column; align-items: center; padding-top: 20px; gap: 10px;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
+  background: linear-gradient(#1b1b20, #121215); transition: height 0.45s cubic-bezier(.3, 1.2, .5, 1), background 0.35s;
+}
+.onb-banner-logo .team-logo { filter: grayscale(1) brightness(0.75); opacity: 0.7; transition: filter 0.3s, opacity 0.3s; }
+.onb-banner.on .onb-banner-flag {
+  height: 270px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 85%, #000) 0%, color-mix(in srgb, var(--tc) 45%, #0b0b0c) 75%, color-mix(in srgb, var(--tc) 25%, #0b0b0c));
+}
+.onb-banner.on .onb-banner-logo .team-logo { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); opacity: 1; }
+.onb-banner.on.mono .onb-banner-logo .team-logo { filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.onb-banner-name { font-size: 14px; font-weight: 800; color: #fff; letter-spacing: 0.04em; white-space: nowrap; /* 팀 이름은 눕히지 않고 가로로 똑바로 */ animation: onb-hero-up 0.35s 0.15s ease-out both; }
+.onb-banner-ok { margin-top: auto; margin-bottom: 40px; height: 28px; padding: 0 12px; border-radius: 14px; background: #fff; color: #111; font-size: 12px; font-weight: 800; display: grid; place-items: center; animation: onb-hero-up 0.35s 0.25s ease-out both; }
+.onb-banners.has-pick .onb-banner:not(.on) { opacity: 0.45; }
+
+/* ── 확정안 ① 첫 화면 A: 영상 배경 + 시작하기 → 그 자리에 로그인 버튼 ── */
+.onb-splash { position: relative; height: 100dvh; overflow: hidden; background: #0b0b0d; }
+.onb-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.onb-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 11, 13, 0.55) 0%, rgba(11, 11, 13, 0.05) 30%, rgba(11, 11, 13, 0.35) 55%, #0b0b0d 88%); }
+.onb-brand { position: absolute; left: 0; right: 0; bottom: 210px; z-index: 3; text-align: center; transition: bottom 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.inline-on .onb-brand { bottom: 270px; }
+.onb-brand img { display: block; width: 220px; height: auto; margin: 0 auto; animation: onb-up 0.9s 0.2s both; }
+.onb-brand p { margin-top: 12px; font-size: 15px; color: rgba(255, 255, 255, 0.78); animation: onb-up 0.9s 0.4s both; }
+.onb-sfoot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 12px var(--side) calc(22px + env(safe-area-inset-bottom)); animation: onb-up 0.9s 0.6s both; }
+.onb-sbtn, .onb-nextbtn { width: 100%; height: 54px; border-radius: 14px; background: var(--point); color: #fff; font-size: 16px; font-weight: 700; transition: opacity 0.2s, transform 0.15s; }
+.onb-sbtn:active, .onb-nextbtn:active { transform: scale(0.98); }
+.onb-nextbtn:disabled { opacity: 0.35; cursor: default; }
+.onb-lbtns { display: flex; flex-direction: column; gap: 8px; }
+.onb-lbtns button { height: 50px; border-radius: 12px; font-size: 15px; font-weight: 600; opacity: 0; transform: translateY(12px); transition: opacity 0.35s, transform 0.35s; }
+.onb-lbtns button.in { opacity: 1; transform: none; }
+.onb-l-google { background: #fff; color: #1f1f1f; }
+.onb-l-riot { background: #d13639; color: #fff; }
+.onb-l-apple { background: #000; color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); }
+@keyframes onb-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* ── 진행 막대 · 제목 (국가/언어 · 닉네임) ── */
+.onb-prog { display: flex; gap: 4px; margin: -14px 0 20px; }
+.onb-prog i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); }
+.onb-prog i.on { background: var(--point); }
+.onb-h1 { font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+.onb-p { margin-top: 8px; font-size: 14px; line-height: 1.5; color: #8a8a93; white-space: pre-line; }
+.onb-sfoot2 { margin-top: auto; padding: 12px 0 calc(22px + env(safe-area-inset-bottom)); }
+
+/* ── 확정안 ② 국가/언어 C-3 ── */
+.onb-led { position: relative; height: 130px; margin-top: 16px; border-radius: 16px; background: radial-gradient(55% 70% at 50% 50%, color-mix(in srgb, var(--point) 18%, transparent), transparent 75%); }
+.onb-led canvas { display: block; width: 100%; height: 100%; border-radius: 10px; }
+.onb-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 18px; padding: 5px; border-radius: 14px; background: #17171c; }
+.onb-seg button { height: 42px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #b5b0c8; transition: 0.2s; }
+.onb-seg button.on { background: #fff; color: #111; }
+.onb-lab { margin-top: 24px; font-size: 13px; color: #8a8a93; }
+.onb-reg { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-bottom: 20px; }
+.onb-reg button { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.08); background: #17171c; text-align: left; font-size: 15px; font-weight: 600; color: #f5f5f7; animation: onb-reg-up 0.35s both; }
+.onb-reg button.on { border-color: var(--point); background: color-mix(in srgb, var(--point) 14%, #17171c); }
+.onb-reg em { font-style: normal; font-size: 22px; }
+.onb-reg small { margin-left: auto; font-size: 12px; font-weight: 400; color: #8a8a93; }
+@keyframes onb-reg-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── 확정안 ③ 닉네임 A ── */
+.onb-field { position: relative; margin-top: 26px; }
+.onb-inp { width: 100%; height: 56px; padding: 0 96px 0 16px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.08); background: #17171c; font-size: 17px; font-weight: 600; color: #f5f5f7; outline: none; transition: border-color 0.2s; }
+.onb-inp:focus { border-color: rgba(255, 255, 255, 0.35); }
+.onb-inp.ok { border-color: #2fd27a; }
+.onb-inp.bad { border-color: #ff5a6a; }
+.onb-inp::placeholder { color: #8a8a93; }
+.onb-cnt { position: absolute; right: 52px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #8a8a93; }
+.onb-dice { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); font-size: 20px; transition: transform 0.4s; }
+.onb-dice.roll { transform: rotate(360deg); }
+.onb-msg { min-height: 18px; margin-top: 8px; font-size: 12.5px; color: #8a8a93; }
+.onb-msg.ok { color: #2fd27a; }
+.onb-msg.bad { color: #ff5a6a; }
+.onb-rules { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; font-size: 12.5px; color: #8a8a93; }
+.onb-rules span::before { content: '✓ '; color: rgba(255, 255, 255, 0.25); }
+.onb-rules span.on::before { color: #2fd27a; }
+/* 지역 목록: 국기 그림(윈도우에서도 글자 대신 국기로 보여요) · 이름 · 코드 한 줄로 가운데 정렬 */
+.onb-flag { flex: none; display: block; width: 28px; height: 21px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.onb-reg-name { flex: 1; min-width: 0; line-height: 1.2; }
+.onb-reg small { line-height: 1.2; }

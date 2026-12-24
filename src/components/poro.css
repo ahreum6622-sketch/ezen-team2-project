@@ -1,0 +1,81 @@
+/* 포로 챗 시트 (피그마 'PENTA · 챗봇 고도화') — 시안의 보라색 자리를 전부 응원팀 색으로 (라이트팬이면 펜타 보라) */
+.pc-dim { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-end; background: rgba(8, 6, 17, 0.62); animation: pcFade 0.2s; }
+.pc { --pc-acc: var(--point); --pc-bub: color-mix(in srgb, var(--point) 16%, #141218); --pc-card: color-mix(in srgb, var(--point) 10%, #141218); --pc-line: color-mix(in srgb, var(--point) 28%, #1a181f); --pc-soft: color-mix(in srgb, var(--point) 16%, #c8c8cc); --pc-link: color-mix(in srgb, var(--point) 55%, #fff); position: relative; width: 100%; max-width: var(--app-width); height: calc(100% - 53px); display: flex; flex-direction: column; border-radius: 31px 31px 0 0; background: #0c0c0c; animation: pcUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); color: #f7f4ff; }
+.pc-grab { position: absolute; top: 11px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 2px; background: color-mix(in srgb, var(--point) 35%, #555); }
+.pc-head { display: flex; align-items: center; gap: 12px; margin: 36px 22px 0; padding-bottom: 16px; border-bottom: 1px solid var(--pc-line); }
+.pc-avatar { width: 37px; height: 37px; flex: none; border-radius: 50%; background: var(--pc-acc); display: grid; place-items: center; overflow: hidden; }
+.pc-avatar img { width: 34px; height: auto; margin-top: 1px; }
+.pc-head h2 { font-size: 17.5px; font-weight: 700; line-height: 1.5; }
+.pc-lang { margin-left: auto; padding: 5px 11px; border-radius: 15px; border: 1px solid var(--pc-line); background: var(--pc-bub); font-size: 12px; font-weight: 500; color: var(--pc-link); white-space: nowrap; }
+.pc-x { width: 48px; height: 48px; flex: none; margin-right: -12px; font-size: 28px; font-weight: 500; line-height: 1; color: #f7f4ff; }
+
+.pc-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 22px 16px; }
+.pc-hello { display: flex; flex-direction: column; align-items: center; padding-top: 83px; text-align: center; }
+.pc-hello > img { width: 102px; height: auto; margin: 0 0 24px; }
+.pc-hello h3 { font-size: 24px; font-weight: 700; line-height: 1.45; }
+.pc-hello p { margin-top: 2px; font-size: 14.3px; line-height: 1.55; color: var(--pc-soft); }
+.pc-hello small { margin-top: 55px; font-size: 13.2px; font-weight: 600; color: var(--pc-link); }
+.pc-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 9px; margin-top: 16px; }
+.pc-chips button { padding: 9px 15px; border-radius: 20px; border: 1px solid var(--pc-line); background: var(--pc-bub); font-size: 12px; color: #f7f4ff; }
+.pc-chips button:active, .pc-acts button:active { transform: scale(0.97); }
+
+.pc-log { display: flex; flex-direction: column; gap: 40px; padding-top: 40px; }
+.pc-me { align-self: flex-end; max-width: 80%; padding: 10px 15px; border-radius: 11px; background: var(--pc-acc); font-size: 14.3px; font-weight: 500; line-height: 1.6; }
+.pc-poro { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; max-width: 287px; }
+.pc-bubble { padding: 13px 15px; border-radius: 11px; background: var(--pc-bub); font-size: 14.3px; font-weight: 500; line-height: 1.46; }
+.pc-link { display: inline; padding: 0; font: inherit; color: var(--pc-link); text-decoration: underline; text-underline-offset: 2px; }
+.pc-acts { display: flex; flex-wrap: wrap; gap: 9px; }
+.pc-acts button { display: flex; align-items: center; gap: 4px; padding: 10px 15px; border-radius: 47px; background: var(--pc-bub); font-size: 11px; font-weight: 600; color: var(--pc-link); }
+.pc-play { width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.pc-typing { display: flex; gap: 5px; align-items: center; width: 69px; height: 38px; justify-content: center; border-radius: 9px; background: var(--pc-bub); }
+.pc-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--pc-soft); animation: pcDot 1s infinite; }
+.pc-typing i:nth-child(2) { animation-delay: 0.15s; }
+.pc-typing i:nth-child(3) { animation-delay: 0.3s; }
+
+/* 대회 타임라인 카드 */
+.pc-tl { width: 100%; padding: 15px 18px; border-radius: 18px; border: 1px solid var(--pc-line); background: var(--pc-card); }
+.pc-tl-head { font-size: 11px; font-weight: 700; line-height: 1.5; color: var(--pc-link); }
+.pc-tl ol { position: relative; display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.pc-tl ol::before { content: ''; position: absolute; left: 6px; top: 18px; bottom: 18px; width: 1px; background: var(--pc-line); }
+.pc-tl li button { position: relative; display: flex; align-items: flex-start; gap: 13px; width: 100%; padding-top: 9px; text-align: left; }
+.pc-tl-dot { width: 13px; height: 13px; flex: none; margin-top: 4px; border-radius: 50%; border: 1.5px solid var(--pc-soft); background: var(--pc-card); }
+.pc-tl li.done .pc-tl-dot { border: 0; background: color-mix(in srgb, var(--point) 35%, #555); }
+.pc-tl li.cur .pc-tl-dot { border: 0; background: var(--pc-link); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pc-link) 20%, transparent), 0 0 12px color-mix(in srgb, var(--pc-link) 60%, transparent); }
+.pc-tl li span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.pc-tl b { font-size: 13.2px; font-weight: 500; line-height: 1.3; color: #f7f4ff; }
+.pc-tl li.done b { color: var(--pc-soft); }
+.pc-tl li.cur b { font-weight: 700; }
+.pc-tl small { font-size: 10px; font-weight: 300; line-height: 1.5; color: var(--pc-soft); }
+
+.pc-input { display: flex; align-items: center; gap: 9px; margin: 8px 22px calc(22px + env(safe-area-inset-bottom)); height: 57px; padding: 0 7px 0 20px; border-radius: 29px; border: 1px solid var(--pc-line); background: var(--pc-card); }
+.pc-input input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font-size: 15.4px; color: #f7f4ff; outline: none; }
+.pc-input input::placeholder { color: var(--pc-soft); }
+.pc-input button { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--pc-acc); color: #fff; display: grid; place-items: center; }
+
+@keyframes pcUp { from { transform: translateY(100%); } }
+@keyframes pcFade { from { opacity: 0; } }
+@keyframes pcDot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* 팀 모드: 포로 챗 버튼들과 프사 테두리는 응원팀 색 (말풍선·배경은 펜타 보라 그대로) */
+.pc-chips button { border-color: color-mix(in srgb, var(--point) 40%, #14121c); background: color-mix(in srgb, var(--point) 16%, #14121c); }
+.pc-acts button { background: color-mix(in srgb, var(--point) 20%, #14121c); color: color-mix(in srgb, var(--point) 50%, #fff); }
+.pc-input button { background: var(--point); }
+.pc-lang { border-color: color-mix(in srgb, var(--point) 40%, #14121c); background: color-mix(in srgb, var(--point) 20%, #14121c); color: color-mix(in srgb, var(--point) 50%, #fff); }
+.pc-hello small { color: color-mix(in srgb, var(--point) 55%, #fff); }
+
+.pc-avatar { background: var(--point); }
+.pc-avatar .pc-poro-pic { width: 34px; height: auto; margin-top: 1px; }
+.pc-hello .pc-poro-pic { width: 102px; height: auto; margin: 0 0 24px; }
+
+/* 포로 프사: 배경색 없이 팀색 원형 선만 / 위쪽 손잡이·구분선·'한국어로 답변 중'·퀵 질문은 흑백 모노톤 */
+.pc-avatar { background: transparent; border: 1.5px solid var(--point); }
+.pc-avatar .pc-poro-pic { width: 31px; margin-top: 2px; }
+.pc-grab { background: #3a3a3f; }
+.pc-head { border-bottom-color: #2a2a2e; }
+.pc-lang { border-color: #3a3a3f; background: #1c1c1f; color: #c7c7cc; }
+.pc-chips button { border-color: #2e2e33; background: #1a1a1d; color: #f5f5f5; }
+/* 첫 화면 포로: 가만히 있는 포로 위에 윙크 그림을 겹쳐요 (첫 장면이 같아서 티 안 나게 바뀜) */
+.pc-wink { position: relative; display: block; margin: 0 0 24px; }
+.pc-hello .pc-wink .pc-poro-pic { display: block; margin: 0; }
+.pc-wink .pc-wink-anim { position: absolute; left: 0; top: 0; opacity: 0; }
+.pc-wink .pc-wink-anim.on { opacity: 1; }

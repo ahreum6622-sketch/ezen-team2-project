@@ -1,60 +1,185 @@
-.wt { padding-bottom: 24px; background: #000; min-height: 100dvh; }
-.wt .topbar { background: #000; }
-.wt-video { position: relative; }
-.wt-poster { position: relative; aspect-ratio: 430 / 219; display: grid; place-items: center; overflow: hidden; background: #111; }
-.wt-poster-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: contrast(1.35) saturate(1.25) brightness(0.8); }
-.wt-live, .wt-ext, .wt-play, .wt-where { z-index: 1; }
-.wt-live { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; align-items: center; }
-.wt-viewers { padding: 3px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); font-size: 10.5px; font-weight: 700; }
-.wt-ext { position: absolute; right: 8px; top: 6px; width: 40px; height: 40px; display: grid; place-items: center; }
-.wt-play { width: 64px; height: 64px; border-radius: 32px; background: #fff; color: #111; display: grid; place-items: center; padding-left: 4px; }
-.wt-where { position: absolute; right: 12px; top: 48px; z-index: 4; min-width: 150px; padding: 12px; border-radius: 10px; background: rgba(30, 30, 34, 0.96); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-.wt-where p { font-size: 11px; color: var(--text-2); margin-bottom: 6px; }
-.wt-where a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; font-size: 13px; }
-.wt-title { padding: 16px var(--side) 4px; }
-.wt-title h2 { font-size: 16px; }
-.wt-title p { font-size: 12px; color: #8b8b90; margin-top: 4px; }
-.wt-tabs { display: flex; margin: 12px var(--side) 0; border-bottom: 1px solid #26262a; }
-.wt-tabs button { flex: 1; min-height: 44px; font-size: 14px; font-weight: 700; color: #8b8b90; position: relative; }
+/* 워치 (피그마 'Section 123456789') */
+.wt { min-height: 100dvh; background: #0b0b0c; padding-bottom: 120px; color: #f5f5f5; }
+
+/* 플레이어: 상단바가 영상 위에 얹혀요 */
+.wt-player { position: relative; width: 100%; aspect-ratio: 430 / 263; overflow: hidden; background: #000; }
+.wt-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wt-poster.live { opacity: 0.5; }
+.wt-player::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); pointer-events: none; }
+.wt-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; }
+.wt-center { position: absolute; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -38%); color: #fff; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4)); }
+.wt-livebar { position: absolute; left: 20px; top: 56px; z-index: 3; display: flex; align-items: center; gap: 6px; }
+.wt-live { padding: 4px 7px; border-radius: 4px; background: #e2012d; font-size: 10.5px; font-weight: 700; line-height: 1; color: #fff; }
+.wt-viewers { padding: 4px 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.45); font-size: 10.5px; font-weight: 700; line-height: 1; color: #fff; }
+.wt-tr { position: absolute; right: 12px; top: 47px; z-index: 3; display: flex; gap: 17px; color: #fff; }
+.wt-br { position: absolute; right: 20px; bottom: 20px; z-index: 3; display: flex; align-items: center; gap: 22px; color: #fff; }
+
+/* 영상 제목 */
+.wt-info { padding: 19px 20px 0; }
+.wt-info h1 { font-size: 16px; font-weight: 700; line-height: 1.2; color: #f5f5f5; }
+.wt-info p { margin-top: 7px; font-size: 12px; color: #8b8b90; }
+
+/* 탭 */
+.wt-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 24px; padding: 0 14px; border-bottom: 1px solid #2a2a2e; }
+.wt-tabs button { position: relative; height: 46px; font-size: 14px; font-weight: 700; color: #8b8b90; }
 .wt-tabs button.on { color: #fff; }
-.wt-body { padding: 20px var(--side) 0; display: flex; flex-direction: column; gap: 16px; }
-.wt-board { padding: 16px; border-radius: 2px; background: color-mix(in srgb, var(--point) 28%, #0b0b0c); border: 1px solid color-mix(in srgb, var(--point) 45%, transparent); }
-.wt-board.slim { padding: 14px 16px; }
-.wt-score { display: flex; align-items: center; }
-.wt-score-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.wt-score-team b { font-size: 12px; }
-.wt-score-mid { display: flex; flex-direction: column; align-items: center; }
-.wt-score-mid b { font-size: 34px; font-weight: 700; }
-.wt-score-mid small { font-size: 12px; font-weight: 700; color: #8b8b90; }
-.wt-stats { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.wt-stats li { display: flex; align-items: center; justify-content: space-between; }
-.wt-stats b { width: 60px; font-size: 15px; }
-.wt-stats b:last-child { text-align: right; }
-.wt-stats span { font-size: 12px; color: #8b8b90; }
-.wt-prob { margin-top: 12px; }
-.wt-prob-bar { display: flex; height: 4px; border-radius: 2px; overflow: hidden; }
-.wt-prob-label { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: #8b8b90; }
-.wt-prob-label b { color: #8b8b90; }
-.wt-cheer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.wt-cheer-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; margin-top: 44px; border-radius: 6px; background: #161618; border: 1px solid #26262a; font-size: 13px; font-weight: 700; }
-.wt-cheer-btn:active { transform: scale(0.97); }
-.wt-cheer-btn small { font-size: 11px; color: #8b8b90; font-weight: 500; }
-.wt-chat { margin-top: 40px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px 0; }
-.wt-chat li { display: flex; gap: 14px; font-size: 13.5px; }
-.wt-chat b { width: 72px; flex: none; color: #8b8b90; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-tabs button.on::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 101px; height: 1px; margin-left: -50.5px; background: #fff; }
+
+/* 실시간 응원 */
+.wt-livebox { width: min(396px, calc(100% - 34px)); margin: 26px auto 0; }
+.wt-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: min(365px, 100%); margin: 0 auto; }
+.wt-logo { display: flex; justify-content: center; }
+.wt-logo img { width: 61px; height: auto; }
+.wt-logo.away .team-logo { filter: brightness(0) invert(1); }
+.wt-num { text-align: center; }
+.wt-num b { display: block; font-family: Inter, var(--font, sans-serif); font-size: 34px; font-weight: 700; line-height: 1.2; }
+.wt-num small { font-family: 'Roboto Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #8b8b90; }
+.wt-gauge { width: min(365px, 100%); margin: 14px auto 0; }
+.wt-gauge small { font-size: 11px; color: #8b8b90; }
+.wt-bar { height: 5px; margin-top: 6px; border-radius: 3px; overflow: hidden; background: var(--b); }
+.wt-bar i { display: block; height: 100%; background: var(--a); transition: width 0.3s; }
+.wt-pct { display: flex; justify-content: space-between; margin-top: 7px; font-size: 15px; color: #8b8b90; }
+.wt-cheer { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 21px; }
+.wt-cheer button { height: 44px; border-radius: 6px; border: 1px solid #2a2a2e; background: #161618; font-size: 13px; font-weight: 700; color: #f5f5f5; }
+.wt-cheer button:active { transform: scale(0.97); background: #1d1d20; }
+
+/* 채팅 */
+.wt-chat { display: flex; flex-direction: column; gap: 11px; margin-top: 35px; }
+.wt-chat li { display: flex; align-items: center; gap: 7px; font-size: 13.5px; line-height: 16px; }
+.wt-chat li b { flex: none; display: flex; align-items: center; gap: 4px; width: 67px; font-weight: 700; color: #8b8b90; }
+.wt-chat li span { color: #f5f5f5; }
 .wt-chat li.me b { color: var(--point-line); }
-.wt-input { display: flex; gap: 8px; margin-top: 12px; }
-.wt-input .btn-point { background: var(--point); min-width: 46px; }
-.wt-input input { flex: 1; min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid #26262a; background: #161618; }
-.wt-input .btn { border-radius: 6px; }
-.wt-list { display: flex; flex-direction: column; gap: 18px; }
-.wt-card { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.wt-card-art { position: relative; height: 118px; border-radius: 8px; display: grid; place-items: center; }
-.wt-card.big .wt-card-art { height: 200px; }
-.wt-card-play { width: 40px; height: 40px; border-radius: 20px; background: rgba(255, 255, 255, 0.9); color: #111; display: grid; place-items: center; padding-left: 2px; }
-.wt-card-len { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.7); font-size: 11px; }
-.wt-card-info b { display: block; font-size: 13.5px; }
-.wt-card.big .wt-card-info b { font-size: 18px; }
-.wt-card-info small { display: block; margin-top: 3px; font-size: 12px; color: #8a8a93; }
-.wt-score-logo { height: 48px; display: grid; place-items: center; }
-.wt-score-logo .team-logo { max-height: 48px; }
+.wt-chat li.bot b { color: #7763af; }
+.wt-chat li.bot span { color: #9c77fe; }
+.wt-bot-ic { width: 14px; height: 14px; flex: none; border-radius: 50%; background: #7246e8; display: grid; place-items: center; overflow: hidden; }
+.wt-bot-ic img { width: 12px; height: auto; }
+.wt-input { display: flex; gap: 9px; margin-top: 43px; }
+.wt-input input { flex: 1; min-width: 0; height: 42px; padding: 0 15px; border-radius: 6px; border: 1px solid #2a2a2e; background: #161618; font-size: 12px; color: #f5f5f5; outline: none; }
+.wt-input input::placeholder { color: #8b8b90; }
+.wt-input button { width: 55px; height: 40px; margin-top: 1px; border-radius: 6px; background: var(--point); font-size: 13px; font-weight: 700; color: #fff; }
+
+/* 하이라이트 · 자체 컨텐츠 목록 */
+.wt-list { display: flex; flex-direction: column; gap: 11px; margin-top: 16px; }
+.wt-list li { padding: 7px 20px; }
+.wt-list li.on { background: #202022; }
+.wt-list button { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; }
+.wt-list img { width: 160px; height: 90px; flex: none; border-radius: 3px; object-fit: cover; }
+.wt-list-txt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.wt-list-txt b { font-size: 15px; font-weight: 700; line-height: 20px; color: #f5f5f5; }
+.wt-list-txt small { font-size: 12px; line-height: 17px; color: #a0a0a5; }
+.wt-list-txt em { font-style: normal; font-size: 12px; font-weight: 500; line-height: 17px; color: #808087; }
+.wt-list li.on em { color: #fff; }
+
+/* 가로 화면 (폰을 눕힌 모습: 앱 화면 안에서 90도 돌려 보여줘요) */
+.wt-land { position: fixed; top: 0; bottom: 0; left: 50%; z-index: 400; width: min(100vw, var(--app-width, 480px)); transform: translateX(-50%); background: #000; overflow: hidden; }
+.wt-land-in { position: absolute; top: 50%; left: 50%; width: 100dvh; height: min(100vw, var(--app-width, 480px)); transform: translate(-50%, -50%) rotate(90deg); background: #0d0d0d; }
+.wt-land-in .wt-poster { opacity: 0.78; }
+.wt-land-in .wt-poster.live { opacity: 0.78; }
+.wt-land-in .wt-center { transform: translate(-50%, -50%); left: 36%; }
+.wt-land-shade { position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+.wt-land-shade.top { top: 0; height: 110px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent); }
+.wt-land-shade.bottom { bottom: 0; height: 120px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.75), transparent); }
+.wt-land-head { position: absolute; left: 30px; right: 30px; top: 22px; z-index: 3; display: flex; align-items: center; gap: 13px; }
+.wt-land-back { margin-right: 4px; color: #fff; }
+.wt-land-head .wt-live { padding: 6px 8px; border-radius: 4px; background: #e2012d; font-size: 11px; } /* 라이브는 팀 모드와 상관없이 빨강 */
+.wt-land-head div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wt-land-head b { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.wt-land-head small { font-size: 12px; color: #b8b8be; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-land-tools { margin-left: auto; display: flex; align-items: center; gap: 18px; color: #fff; }
+.wt-land-chat { position: absolute; right: 42px; top: 76px; z-index: 3; width: 306px; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 8px; border: 1px solid rgba(52, 52, 56, 0.7); background: rgba(13, 13, 13, 0.9); }
+.wt-land-chat-h { display: flex; justify-content: space-between; align-items: center; height: 24px; }
+.wt-land-chat-h b { font-size: 14px; font-weight: 700; }
+.wt-land-chat-h button { font-size: 11px; color: #a0a0a5; }
+.wt-chat.small { gap: 7px; margin-top: 0; }
+.wt-chat.small li { align-items: flex-start; gap: 9px; font-size: 12px; }
+.wt-chat.small li b { width: 70px; }
+.wt-chat.small li.bot b, .wt-chat.small li.bot span { color: #ae91ff; }
+.wt-input.small { margin-top: 0; gap: 8px; }
+.wt-input.small input { height: 36px; padding-left: 12px; border-radius: 5px; border-color: #303035; font-size: 12px; }
+.wt-input.small button { width: 52px; height: 36px; margin: 0; border-radius: 5px; }
+.wt-land-foot { position: absolute; left: 44px; right: 42px; bottom: 29px; z-index: 3; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+.wt-land-live { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #e2012d; }
+.wt-land-live i { width: 8px; height: 8px; border-radius: 50%; background: #e2012d; }
+.wt-land-foot > button { margin-left: auto; }
+.wt-land-prog { position: absolute; left: 0; right: 0; bottom: -10px; height: 4px; border-radius: 2px; background: #e2012d; }
+
+/* 채팅: 닉네임 칸 너비를 가장 긴 닉네임에 맞춰서, 채팅 글이 모두 같은 왼쪽 선에서 시작해요 */
+.wt-chat { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 10px; row-gap: 11px; }
+.wt-chat li { display: contents; }
+.wt-chat li b { width: auto; white-space: nowrap; }
+.wt-chat.small { column-gap: 9px; row-gap: 7px; }
+.wt-chat.small li b { width: auto; }
+
+/* 실시간 응원 위쪽 (피그마 수정본: 점수·게이지·응원 버튼을 작게) */
+.wt-score { display: flex; justify-content: center; align-items: center; gap: 36px; width: auto; }
+.wt-logo img { width: 46px; }
+.wt-logo.away .team-logo { width: 43px !important; height: 38px !important; }
+.wt-num b { font-size: 25.4px; }
+.wt-num small { font-size: 9px; }
+.wt-gauge { width: min(331px, 100%); margin-top: 10.5px; }
+.wt-gauge small { font-size: 8.2px; }
+.wt-bar { height: 4px; margin-top: 5px; border-radius: 2px; }
+.wt-pct { margin-top: 6px; font-size: 11.2px; }
+.wt-cheer { width: min(305px, 100%); margin: 15.7px auto 0; gap: 16px; }
+.wt-cheer button { height: 32.5px; border-radius: 4.5px; font-size: 9.7px; }
+.wt-tabs button { font-size: 12px; } /* 탭 글자 12px (요청) */
+
+/* 실시간 응원 채팅: 5줄만 보이고, 새 채팅이 오면 한 줄씩 위로 올라가요 */
+.wt-chat-win { --row: 27px; height: calc(var(--rows) * var(--row) - 11px); margin-top: 35px; overflow: hidden; }
+.wt-chat.roll { grid-template-columns: max-content minmax(0, 1fr); margin-top: 0; }
+.wt-chat.roll li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; height: 16px; }
+.wt-chat.roll.has-out { margin-top: calc(-1 * var(--row)); animation: wt-roll 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.wt-chat.roll.has-out li:first-child { animation: wt-out 0.45s both; }
+.wt-chat.roll li:last-child { animation: wt-in 0.45s both; }
+@keyframes wt-roll { from { transform: translateY(var(--row)); } }
+@keyframes wt-out { to { opacity: 0; } }
+@keyframes wt-in { from { opacity: 0; } }
+.wt-livebox > .wt-input { margin-top: 16px; }
+.wt-livebox > .wt-chat-win { margin-top: 24px; } /* 채팅창과 입력칸 사이 여백 줄임 (입력칸이 하단바에 안 가리게) */
+/* 실시간 응원은 한 화면에 다 들어가서 아래 여백 없이 → 스크롤이 생기지 않아요 */
+.wt.is-live { height: 100dvh; min-height: 0; padding-bottom: 0; overflow: hidden; }
+.app.has-tab:has(.wt.is-live) { padding-bottom: 0; } /* 실시간 응원: 하단바 자리 여백도 빼서 스크롤 0 */
+/* 점수 로고: T1은 비율 그대로 젠지와 비슷한 크기로 / 응원 누른 팀 로고만 팀색 */
+.wt-logo.wt-home img { width: 64px; height: auto; } /* (home 이름은 홈 화면 클래스와 겹쳐서 wt-home) */
+.wt-logo .team-logo, .wt-logo img { transition: filter .25s; }
+.wt-logo { align-items: center; height: 38px; } /* 두 로고 세로 가운데 맞춤 */
+/* 응원 누를 때마다 번쩍: 팀색이 들어왔다가 0.45초 동안 흰색으로 꺼짐 (빠르게 누르면 깜빡깜빡) */
+.wt-logo.wt-home, .wt-logo.away { position: relative; }
+.wt-mask { display: block; background: #fff; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* 로고 그림은 Watch.jsx에서 넣어요 */
+.wt-logo.flash .wt-mask { animation: wt-mask-flash .45s ease-out; }
+@keyframes wt-mask-flash { 0%, 25% { background: var(--c); } 100% { background: #fff; } }
+/* 채팅창은 맨 아래(최신)부터 채워요. 긴 포로봇 안내는 두 줄까지 보이고, 위쪽 줄이 밀려 올라가요 */
+.wt-chat-win { display: flex; flex-direction: column; justify-content: flex-end; }
+.wt-chat.roll.has-out { margin-top: 0; }
+.wt-chat.roll li.long { height: auto; align-items: start; }
+.wt-chat.roll li.long span { line-height: 16px; word-break: keep-all; }
+/* 세로 화면 영상 아래 (피그마 Section 123456789):
+   라이브 = 왼쪽 ● LIVE + 영상 맨 아래 끝까지 빨간 줄 / 다시보기 = 회색 줄 위에 빨간 진행 + 동그란 손잡이 */
+.wt-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; color: #fff; }
+.wt-foot .wt-land-live { position: absolute; left: 23px; bottom: 16px; }
+.wt-foot > button { position: absolute; right: 20px; bottom: 22px; display: flex; }
+.wt-pbar { position: absolute; left: 0; right: 0; bottom: -1.5px; height: 3px; background: #4c4c4c; } /* 영상 아래 끝선에 딱 붙임 (피그마처럼 끝선 위에 걸침) */
+.wt-pbar.live { background: #e2012d; }
+.wt-pbar i { position: absolute; left: 0; top: 0; bottom: 0; background: #e2012d; }
+.wt-pbar i::after { content: ''; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #e2012d; }
+.wt-chat, .wt-chat.roll li { column-gap: 18px; } /* 닉네임과 채팅 사이 간격 넓힘 (7→18px, 줄마다 따로 정해진 간격까지 덮어씀) */
+.wt-player { overflow: visible; } /* 진행바 손잡이가 영상 아래로 살짝 나와도 안 잘리게 */
+/* 하이라이트·자체 컨텐츠: 위(영상·제목·탭)는 고정, 아래 목록만 스크롤.
+   목록 끝은 하단바 바로 위에서 멈춰서 빈 여백이 안 남아요 (끌어올릴 때만 폰이 살짝 늘어나 보임) */
+.wt.is-list { height: 100dvh; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden; }
+.app.has-tab:has(.wt.is-list) { padding-bottom: 0; }
+.wt.is-list > .wt-player, .wt.is-list > .wt-info, .wt.is-list > .wt-tabs { flex: none; }
+.wt.is-list > .wt-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px); }
+/* 닉네임 칸 너비 고정: 긴 닉네임이 들어오고 나갈 때 채팅 글자가 왼쪽·오른쪽으로 들썩이지 않게 (넘치면 …) */
+.wt-chat.roll { grid-template-columns: 84px minmax(0, 1fr); }
+.wt-chat.small { grid-template-columns: 70px minmax(0, 1fr); }
+.wt-chat.roll li > b, .wt-chat.small li > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 재생 중 버튼 숨김 (유튜브처럼): 영상은 밝게, LIVE·시청자·소리·더보기·가운데 버튼·● LIVE·넓게보기는 사라져요.
+   빨간 진행바와 맨 위 PENTA 상단바, 가로 화면 채팅창은 그대로 보여요 */
+.wt-player .wt-center, .wt-player .wt-livebar, .wt-player .wt-tr, .wt-player .wt-foot .wt-land-live, .wt-player .wt-foot > button,
+.wt-land-in .wt-center, .wt-land-in .wt-land-shade, .wt-land-in .wt-land-head, .wt-land-in .wt-land-foot .wt-land-live, .wt-land-in .wt-land-foot > button,
+.wt-poster { transition: opacity .25s; }
+.ctl-off .wt-center, .ctl-off .wt-livebar, .ctl-off .wt-tr, .ctl-off .wt-foot .wt-land-live, .ctl-off .wt-foot > button,
+.ctl-off .wt-land-shade, .ctl-off .wt-land-head, .ctl-off .wt-land-foot .wt-land-live, .ctl-off .wt-land-foot > button { opacity: 0; pointer-events: none; }
+.wt-player.ctl-off .wt-poster, .wt-land-in.ctl-off .wt-poster { opacity: 1; }

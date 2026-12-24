@@ -7,6 +7,9 @@ const PATHS = {
   bell: <><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>,
   user: <><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5" /></>,
   back: <><path d="m15 5-7 7 7 7" /></>,
+  settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>,
+  bellFill: <><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" fill="currentColor" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>,
+  edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" /></>,
   close: <><path d="M6 6l12 12M18 6 6 18" /></>,
   share: <><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8" /><path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
@@ -27,6 +30,20 @@ const PATHS = {
   sparkle: <><path d="M12 3.5 13.8 10l6.7 2-6.7 2L12 20.5 10.2 14l-6.7-2 6.7-2z" /></>,
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.8v.2" /></>,
   send: <><path d="M4 12 20 4l-6 16-2.5-6.5z" /></>,
+  // 워치 플레이어
+  more: <><circle cx="12" cy="5.5" r="1.3" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" /><circle cx="12" cy="18.5" r="1.3" fill="currentColor" stroke="none" /></>,
+  volume: <><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></>,
+  mute: <><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path d="m15.5 9.5 5 5M20.5 9.5l-5 5" /></>,
+  cast: <><path d="M3.5 8V6.5a1.5 1.5 0 0 1 1.5-1.5h14a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5H14" /><path d="M3.5 11.5a8 8 0 0 1 7 7M3.5 15a4.5 4.5 0 0 1 3.5 3.5" /><path d="M3.5 18.6v.1" /></>,
+  fullscreen: <><path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5 13.5 10.5M4.5 19.5l6-6" /></>,
+  minimize: <><path d="M4.5 9.5h5v-5M19.5 14.5h-5v5M9.5 9.5 4 4M14.5 14.5 20 20" /></>,
+  subtitles: <><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M7 11h3M12 11h5M7 14.5h6M15 14.5h2" /></>,
+  pause: <><rect x="6.5" y="4.5" width="3.5" height="15" rx="1" fill="currentColor" stroke="none" /><rect x="14" y="4.5" width="3.5" height="15" rx="1" fill="currentColor" stroke="none" /></>,
+  rewind: <><path d="M5.5 7.5A8 8 0 1 1 4 12.5" /><path d="M5 3.5v4.5h4.5" /></>,
+  forward: <><path d="M18.5 7.5A8 8 0 1 0 20 12.5" /><path d="M19 3.5v4.5h-4.5" /></>,
+  chat: <><path d="M12 4c4.7 0 8.5 3.3 8.5 7.5S16.7 19 12 19c-1.1 0-2.2-.2-3.2-.5L4.5 20l1.3-3.6C4.4 15 3.5 13.3 3.5 11.5 3.5 7.3 7.3 4 12 4z" /></>,
+  download: <><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></>,
+  sort: <><path d="M8 4.5v15M4.5 8 8 4.5 11.5 8M16 19.5v-15M12.5 16l3.5 3.5 3.5-3.5" /></>,
 }
 
 export default function Icon({ name, size = 24, stroke = 1.8, className, style }) {

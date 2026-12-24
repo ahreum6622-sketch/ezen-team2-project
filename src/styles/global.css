@@ -15,10 +15,15 @@
   --line-2: #26262a;
   --live: #e4002b;
   --gold: #ffd56a;
-  --font: 'Noto Sans KR', 'Pretendard', 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
-  --font-num: 'Anton', 'Barlow Condensed', 'Noto Sans KR', sans-serif;
-  --font-cond: 'Barlow Condensed', 'Noto Sans KR', sans-serif;
+  /* 글꼴: 한국어·영어·베트남어는 Pretendard. 중국어는 아래 :lang 규칙에서 바꿔요 */
+  --font-base: 'Pretendard Variable', 'Pretendard', -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font: var(--font-base);
+  --font-num: 'Anton', 'Barlow Condensed', var(--font);
+  --font-cond: 'Barlow Condensed', var(--font);
 }
+/* 언어를 바꾸면 store.jsx 가 <html lang> 을 바꾸고, 그에 맞는 글꼴이 적용돼요 (크기·굵기는 그대로) */
+:root:lang(zh-Hans) { --font: 'Noto Sans SC', var(--font-base); }  /* 중국어 간체 (중국) */
+:root:lang(zh-Hant) { --font: 'Noto Sans TC', var(--font-base); }  /* 중국어 번체 (홍콩·대만) */
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -134,3 +139,7 @@ input { font: inherit; color: inherit; }
 
 /* 줄바꿈(\n)이 들어 있는 문구 */
 .onb-title, .onb-desc, .home-pick b, .qz-body h1, .tm-pick-title { white-space: pre-line; }
+
+/* 모바일 웹이라 스크롤바는 어디에도 보이지 않게 (스크롤은 그대로 돼요) */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }

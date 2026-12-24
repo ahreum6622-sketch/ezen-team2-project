@@ -1,0 +1,36 @@
+/* 마이 하위 화면 (환경설정 · 약관 · 고객센터) */
+.sub { min-height: 100dvh; background: #0a0a0b; }
+.sub-check { font-size: 16px; font-weight: 700; color: var(--point); }
+.sub-seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid #26262a; background: #141416; }
+.sub-seg button { flex: 1; padding: 10px 0; border-radius: 9px; font-size: 14px; font-weight: 700; color: #8b8b90; }
+.sub-seg button.on { background: var(--point); color: #fff; }
+.sub-preview { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #1c1c1f; }
+.sub-preview small { font-size: 12px; font-weight: 700; color: #8b8b90; }
+.sub-preview b { font-size: 15px; font-weight: 700; white-space: pre; }
+.sub-preview span { font-size: 12px; color: #8b8b90; }
+.sub-search { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 12px; border: 1px solid #26262a; background: #141416; color: #8b8b90; }
+.sub-search input { flex: 1; min-width: 0; border: 0; background: none; font-size: 15px; color: #fff; outline: none; }
+.sub-search input::placeholder { color: #737373; }
+.sub-faq { gap: 15px; }
+.sub-faq ul { display: flex; flex-direction: column; gap: 10px; }
+.sub-qa { padding: 14px 16px; border-radius: 12px; border: 1px solid #26262a; background: #141416; }
+.sub-qa button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; color: #fff; }
+.sub-qa b { flex: 1; font-size: 15px; font-weight: 500; }
+.sub-qa svg { color: #8b8b90; transition: transform 0.2s; }
+.sub-qa.on svg { transform: rotate(180deg); }
+.sub-qa p { margin-top: 8px; font-size: 13px; line-height: 20px; color: #c7c7cc; }
+
+/* 환경설정 · 국가 및 언어 (온보딩 C-3과 같은 모양) */
+.sub-lang { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 5px; border-radius: 14px; background: #17171c; }
+.sub-lang button { height: 42px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #b5b0c8; transition: 0.2s; }
+.sub-lang button.on { background: #fff; color: #111; }
+.sub-reg-l { margin-top: 16px; font-size: 13px; color: #8a8a93; }
+.sub-reg { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.sub-reg button { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.08); background: #17171c; text-align: left; font-size: 15px; font-weight: 600; color: #f5f5f7; }
+.sub-reg button.on { border-color: var(--point); background: color-mix(in srgb, var(--point) 14%, #17171c); }
+.sub-reg button em { font-style: normal; font-size: 22px; }
+.sub-reg button small { margin-left: auto; font-size: 12px; font-weight: 400; color: #8a8a93; }
+/* 지역 목록: 국기 그림 · 이름 · 코드 한 줄로 가운데 정렬 (온보딩과 같은 모양) */
+.sub-flag { flex: none; display: block; width: 28px; height: 21px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.sub-reg-name { flex: 1; min-width: 0; line-height: 1.2; }
+.sub-reg button small { line-height: 1.2; }

@@ -9,7 +9,7 @@ import { TEAMS, teamById } from '../../data/teams.js'
 import { playersOf, PLAYER_DETAIL } from '../../data/players.js'
 import { ALL_STANDINGS, homeMatches, rankOf } from '../../data/matches.js'
 import { goodsOf } from '../../data/goods.js'
-import { TopIcons } from '../../components/Layout.jsx'
+import { TopBar } from '../../components/Layout.jsx'
 import { MatchRow } from '../../components/Match.jsx'
 import { TeamLogo, PlayerPhoto, GoodsArt, img } from '../../components/Visuals.jsx'
 import Icon from '../../components/Icon.jsx'
@@ -38,9 +38,7 @@ function PickHero() {
   }
   return (
     <section className="tm-pick top-grad">
-      <div className="tm-pick-top">
-        <TopIcons />
-      </div>
+      <TopBar />
       <h1 className="tm-pick-mark num">LCK<i>·</i>2027</h1>
       <p className="tm-pick-title">{themeOff ? t('team.allTeams') : t('team.pickTitle')}</p>
       <p className="tm-pick-desc">{themeOff ? t('team.allTeamsDesc') : t('team.pickDesc')}</p>
@@ -73,10 +71,7 @@ function TeamHero({ team }) {
   }
   return (
     <section className="tm-hero" style={{ background: `linear-gradient(180deg, ${mix(team.color, '#000000', 0.2)} 0%, ${mix(team.color, '#000000', 0.75)} 55%, var(--bg) 100%)` }}>
-      <div className="tm-hero-top">
-        <span />
-        <TopIcons />
-      </div>
+      <TopBar />
       <Link to={`/team/${team.id}`} className="tm-hero-logo" aria-label={t('team.page')}>
         {team.id === 't1' ? <img className="tm-hero-img" src={img('logos/t1-white.png')} alt={team.abbr} /> : <TeamLogo id={team.id} size={96} />}
       </Link>
