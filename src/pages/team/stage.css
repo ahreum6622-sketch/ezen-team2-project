@@ -1,0 +1,15 @@
+/* 팀 · 경기: 안쪽 화면(iframe)이 꽉 차고, 공통 상단바를 그 위에 얹어요 */
+.stage { height: calc(100dvh - var(--tab-h) - env(safe-area-inset-bottom)); }
+.stage-frame {
+  position: fixed; top: 0; left: 50%; z-index: 1;
+  width: 100%; max-width: var(--app-width); height: 100dvh; transform: translateX(-50%);
+  display: block; border: 0; background: #0c0c0c;
+}
+.stage-bar { position: fixed; top: 0; left: 50%; z-index: 30; width: 100%; max-width: var(--app-width); transform: translateX(-50%); pointer-events: none; }
+.stage-bar a, .stage-bar button { pointer-events: auto; }
+.stage-bar.solid { background: linear-gradient(180deg, var(--top) 0%, #0f0d0f 60px); }
+.stage-bar.solid .topbar-wrap { padding-bottom: 0; }
+.stage-sub { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 6px 12px 0; }
+.stage-back { width: 36px; height: 36px; display: grid; place-items: center; color: #fff; }
+/* 밝은 상품 사진 위에서는 어두운 아이콘 */
+.stage-sub.dark .stage-back, .stage-sub.dark .top-icon { color: #0c0c0c; }

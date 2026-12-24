@@ -1,0 +1,9 @@
+/* 받은 시안(휴대폰 틀 430x932)을 앱 화면에 꽉 차게 */
+html, body { height: 100%; overflow: hidden; background: #0c0c0c; }
+.phone { position: absolute; left: 0; top: 0; border-radius: 0; box-shadow: none; transform-origin: 0 0; margin: 0; }
+#match { height: 100%; }
+/* 상단바는 앱 공통 부품이 위에 얹혀요. 여기서는 스크롤할 때 뒤를 가리는 바탕만 */
+.gdk .fixtop { background: transparent; }
+.gdk.pastphoto .fixtop { background: #0c0c0c; }
+.gdk #page { margin-top: -52px; } /* 상태바 자리만큼 당겨서 상품 사진이 맨 위부터 */
+.herotop.sub .fixtop::before { height: 84px; background: linear-gradient(180deg, #0c0c0c 0 46px, rgba(12, 12, 12, 0.78) 58px, rgba(12, 12, 12, 0.3) 72px, rgba(12, 12, 12, 0)); }
