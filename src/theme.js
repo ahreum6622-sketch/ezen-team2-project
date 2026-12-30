@@ -11,6 +11,7 @@ const LIGHT_FAN = {
   '--point': BRAND, // 선택된 버튼·칩 배경 (라이트팬 버튼색, 바론+장로 보라)
   '--on-point': '#fff', // --point 배경 위에 쓰는 글자
   '--point-line': '#A497F2', // 탭 표시줄, 강조 선, 강조 글자
+  '--tab-on': '#B296FF', // 하단바에서 고른 탭 (피그마 '하단바 섹션')
   '--point-tint': '#CFC8FF', // 연한 강조 글자
   '--point-ink': '#352873', // 흰 배경 위에 쓰는 강조 글자
   '--top': '#352873', // 화면 위쪽 그라데이션 시작색
@@ -47,6 +48,7 @@ export function themeVars(team) {
     '--point': c,
     '--on-point': inkOn(c),
     '--point-line': mix(c, '#FFFFFF', 0.3),
+    '--tab-on': mix(c, '#FFFFFF', 0.3),
     '--point-tint': mix(c, '#FFFFFF', 0.72),
     '--point-ink': mix(c, '#000000', 0.35),
     '--top': mix(c, '#000000', inkOn(c) === '#fff' ? 0.45 : 0.52), // 밝은 팀 색은 조금 더 어둡게 (흰·회색 글씨가 잘 보이게)

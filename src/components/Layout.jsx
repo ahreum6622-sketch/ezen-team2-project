@@ -21,7 +21,8 @@ const TABS = [
 // 지금 진행 중인 경기 (없으면 null)
 export const liveMatch = () => MATCHES.find((m) => m.status === 'live') || null
 
-// 하단 메뉴바 (피그마 'L7 해설자 헤드셋'): 홈 · 팀 · [포로 챗 P 버튼] · 워치 · 경기
+// 하단 메뉴바 (피그마 '하단바 섹션'): 홈 · 팀 · [포로 챗 P 버튼] · 워치 · 경기
+// 고른 탭은 아이콘 속까지 채워지고, 색은 응원팀에 따라 바뀌어요 (팀이 없으면 보라색. 그림: public/images/tabbar/)
 export function TabBar() {
   const { t } = useApp()
   const [chat, setChat] = useState(false)
@@ -29,7 +30,8 @@ export function TabBar() {
   const item = (tab) => (
     <NavLink key={tab.to} to={tab.to} className={({ isActive }) => 'tabbar-item' + (isActive ? ' on' : '')}>
       <span className="tabbar-icon">
-        <Icon name={tab.icon} size={24} />
+        <img src={img(`tabbar/${tab.icon}.svg`)} width="24" height="24" alt="" />
+        <i style={{ '--ic': `url("${new URL(img(`tabbar/${tab.icon}-on.svg`), document.baseURI).href}")` }} />
       </span>
       <span className="tabbar-label">{t(tab.key)}</span>
     </NavLink>

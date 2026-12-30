@@ -1,4 +1,4 @@
-/* 하단 메뉴바 (피그마 'L7 해설자 헤드셋' 하단바) */
+/* 하단 메뉴바 (피그마 '하단바 섹션'): 모양은 디자인대로, 색은 응원팀 색 */
 .tabbar {
   position: fixed; left: 50%; bottom: 0; z-index: 40;
   width: 100%; max-width: var(--app-width); transform: translateX(-50%);
@@ -7,21 +7,23 @@
   border-top: 1px solid #1e1e21;
 }
 .tabbar-item {
-  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 8px 0 4px; color: #8a90a2; font-size: 11px; font-weight: 500;
 }
-.tabbar-item.on { color: var(--point-line); font-weight: 700; }
-.tabbar-icon { position: relative; width: 24px; height: 24px; display: grid; place-items: center; }
-.tabbar-live { position: absolute; top: -1px; right: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 2px #0a0a0b; }
+.tabbar-item.on { color: var(--tab-on); }
+.tabbar-icon { position: relative; width: 24px; height: 24px; }
+.tabbar-icon img, .tabbar-icon i { position: absolute; inset: 0; }
+.tabbar-icon i { opacity: 0; background: currentColor; -webkit-mask: var(--ic) center / 24px 24px no-repeat; mask: var(--ic) center / 24px 24px no-repeat; } /* 채워진 그림을 팀 색으로 칠해요 */
+.tabbar-item.on .tabbar-icon img { opacity: 0; }
+.tabbar-item.on .tabbar-icon i { opacity: 1; }
 .tabbar-center { flex: 1; display: flex; justify-content: center; align-self: stretch; position: relative; }
 .tabbar-poro {
-  position: absolute; top: -9px; width: 60px; height: 60px; border-radius: 50%; /* 피그마: 하단바 위로 9px만 튀어나와요 */
-  display: grid; place-items: center; background: var(--point);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--point-line) 45%, transparent), 0 6px 18px color-mix(in srgb, var(--point) 45%, transparent);
+  position: absolute; top: -12px; width: 60px; height: 60px; border-radius: 50%; /* 피그마: 하단바 위로 11px 튀어나와요 */
+  background: var(--point); box-shadow: 0 0 0 1px #0b0a10;
   transition: transform 0.15s;
 }
 .tabbar-poro:active { transform: scale(0.94); }
-.tabbar-poro img { width: 26px; height: auto; margin-left: 2px; }
+.tabbar-poro img { position: absolute; left: 27.19%; top: 29.36%; width: 46.14%; height: 48%; }
 
 /* 상단바 (피그마 'LIVE 띠 상단바') */
 .topbar-wrap { position: relative; z-index: 2; padding-bottom: 14px; }
