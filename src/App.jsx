@@ -3,7 +3,7 @@ import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-d
 import { useEffect, useState } from 'react'
 import { AppProvider, useApp } from './store.jsx'
 import { themeVars, activeTeam } from './theme.js'
-import { StatusBar, TabBar, Toast, TopBar, TopBarContext } from './components/Layout.jsx'
+import { TabBar, Toast, TopBar, TopBarContext } from './components/Layout.jsx'
 
 import Onboarding from './pages/onboarding/Onboarding.jsx'
 import Home from './pages/home/Home.jsx'
@@ -31,7 +31,7 @@ function Shell() {
   const vars = themeVars(inOnboarding ? null : activeTeam(state))
   const showTab = showTabOn(loc.pathname)
   const [bar, setBar] = useState({}) // 상단바 모양 (각 화면이 useTopBar 로 정해요)
-  // 홈·팀·경기는 안쪽 화면이 맨 위까지 꽉 차고, 나머지는 상태 줄 아래에서 시작해요
+  // 홈·팀·경기는 안쪽 화면이 맨 위까지 꽉 차고, 나머지는 기기 안전 영역 아래에서 시작해요
   const padTop = !inOnboarding && (!showTab || loc.pathname === '/watch')
 
   // 화면이 바뀌면 맨 위로
@@ -50,7 +50,6 @@ function Shell() {
   return (
     <TopBarContext.Provider value={setBar}>
     <div className={'app' + (showTab ? ' has-tab' : '') + (padTop ? ' pad-top' : '')} style={vars}>
-      {!inOnboarding && !needOnboarding && <StatusBar />}
       {showTab && !needOnboarding && <TopBar bar={bar} />}
       {needOnboarding ? (
         <Navigate to="/onboarding" replace />

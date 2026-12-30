@@ -3,7 +3,6 @@
 .quiz-fit > div { position: absolute; top: 0; width: 430px; height: 932px; transform-origin: 0 0; }
 .quiz-fit .qz { overflow: visible; }
 .quiz-fit .qz-quit-bg { left: calc(var(--side-gap) * -1); width: calc(100% + var(--side-gap) * 2); height: calc(100% + var(--end-gap)); max-width: none; }
-.app.pad-top:has(.quiz-fit) > .statusbar { background: none; }
 
 /* 결과 화면 */
 .quiz-end { min-height: 100dvh; }

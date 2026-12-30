@@ -1,9 +1,9 @@
-/* 앱 안에서 쓸 때: 상태바·상단바·하단바는 앱 공통 부품을 쓰므로 숨기고 자리만 남겨요. --z 는 화면 폭 / 430 */
+/* 앱 안에서 쓸 때: 상단바·하단바는 앱 공통 부품을 쓰므로 숨기고 자리만 남겨요. --z 는 화면 폭 / 430 */
 body { background: #0c0c0c; overflow: hidden; }
 .statusbar, .bottombar { display: none !important; }
-/* 상태 줄 52 + 상단바 54 */
-.stage.full .appheader { height: calc(106px / var(--z, 1)); }
-.stage.full .sectiontabs { top: calc(106px / var(--z, 1)); }
+/* 상단바 54 */
+.stage.full .appheader { height: calc(54px / var(--z, 1)); }
+.stage.full .sectiontabs { top: calc(54px / var(--z, 1)); }
 .appheader > * { visibility: hidden; }
 /* 응원팀 색 (팀 색 위 글자: 젠지·DK 는 어둡게) */
 :root[data-fav='none'] { --team: #7246e8; --team-text: #a497f2; }

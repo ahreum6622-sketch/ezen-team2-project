@@ -2,6 +2,7 @@
 // 위: 플레이어(상단바가 영상 위에 얹혀요) / 아래: 실시간 응원 · 하이라이트 · 자체 콘텐츠 탭
 // 하이라이트·자체 콘텐츠에서 영상을 누르면 위 플레이어에서 재생돼요. 전체 화면을 누르면 가로 화면(채팅 겹쳐 보기)
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../store.jsx'
 import { LIVE, LIVE_CHAT, CHAT_FEED, HIGHLIGHTS, ORIGINALS } from '../../data/watch.js'
@@ -136,9 +137,10 @@ function ChatList({ chat, L, t, tint }) {
 export default function Watch() {
   const { state, t, L } = useApp()
   useTopBar({ bg: 'video' })
-  const [tab, setTab] = useState('live')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState(() => params.get('tab') === 'highlight' ? 'hl' : 'live')
   const [playing, setPlaying] = useState({ hl: HIGHLIGHTS[0].id, ct: ORIGINALS[0].id })
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useState(tab !== 'live')
   const [muted, setMuted] = useState(true) // 휴대폰·브라우저는 소리 켠 채 자동재생을 막아서, 음소거로 시작해요
   // 영상 위 버튼들: 재생 중이면 숨기고(영상도 밝게), 화면을 누르면 2.5초 동안 보였다가 다시 사라져요. 멈춤 상태면 계속 보여요
   const [ctl, setCtl] = useState(false)

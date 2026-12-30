@@ -36,6 +36,13 @@
       if (!ready) { ready = true; tell({ ready: 1 }) }
     },
   })
+  // 종료 경기의 하이라이트 버튼은 시안 안내 대신 워치 탭을 열어요.
+  document.addEventListener('click', (event) => {
+    if (parent === window || !event.target.closest('.detail.result .winhero button.mbtn')) return
+    event.stopPropagation()
+    P.to('/watch?tab=highlight')
+  }, true)
+
   // 경기 결과 막대: 마지막 줄까지 화면에 보이면 차오르기 시작해요 (모양은 embed.css 의 gauge)
   const seen = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return

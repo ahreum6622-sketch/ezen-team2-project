@@ -1,7 +1,7 @@
 /* ── 직관 가이드 3D (sections/BookingGuide.jsx) ── */
 .g3 {
-  /* 앱 상단바(상태 줄 포함)와 하단바 높이. 예매할 때 그 사이를 꽉 채움 */
-  --bar-top: 106px;
+  /* 앱 상단바와 하단바 높이. 예매할 때 그 사이를 꽉 채움 */
+  --bar-top: 54px;
   --bar-bottom: 70px;
   position: relative;
   height: max(600px, calc(100dvh - var(--bar-top) - var(--bar-bottom)));
