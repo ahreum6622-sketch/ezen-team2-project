@@ -118,7 +118,7 @@
   font: 500 16px/24px PentaPre, Pretendard, sans-serif;
 }
 .g3-match span {
-  font-size: 12px;
+  font-size: var(--rule-min);
   font-weight: 400;
 }
 .g3-book {

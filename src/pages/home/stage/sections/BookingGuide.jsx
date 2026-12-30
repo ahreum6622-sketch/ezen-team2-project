@@ -53,7 +53,7 @@ export default function BookingGuide() {
   // 팀 조명과 다음 경기를 3D 화면에 알려 줌
   useEffect(() => {
     if (!ready) return;
-    send({ penta: 'mode', c: LIGHT[team] });
+    send({ penta: 'mode', c: LIGHT[team], button: TEAMS[team].color, ink: TEAMS[team].ink });
     send({ penta: 'match', date: NEXT_MATCH.date, title, dateText: NEXT_MATCH.dateText });
   }, [ready, team, title, send]);
 
@@ -115,7 +115,7 @@ export default function BookingGuide() {
     >
       <div className="g3-view">
         {load && <iframe ref={seatRef} name="home" title="롤파크 3D 좌석 시야" src={page('seat/index.html')} tabIndex={phase === 'map' ? 0 : -1} />}
-        {prep && <iframe ref={prepRef} className="g3-prep" title="직관 준비" src={page(`prep/index.html?team=${team}`)} hidden={prep === 'off'} />}
+        {prep && <iframe ref={prepRef} className="g3-prep" title="직관 준비" src={page(`prep/index.html?team=${team}&fav=${fav}`)} hidden={prep === 'off'} />}
       </div>
       <h2 className="g3-title">Guide</h2>
       <div className="g3-info">

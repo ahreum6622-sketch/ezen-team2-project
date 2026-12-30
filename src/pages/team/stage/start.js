@@ -3,6 +3,7 @@ import { query, readSpot, setFav, startBridge } from './bridge.js';
 import { loadList, preTeam } from './lib/preload.js';
 import { goodsKey, teamGoods } from './data/goods.js';
 import { isScreen } from './data/screens.js';
+import { TEAMS } from './data/teams.js';
 import { idle } from './lib/dom.js';
 import { render } from './render.js';
 import { G, S } from './state.js';
@@ -29,7 +30,18 @@ export async function start() {
     S.team = 'T1'; // 굿즈 알림은 T1 상품
     S.goods = teamGoods().find((g) => goodsKey(g) === query.get('key')) || null;
   }
-  const first = spot ? spot.key : isScreen(query.get('key')) ? query.get('key') : 'tm';
+  let first = spot ? spot.key : isScreen(query.get('key')) ? query.get('key') : 'tm';
+  // 경기 순위에서 넘어온 팀은 응원팀과 별도로 표시한다.
+  const team = query.get('team')?.toUpperCase();
+  if (!spot && Object.hasOwn(TEAMS, team)) {
+    const player = query.get('player')?.toLowerCase();
+    const index = TEAMS[team].r.findIndex(([nick]) => nick.toLowerCase() === player);
+    S.team = team;
+    S.tv = 1;
+    S.exit = 1;
+    if (index >= 0) S.pi = index;
+    first = index >= 0 ? 'pp' : 'tv';
+  }
   if (document.fonts) await document.fonts.ready.catch(() => {});
   render(first, spot ? spot.y : 0);
   startBridge();

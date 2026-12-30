@@ -32,7 +32,7 @@ function wavePath(w, h, t, phase) {
   return d + 'Z';
 }
 
-function GoodsCard({ item, index, open, gray, onToggle }) {
+function GoodsCard({ item, index, open, onToggle }) {
   const id = useId();
   const cardRef = useRef(null);
   const labelRef = useRef(null);
@@ -85,12 +85,16 @@ function GoodsCard({ item, index, open, gray, onToggle }) {
       ref={cardRef}
       className={open ? 'gx-card on' : 'gx-card'}
       aria-pressed={open}
-      aria-label={`${item.name} ${item.price}, 착용 사진 보기`}
+      aria-label={`${[item.name, item.price].filter(Boolean).join(' ')}, 착용 사진 보기`}
       onClick={onToggle}
     >
-      <img className={gray ? 'gx-item gray' : 'gx-item'} src={asset(item.image)} alt="" />
-      <svg className={gray ? 'gray' : undefined} aria-hidden="true">
+      <img className="gx-item" src={asset(item.image)} alt="" />
+      <svg aria-hidden="true">
         <defs>
+          <radialGradient id={`${id}bg`} cy="36%" r="75%">
+            <stop stopColor="#55535e" />
+            <stop offset="1" stopColor="#17171c" />
+          </radialGradient>
           <clipPath id={`${id}f`}>
             <path d={size.frame} />
           </clipPath>
@@ -100,7 +104,15 @@ function GoodsCard({ item, index, open, gray, onToggle }) {
         </defs>
         <g clipPath={`url(#${id}f)`}>
           <g clipPath={`url(#${id}w)`}>
-            <image ref={photoRef} href={asset(item.wear)} width={size.w} height={size.h} preserveAspectRatio="xMidYMid slice" />
+            {/* 투명한 착용 사진도 물결이 지난 부분만 상품을 완전히 가린다. */}
+            <rect width={size.w} height={size.h} fill={`url(#${id}bg)`} />
+            <image
+              ref={photoRef}
+              href={asset(item.wear)}
+              width={size.w}
+              height={size.h}
+              preserveAspectRatio={item.portrait ? 'xMidYMin slice' : 'xMidYMid slice'}
+            />
           </g>
         </g>
       </svg>
@@ -110,7 +122,7 @@ function GoodsCard({ item, index, open, gray, onToggle }) {
       {item.tag && <span className="gx-tag">{item.tag}</span>}
       <span className="gx-label" ref={labelRef}>
         {item.name}
-        <i>{item.price}</i>
+        {item.price && <i>{item.price}</i>}
       </span>
     </button>
   );
@@ -148,7 +160,6 @@ export default function Goods() {
       key={item.id}
       item={item}
       index={i}
-      gray={item.gray}
       open={open === item.id}
       onToggle={() => setOpen((now) => (now === item.id ? null : item.id))}
     />

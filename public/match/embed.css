@@ -27,15 +27,21 @@ h2, .rhead h2 { font-size: var(--rule-title); line-height: var(--rule-title-line
 section { gap: var(--rule-title-gap); }
 /* 큰 버튼 */
 .mbtn, .mbtns, .vendors a { height: var(--rule-btn-height); border-radius: var(--rule-btn-radius); }
-.mbtn, .mbtns button, .vendors a { font-size: var(--rule-btn-text); line-height: 24px; }
+.mbtn, .mbtns button, .vendors a { font-size: var(--rule-btn-text); font-weight: 500; line-height: 24px; }
 .rankpage .mbtn.red { background: var(--rule-more); color: var(--text-main); } /* 더보기 · 접기: 팀 색 대신 회색 */
 /* 작은 선택 버튼 */
-.chips button { font-size: var(--rule-chip-text); }
+.chips button, .openhead button { font-size: var(--rule-chip-text); }
+.chips { margin-block: var(--rule-title-gap); }
+.teamrank .rhead { margin-bottom: var(--rule-title-gap); }
+.teamrank td { height: calc(var(--rule-row) + 1px); }
+.teamrank tbody tr:last-child td, .recent > button { height: var(--rule-row); }
+.plist li { height: calc(var(--rule-row-2) + 1px); }
+.plist li:last-child { height: var(--rule-row-2); }
 /* 카드: 모서리 · 안쪽 여백 (로고 자리는 그대로) */
-.mcard, .statcard, .lineup, .recent, .sets li, .pogcard { border-radius: var(--rule-card-radius); }
-.mcard, .statcard { padding: var(--rule-card-pad); }
+.poster, .teampoints span, .mcard, .statcard, .lineup, .recent, .sets li, .pogcard { border-radius: var(--rule-card-radius); }
+.poster, .mcard, .statcard { padding: var(--rule-card-pad); }
 .lineup { padding: var(--rule-card-pad) var(--rule-card-pad) 6px; }
 .statcard .slogos { padding: 0 47px; }
 .lineup .slogos { padding: 0 46px; }
 /* 가장 작은 글자 12 (LIVE · 예정 배지만 10) */
-.t1points small, .t1points strong, .sets li, .pname > span { font-size: var(--rule-min); line-height: 16px; }
+.teampoints small, .teampoints strong, .sets li, .pname > span { font-size: var(--rule-min); line-height: 16px; }
