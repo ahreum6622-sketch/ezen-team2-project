@@ -6,7 +6,7 @@ import FigIcon from './FigIcon.jsx'
 import { notisFor } from '../data/notifications.js'
 import { img } from './Visuals.jsx'
 import PoroChat from './PoroChat.jsx'
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import './layout.css'
 
 const TABS = [
@@ -66,24 +66,6 @@ export function TopIcons() {
       <Link to="/my" className="top-icon" aria-label={t('my.title')}>
         <Icon name="user" />
       </Link>
-    </div>
-  )
-}
-
-// 맨 위 상태 줄 (피그마 '상태바/430 · 다크'): 지금 시간 · 신호 · 와이파이 · 배터리. 온보딩을 뺀 모든 화면에 나와요 (App.jsx)
-const clock = () => { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') }
-export function StatusBar() {
-  const [now, setNow] = useState(clock)
-  useEffect(() => {
-    const id = setInterval(() => setNow(clock()), 1000)
-    return () => clearInterval(id)
-  }, [])
-  return (
-    <div className="statusbar" aria-hidden="true">
-      <span>{now}</span>
-      <img src={img('status/signal.svg')} width="18" height="12" alt="" />
-      <img src={img('status/wifi.svg')} width="16" height="12" alt="" />
-      <img src={img('status/battery.svg')} width="27" height="13" alt="" />
     </div>
   )
 }

@@ -20,11 +20,10 @@ body:not(#a):not(#b) #phone#phone#phone {
   border-radius: 0;
   box-shadow: none;
   --ph: 100dvh; /* 26-polish.css가 간격을 셈할 때 쓰는 화면 높이 */
-  --sb: 0px; /* 시계 줄은 앱에 있음 */
+  --sb: 0px;
 }
-/* 공지사항은 앱의 상태 줄(시간·와이파이) 아래에서 시작 */
 #phone#phone #npg {
-  padding-top: 52px;
+  padding-top: 0;
 }
 /* 앱 하단바에 가려지는 만큼 맨 아래를 비움 */
 #phone#phone .tabpad {
