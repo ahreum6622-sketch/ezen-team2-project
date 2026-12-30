@@ -25,7 +25,7 @@ const TILT = 0.5; // 카드가 기울고 로고가 움직이는 정도. 1이면 
 
 // LCK 순위. 위쪽 카드는 기울이면 로고가 입체로 움직이고, 아래 목록을 누르면 그 팀 카드로 바뀝니다.
 export default function Ranking() {
-  const { team, guide, scrollRef, rankingRef, scrollToSection } = usePenta();
+  const { fav: team, guide, scrollRef, rankingRef, scrollToSection } = usePenta();
   const [index, setIndex] = useState(TEAMS[team].rank); // -1이면 LCK 로고
   const [open, setOpen] = useState(false);
   const [noWebGL, setNoWebGL] = useState(false); // 입체 로고를 그릴 수 없는 기기에서만 평평한 로고

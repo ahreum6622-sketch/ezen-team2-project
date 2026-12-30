@@ -118,7 +118,7 @@ export default {
   'goods.pickSize': '사이즈를 골라 주세요', 'goods.pickAlertSize': '알림 받을 사이즈를 골라 주세요', 'goods.buy': '공식 스토어에서 구매',
 
   'watch.where': '어디서 볼까요', 'watch.whereTitle': '이 경기 보러 가기', 'watch.play': '영상 보기',
-  'watch.tab.cheer': '실시간 응원', 'watch.tab.highlight': '하이라이트', 'watch.tab.original': "자체 콘텐츠",
+  'watch.tab.cheer': '실시간 LIVE', 'watch.tab.highlight': '하이라이트', 'watch.tab.original': "자체 콘텐츠",
   'watch.cheerMsg': '{team} 화이팅!',
   'watch.winProb': '승리 확률', 'watch.cheer': '응원', 'watch.me': '나', 'watch.chatPh': '응원 메시지 보내기', 'watch.send': '전송',
   'watch.setN': '{n}세트', 'watch.tab.ai': "AI 요약", 'watch.fantalk': "팬톡", 'watch.share': "공유", 'watch.save': "찜", 'watch.saved': "찜했어요", 'watch.more': "더보기", 'watch.settings': "설정", 'watch.quality': "화질", 'watch.qAuto': "자동", 'watch.speed': "재생 속도", 'watch.subs': "자막", 'watch.subsLang': "한국어", 'watch.subsOff': "끄기", 'watch.elsewhere': "다른 곳에서 보기", 'watch.elsewhereSub': "누르면 해당 앱이나 사이트로 이동해요", 'watch.ext.chzzk': "치지직 다시보기", 'watch.ext.soop': "SOOP 다시보기", 'watch.ext.yt': "LCK 유튜브 하이라이트", 'watch.replay': "다시보기", 'watch.full': "풀영상", 'watch.tab.sets': "세트별 다시보기", 'watch.tab.shorts': "관련 쇼츠", 'watch.tab.clips': "관련 클립", 'watch.fromSet1': "1세트부터", 'watch.fromLast': "마지막 세트부터", 'watch.autoplay': "연속재생", 'watch.watching': "시청 중", 'watch.setWin': "{n}세트 · {team} 승", 'watch.min': "{n}분", 'watch.download': "저장", 'watch.downloaded': "저장했어요", 'watch.aiTitle': "AI 경기 요약", 'watch.aiNote': "AI가 중계와 채팅을 바탕으로 정리했어요", 'watch.mute': "소리 끄기", 'watch.unmute': "소리 켜기", 'watch.cast': "TV로 보기", 'watch.fullscreen': "전체 화면", 'watch.minimize': "작게 보기", 'watch.pause': "일시정지", 'watch.back10': "10초 뒤로", 'watch.fwd10': "10초 앞으로", 'watch.soon': "준비 중이에요", 'watch.series': "대회 정보", 'watch.shared': "링크를 복사했어요",

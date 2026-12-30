@@ -19,7 +19,8 @@ let last = '';
 export const tellApp = (message) =>
   parent !== window && parent.postMessage({ type: 'penta-stage', ...message }, location.origin);
 
-export function setFav(id) {
+export function setFav(id, theme = query.get('theme')) {
+  S.themeOff = theme === 'none';
   const k = String(id || '').toUpperCase();
   S.fav = THEME_TEAMS.includes(k) ? k : 'NONE';
   if (S.fav !== 'NONE') S.team = S.fav;
@@ -81,9 +82,9 @@ function onMessage(e) {
   if (e.source !== parent || parent === window || d.type !== 'penta-app' || !ready) return;
   if (d.cmd === 'back') goT('back');
   if (d.cmd === 'top') home();
-  if (d.cmd === 'fav' && String(d.fav || 'none').toUpperCase() !== S.fav) {
+  if (d.cmd === 'fav' && (String(d.fav || 'none').toUpperCase() !== S.fav || S.themeOff !== (d.theme === 'none'))) {
     S.pv = S.fl = null;
-    setFav(d.fav);
+    setFav(d.fav, d.theme);
     redraw();
   }
 }

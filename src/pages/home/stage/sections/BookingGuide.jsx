@@ -11,7 +11,7 @@ const LIGHT = { none: '#7246E8', t1: '#E4002B', dk: '#2A5BFF', gen: '#C9A24B' };
 // phase: home(홈 배경) → fly(카메라 이동 중) → map(좌석 예매 중)
 // 3D 화면이 보내는 신호: penta:ready 준비됨 · penta:map 지도 도착 · penta:home 홈으로 돌아옴 · penta:close 뒤로 · penta:prep / penta:seat 탭 바꾸기
 export default function BookingGuide() {
-  const { team, scrollRef, guideRef } = usePenta();
+  const { team, fav, scrollRef, guideRef } = usePenta();
   const seatRef = useRef(null);
   const prepRef = useRef(null);
   const [load, setLoad] = useState(false); // 가까이 왔을 때 3D를 불러옴
@@ -20,7 +20,7 @@ export default function BookingGuide() {
   const [prep, setPrep] = useState(null); // null(안 엶) · 'on'(보는 중) · 'off'(열어 둔 채 숨김)
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
-  const title = NEXT_MATCH.title[team] ?? NEXT_MATCH.title.default;
+  const title = NEXT_MATCH.title[fav] ?? NEXT_MATCH.title.default;
 
   const send = useCallback((message) => seatRef.current?.contentWindow?.postMessage(message, location.origin), []);
 

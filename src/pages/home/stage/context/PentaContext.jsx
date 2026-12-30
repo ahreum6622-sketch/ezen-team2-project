@@ -3,7 +3,9 @@ import { TEAMS } from '../data/teams.js';
 
 // 앱에서 고른 응원 팀. 여기에 없는 팀이거나 고르지 않았으면 LCK(none)
 const known = (id) => (Object.hasOwn(TEAMS, id) ? id : 'none');
-const startTeam = known(new URLSearchParams(location.search).get('team'));
+const query = new URLSearchParams(location.search);
+const startTeam = known(query.get('team'));
+const startFav = known(query.get('fav') ?? startTeam);
 
 // 여러 화면이 함께 쓰는 값: 응원 팀, 스크롤 영역, 열려 있는 화면, 안내 문구
 const PentaContext = createContext(null);
@@ -13,6 +15,8 @@ export const reducedMotion = () => matchMedia('(prefers-reduced-motion:reduce)')
 
 export function PentaProvider({ children }) {
   const [team, setTeam] = useState(startTeam);
+  // team은 화면 색상, fav는 테마를 꺼도 유지되는 응원팀
+  const [fav, setFav] = useState(startFav);
   const [guide, setGuide] = useState(null); // 직관 가이드: null(닫힘) · 'seat'(좌석 시야) · 'prep'(직관 준비)
   const [noticeOpen, setNoticeOpen] = useState(false); // 공지사항 전체 화면
   const [toast, setToast] = useState({ text: '', show: false });
@@ -32,7 +36,10 @@ export function PentaProvider({ children }) {
   // 앱에서 응원 팀을 바꾸면 따라 바꿈
   useEffect(() => {
     const onMessage = (e) => {
-      if (e.source === parent && e.origin === location.origin && e.data?.type === 'penta-team') setTeam(known(e.data.team));
+      if (e.source === parent && e.origin === location.origin && e.data?.type === 'penta-team') {
+        setTeam(known(e.data.team));
+        setFav(known(e.data.fav ?? e.data.team));
+      }
     };
     addEventListener('message', onMessage);
     return () => removeEventListener('message', onMessage);
@@ -61,6 +68,7 @@ export function PentaProvider({ children }) {
   const value = useMemo(
     () => ({
       team,
+      fav,
       setTeam,
       guide,
       setGuide,
@@ -74,7 +82,7 @@ export function PentaProvider({ children }) {
       guideRef,
       scrollToSection,
     }),
-    [team, guide, closeGuide, noticeOpen, toast, showToast, scrollToSection],
+    [team, fav, guide, closeGuide, noticeOpen, toast, showToast, scrollToSection],
   );
   return <PentaContext.Provider value={value}>{children}</PentaContext.Provider>;
 }

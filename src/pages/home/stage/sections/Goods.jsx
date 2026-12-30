@@ -118,8 +118,8 @@ function GoodsCard({ item, index, open, gray, onToggle }) {
 
 // 굿즈. 스크롤하면 오른쪽 줄이 따라 올라오고, 카드를 누르면 착용 사진이 물감처럼 덮입니다.
 export default function Goods() {
-  const { team, showToast, scrollRef } = usePenta();
-  const { shop, items, gray } = GOODS[team];
+  const { fav, showToast, scrollRef } = usePenta();
+  const { shop, items } = GOODS[fav];
   const [open, setOpen] = useState(null);
   const gridRef = useRef(null);
   const rightRef = useRef(null);
@@ -148,7 +148,7 @@ export default function Goods() {
       key={item.id}
       item={item}
       index={i}
-      gray={gray}
+      gray={item.gray}
       open={open === item.id}
       onToggle={() => setOpen((now) => (now === item.id ? null : item.id))}
     />

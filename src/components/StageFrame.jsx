@@ -14,12 +14,13 @@ export default function StageFrame({ page, title, target }) {
   const nav = useNavigate()
   const loc = useLocation()
   const navType = useNavigationType()
-  const fav = activeTeam(state)?.id || 'none'
+  const fav = state.teamId || 'none'
+  const theme = activeTeam(state)?.id || 'none'
   const { deep, ...params } = target(loc)
   const inside = new URLSearchParams(loc.search).has('in') // 안쪽 상세를 보는 중이라는 표시 (휴대폰 뒤로가기용)
   const frameRef = useRef(null)
   const [src] = useState(() => {
-    const q = new URLSearchParams({ ...params, fav })
+    const q = new URLSearchParams({ ...params, fav, theme })
     if (navType === 'POP' && !deep) q.set('restore', inside ? 'detail' : 'root') // 뒤로 온 것이면 보던 자리에서
     return `${import.meta.env.BASE_URL}${page}?${q}`
   })
@@ -35,7 +36,7 @@ export default function StageFrame({ page, title, target }) {
   onSignal.current = (d) => {
     if (d.view) setView(d.view)
     if (d.ready) setReady(true)
-    if (d.fav) set({ teamId: d.fav, teamTheme: true })
+    if (d.fav) set({ teamId: d.fav })
     if (d.to) nav(d.to)
     if (d.exit) window.history.length > 1 ? nav(-1) : nav('/home')
   }
@@ -48,7 +49,7 @@ export default function StageFrame({ page, title, target }) {
   }, [])
 
   // 응원팀이 바뀌면 안쪽에도 알려주기
-  useEffect(() => { if (ready) send({ cmd: 'fav', fav }) }, [fav, ready])
+  useEffect(() => { if (ready) send({ cmd: 'fav', fav, theme }) }, [fav, theme, ready])
 
   // 하단바를 다시 누르거나 휴대폰 뒤로가기를 했을 때
   const before = useRef(loc.key)

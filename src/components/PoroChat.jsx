@@ -80,6 +80,38 @@ export default function PoroChat({ open, onClose }) {
   const [typing, setTyping] = useState(false)
   const [text, setText] = useState('')
   const body = useRef(null)
+  const drag = useRef(null)
+  useEffect(() => { if (!open) drag.current = null }, [open])
+
+  // 손잡이와 제목만 끌 수 있게 해 대화 내용은 평소대로 스크롤한다.
+  const startDrag = (e) => {
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { id: e.pointerId, y: e.clientY, time: e.timeStamp }
+  }
+  const moveDrag = (e) => {
+    if (drag.current?.id !== e.pointerId) return
+    const sheet = e.currentTarget.parentElement
+    sheet.style.transition = 'none'
+    sheet.style.translate = '0 ' + Math.max(0, e.clientY - drag.current.y) + 'px'
+  }
+  const endDrag = (e) => {
+    const start = drag.current
+    if (start?.id !== e.pointerId) return
+    drag.current = null
+    const sheet = e.currentTarget.parentElement
+    const dy = e.clientY - start.y
+    const close = e.type === 'pointerup' && (dy > Math.min(120, sheet.clientHeight * 0.18) ||
+      (dy > 36 && dy / Math.max(1, e.timeStamp - start.time) > 0.65))
+    sheet.style.transition = ''
+    sheet.style.translate = close ? '0 100%' : ''
+    if (close) {
+      sheet.style.pointerEvents = 'none'
+      const finish = () => { if (sheet.isConnected) onClose() }
+      const animations = sheet.getAnimations().filter(a => a.transitionProperty === 'translate')
+      Promise.allSettled(animations.map(a => a.finished)).then(finish)
+    }
+  }
 
   useEffect(() => { body.current?.scrollTo({ top: body.current.scrollHeight, behavior: 'smooth' }) }, [msgs, typing])
   useEffect(() => {
@@ -113,13 +145,16 @@ export default function PoroChat({ open, onClose }) {
   return createPortal(
     <div className="pc-dim" onClick={onClose}>
       <section className="pc" role="dialog" aria-modal="true" aria-label={t('poro.title')} onClick={(e) => e.stopPropagation()}>
-        <span className="pc-grab" />
-        <header className="pc-head">
-          <span className="pc-avatar"><PoroPic /></span>
-          <h2>{t('poro.title')}</h2>
-          <span className="pc-lang">{t('poro.answering')}</span>
-          <button className="pc-x" onClick={onClose} aria-label={t('common.close')}>×</button>
-        </header>
+        <div className="pc-drag" onPointerDown={startDrag} onPointerMove={moveDrag}
+          onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
+          <span className="pc-grab" />
+          <header className="pc-head">
+            <span className="pc-avatar"><PoroPic /></span>
+            <h2>{t('poro.title')}</h2>
+            <span className="pc-lang">{t('poro.answering')}</span>
+            <button className="pc-x" onClick={onClose} aria-label={t('common.close')}>×</button>
+          </header>
+        </div>
 
         <div className="pc-body" ref={body}>
           {msgs.length === 0 ? (

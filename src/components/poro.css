@@ -1,6 +1,12 @@
 /* 포로 챗 시트 (피그마 'PENTA · 챗봇 고도화') — 시안의 보라색 자리를 전부 응원팀 색으로 (라이트팬이면 펜타 보라) */
 .pc-dim { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-end; background: rgba(8, 6, 17, 0.62); animation: pcFade 0.2s; }
 .pc { --pc-acc: var(--point); --pc-bub: color-mix(in srgb, var(--point) 16%, #141218); --pc-card: color-mix(in srgb, var(--point) 10%, #141218); --pc-line: color-mix(in srgb, var(--point) 28%, #1a181f); --pc-soft: color-mix(in srgb, var(--point) 16%, #c8c8cc); --pc-link: color-mix(in srgb, var(--point) 55%, #fff); position: relative; width: 100%; max-width: var(--app-width); height: calc(100% - 53px); display: flex; flex-direction: column; border-radius: 31px 31px 0 0; background: #0c0c0c; animation: pcUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); color: #f7f4ff; }
+.pc { transition: translate 220ms ease-out; }
+.pc-drag { position: relative; flex: none; display: flow-root; touch-action: none; user-select: none; cursor: grab; }
+.pc-drag:active { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) {
+  .pc { animation: none; transition: none; }
+}
 .pc-grab { position: absolute; top: 11px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 2px; background: color-mix(in srgb, var(--point) 35%, #555); }
 .pc-head { display: flex; align-items: center; gap: 12px; margin: 36px 22px 0; padding-bottom: 16px; border-bottom: 1px solid var(--pc-line); }
 .pc-avatar { width: 37px; height: 37px; flex: none; border-radius: 50%; background: var(--pc-acc); display: grid; place-items: center; overflow: hidden; }

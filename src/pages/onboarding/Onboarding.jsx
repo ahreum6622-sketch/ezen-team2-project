@@ -156,7 +156,7 @@ function Steps() {
   }
   const start = () => {
     if (!READY.includes(pick)) return showToast(t('onb.notReady'))
-    set({ teamId: pick, teamTheme: true })
+    set({ teamId: pick })
     finish()
   }
 

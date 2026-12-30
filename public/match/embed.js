@@ -19,7 +19,7 @@
     } catch (e) {}
   }
   const fit = () => document.documentElement.style.setProperty('--z', document.documentElement.clientWidth / 430)
-  document.documentElement.dataset.fav = fav
+  document.documentElement.dataset.fav = q.get('theme') === 'none' ? 'none' : fav
   fit()
   addEventListener('resize', fit)
 

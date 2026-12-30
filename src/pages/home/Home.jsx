@@ -11,8 +11,9 @@ import './home.css'
 export default function Home() {
   const { state, t } = useApp()
   const team = activeTeam(state)?.id || 'none'
+  const fav = state.teamId || 'none'
   const frameRef = useRef(null)
-  const [src] = useState(() => `${import.meta.env.BASE_URL}home-stage.html?team=${team}`) // 처음 한 번만 (바뀌면 3D가 다시 시작돼요)
+  const [src] = useState(() => `${import.meta.env.BASE_URL}home-stage.html?team=${team}&fav=${fav}`) // 처음 한 번만 (바뀌면 3D가 다시 시작돼요)
   const [view, setView] = useState({ header: false, overlay: false })
 
   useTopBar({ bg: view.header ? 'solid' : '' })
@@ -29,8 +30,8 @@ export default function Home() {
 
   // 응원팀이 바뀌면 안쪽에도 알려주기
   useEffect(() => {
-    frameRef.current?.contentWindow?.postMessage({ type: 'penta-team', team }, window.location.origin)
-  }, [team])
+    frameRef.current?.contentWindow?.postMessage({ type: 'penta-team', team, fav }, window.location.origin)
+  }, [team, fav])
 
   return (
     <main className="home">
