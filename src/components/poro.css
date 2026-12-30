@@ -20,7 +20,7 @@
 .pc-chips button:active, .pc-acts button:active { transform: scale(0.97); }
 
 .pc-log { display: flex; flex-direction: column; gap: 40px; padding-top: 40px; }
-.pc-me { align-self: flex-end; max-width: 80%; padding: 10px 15px; border-radius: 11px; background: var(--pc-acc); font-size: 14.3px; font-weight: 500; line-height: 1.6; }
+.pc-me { align-self: flex-end; max-width: 80%; padding: 10px 15px; border-radius: 11px; background: var(--pc-acc); color: var(--on-point); font-size: 14.3px; font-weight: 500; line-height: 1.6; }
 .pc-poro { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; max-width: 287px; }
 .pc-bubble { padding: 13px 15px; border-radius: 11px; background: var(--pc-bub); font-size: 14.3px; font-weight: 500; line-height: 1.46; }
 .pc-link { display: inline; padding: 0; font: inherit; color: var(--pc-link); text-decoration: underline; text-underline-offset: 2px; }
@@ -59,7 +59,7 @@
 /* 팀 모드: 포로 챗 버튼들과 프사 테두리는 응원팀 색 (말풍선·배경은 펜타 보라 그대로) */
 .pc-chips button { border-color: color-mix(in srgb, var(--point) 40%, #14121c); background: color-mix(in srgb, var(--point) 16%, #14121c); }
 .pc-acts button { background: color-mix(in srgb, var(--point) 20%, #14121c); color: color-mix(in srgb, var(--point) 50%, #fff); }
-.pc-input button { background: var(--point); }
+.pc-input button { background: var(--point); color: var(--on-point); }
 .pc-lang { border-color: color-mix(in srgb, var(--point) 40%, #14121c); background: color-mix(in srgb, var(--point) 20%, #14121c); color: color-mix(in srgb, var(--point) 50%, #fff); }
 .pc-hello small { color: color-mix(in srgb, var(--point) 55%, #fff); }
 

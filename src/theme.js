@@ -9,6 +9,7 @@ const BRAND = '#7246E8'
 const LIGHT_FAN = {
   '--brand': BRAND,
   '--point': BRAND, // 선택된 버튼·칩 배경 (라이트팬 버튼색, 바론+장로 보라)
+  '--on-point': '#fff', // --point 배경 위에 쓰는 글자
   '--point-line': '#A497F2', // 탭 표시줄, 강조 선, 강조 글자
   '--point-tint': '#CFC8FF', // 연한 강조 글자
   '--point-ink': '#352873', // 흰 배경 위에 쓰는 강조 글자
@@ -31,6 +32,12 @@ const mix = (a, b, t) => {
   return toHex(A.map((v, i) => v + (B[i] - v) * t))
 }
 
+// 팀 색이 밝으면(젠지·디플러스 기아) 그 위의 글자는 검정, 진하면(T1) 흰색
+const inkOn = (hex) => {
+  const [r, g, b] = hexToRgb(hex)
+  return (r * 299 + g * 587 + b * 114) / 1000 > 135 ? '#0b0b0d' : '#fff'
+}
+
 export function themeVars(team) {
   if (!team) return LIGHT_FAN
   const c = team.color
@@ -38,10 +45,11 @@ export function themeVars(team) {
   return {
     '--brand': BRAND,
     '--point': c,
+    '--on-point': inkOn(c),
     '--point-line': mix(c, '#FFFFFF', 0.3),
     '--point-tint': mix(c, '#FFFFFF', 0.72),
     '--point-ink': mix(c, '#000000', 0.35),
-    '--top': mix(c, '#000000', 0.45),
+    '--top': mix(c, '#000000', inkOn(c) === '#fff' ? 0.45 : 0.52), // 밝은 팀 색은 조금 더 어둡게 (흰·회색 글씨가 잘 보이게)
     '--top-mid': `rgba(${r}, ${g}, ${b}, 0.8)`,
     '--bg': mix(c, '#000000', 0.92),
     '--card': mix(c, '#141416', 0.9),

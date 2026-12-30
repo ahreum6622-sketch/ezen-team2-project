@@ -11,7 +11,7 @@ export const TEAMS = [
     site: 'www.t1.gg',
   },
   {
-    id: 'gen', abbr: 'GEN', color: '#B8955A',
+    id: 'gen', abbr: 'GEN', color: '#D4B780',
     name: { ko: '젠지', en: 'Gen.G', zh: 'Gen.G', vi: 'Gen.G' },
     fullName: { ko: '젠지 이스포츠', en: 'Gen.G Esports', zh: 'Gen.G 电竞', vi: 'Gen.G Esports' },
     site: 'geng.gg',
@@ -22,7 +22,7 @@ export const TEAMS = [
     fullName: { ko: '한화생명e스포츠', en: 'Hanwha Life Esports', zh: '韩华生命电竞', vi: 'Hanwha Life Esports' },
   },
   {
-    id: 'dk', abbr: 'DK', color: '#21C6C0',
+    id: 'dk', abbr: 'DK', color: '#0EC7B5',
     name: { ko: '디플러스 기아', en: 'Dplus KIA', zh: 'Dplus KIA', vi: 'Dplus KIA' },
     fullName: { ko: '디플러스 기아', en: 'Dplus KIA', zh: 'Dplus KIA', vi: 'Dplus KIA' },
   },

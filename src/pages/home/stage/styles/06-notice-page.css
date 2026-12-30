@@ -20,9 +20,9 @@
   display: none;
 }
 #phone[data-mode='gen'] #npg {
-  --c: #e5b967;
+  --c: #d4b780;
   --o: #111;
-  --x: #e5b967;
+  --x: #d4b780;
 }
 #phone[data-mode='dk'] #npg {
   --c: #0ec7b5;
