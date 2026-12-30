@@ -1,6 +1,6 @@
 /* ── 섹션 간격: --gap 하나만 바꾸면 아래 섹션 전체가 같이 바뀌어요 (눈에 보이는 빈 공간 기준) ── */
 #phone {
-  --gap: 72px; /* 12/28: 팀 규칙(ds.css의 --ds-section)과 같은 값 */
+  --gap: var(--rule-gap); /* 12/28: 팀 규칙(ds.css의 --ds-section)과 같은 값 */
 }
 #phone .pg {
   margin: 0;

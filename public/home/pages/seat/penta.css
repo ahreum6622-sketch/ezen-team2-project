@@ -17,7 +17,7 @@ html,body{background:#0c0c0c}#app{height:100%!important;margin:0 auto!important;
 #mapLayer:after,#app.inZone #mapLayer:before{--x:0}#sectionCaption{background:linear-gradient(transparent,#0c0c0c 43%)}
 #sheet{background:#1c1c1c;border:0;border-radius:16px 16px 0 0;box-shadow:none;padding:20px}
 #app:not(.inZone) #sheet{background:none;justify-content:center;bottom:138px;padding:0;pointer-events:none;text-align:center}#app:not(.inZone) #sheet small,#app:not(.inZone) #sheet .cont{display:none}#app:not(.inZone) #sheet b{font-size:14px;font-weight:400;color:#9f9f9f;letter-spacing:0}
-#sheet b{font-size:20px;font-weight:600}#sheet .cont{height:48px;border-radius:12px;font:500 14px Pretendard}#sheet .cont.on{background:#7246e8;color:#f5f5f5;box-shadow:none}
+#sheet b{font-size:20px;font-weight:600}#sheet .cont{height:var(--rule-btn-height);border-radius:var(--rule-btn-radius);font:500 var(--rule-btn-text) Pretendard}#sheet .cont.on{background:#7246e8;color:#f5f5f5;box-shadow:none}
 .pill,.zoomBtn{border-radius:4px!important;height:40px;background:#0c0c0cb3!important;border:0!important;font-weight:500}.zoomBtn.on{background:#7246e8!important;color:#fff}
 .dock{background:#1c1c1c!important;border:0!important;border-radius:16px 16px 0 0!important}.dock button,.dock select{border-radius:4px!important;border:0!important;background-color:#2d2d2d!important;color:#f5f5f5!important;font-weight:500!important}.dock button.active{background:#7246e8!important}.dock #changeSeat{border-radius:12px!important}
 #app.home #threeLayer canvas,#app.flying #threeLayer canvas{height:100%!important}

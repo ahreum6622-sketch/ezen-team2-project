@@ -9,7 +9,7 @@
   letter-spacing: 0.2px;
 }
 .nx-sec {
-  margin-top: 96px;
+  margin-top: calc(var(--rule-gap) - 17px); /* POG 제목 위 빈칸 17px 을 더하면 섹션 간격이 돼요 */
 }
 #phone #ranking {
   margin-top: 56px;
@@ -67,8 +67,7 @@
   background: #000;
   box-shadow: 14px 0 18px #000;
   font:
-    400 15px Anton,
-    'Barlow Condensed',
+    700 15px 'Barlow Condensed',
     sans-serif;
   letter-spacing: 0.04em;
   color: #fff;
@@ -94,7 +93,7 @@
     'Noto Sans KR',
     sans-serif;
   letter-spacing: 0.02em;
-  color: #b5b0c8;
+  color: var(--rule-sub);
 }
 .lckband img {
   height: 22px;

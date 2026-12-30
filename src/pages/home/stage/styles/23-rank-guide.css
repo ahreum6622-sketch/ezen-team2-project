@@ -8,7 +8,7 @@
   margin-top: 40px; /* 띠와 제목 */
 }
 #ranking [class*='_stage_'] {
-  margin: 24px 0 32px; /* 제목과 카드, 카드와 목록 */
+  margin: var(--rule-title-gap) 0 32px; /* 제목과 카드, 카드와 목록 */
 }
 #ranking [class*='_row_'] {
   min-height: 64px;

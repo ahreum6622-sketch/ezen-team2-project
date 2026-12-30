@@ -20,6 +20,7 @@ src/data/             팀·선수·경기·뉴스 내용
 src/i18n/             4개 언어 문구 (ko, en, zh, vi)
 src/styles/           공통 색·글꼴·여백 (global.css)
 src/App.jsx           화면 주소 목록
+public/common/        공통 디자인 규칙 숫자 (rules.css)
 public/images/        사진·로고
 public/videos/        앱 화면에 나오는 영상만
 docs/                 기획서·회의록
@@ -31,11 +32,25 @@ docs/                 기획서·회의록
 - `src/` 바로 아래 파일: `App.jsx`, `main.jsx`, `store.jsx`, `theme.js`, `time.js`
 - 저장소 맨 위 파일: `index.html`, `package.json`, `package-lock.json`, `vite.config.js`, `.gitignore`, `.gitattributes`, `.github/`
 - 규칙 파일: `CLAUDE.md`, `AGENTS.md`, `AI_RULES.md`, `README.md`
+- `public/common/` (공통 디자인 규칙)
 - `public/videos/` (새 영상 추가는 팀장 승인 후)
 
 **담당 화면**: 아직 미정이다. 정해지면 팀장이 README.md 표에 적는다.
 
 **화면 보기**: 처음 한 번 `npm install`, 그다음부터는 `npm run dev` 를 켜고 터미널에 나오는 주소(보통 http://localhost:5173)를 브라우저로 연다. `index.html` 을 더블클릭하면 화면이 안 나온다.
+
+**공통 디자인 규칙** (자세한 내용은 `docs/design-rules.md`)
+
+화면을 만들거나 고칠 때 항상 지킨다. 숫자를 직접 적지 말고 `public/common/rules.css` 의 `var(--rule-...)` 를 쓴다.
+
+- 섹션 제목 24. 큰 버튼은 글자 16, 높이 48, 모서리 12.
+- 섹션 사이는 홈·팀·워치·경기 72, 마이·알림 40. 제목과 내용 사이 16.
+- 카드는 안쪽 여백 16, 모서리 4.
+- "더보기" 버튼은 회색. 팀 색은 중요한 버튼에만 쓴다.
+- 설명 글자는 회색 #9F9F9F, LIVE 표시는 항상 #FF0000.
+- 가장 작은 글자는 12 (LIVE 같은 배지만 10).
+- 사용자가 규칙과 다르게 해달라고 하면 규칙과 다르다고 먼저 알려준다. 규칙 숫자 자체는 팀장만 바꾼다.
+- 팀장이 "예전으로 돌려줘" 라고 하면 규칙을 적용하기 전(`749fa53`) 모습으로 되돌리라는 뜻이다. 되돌리는 새 커밋을 만들고, 그 뒤에 팀원이 한 다른 작업은 남긴다.
 
 **이미지·영상**
 

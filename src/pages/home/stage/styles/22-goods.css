@@ -35,11 +35,11 @@
   align-items: center;
   justify-content: space-between;
   height: 44px;
-  margin: 0 20px 12px;
+  margin: -7px 20px 9px; /* 글자는 가운데라 위아래 7px 씩 더 떠 보이는 만큼 당김 */
 }
 .gx-head h2 {
   margin: 0;
-  font: 600 24px/31px PentaPre, Pretendard, sans-serif;
+  font: 600 var(--rule-title)/var(--rule-title-line) PentaPre, Pretendard, sans-serif;
 }
 .gx-more {
   display: flex;
@@ -49,7 +49,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font: 500 12px/16px PentaPre, Pretendard, sans-serif;
+  font: 500 var(--rule-link-text)/21px PentaPre, Pretendard, sans-serif;
   color: #9f9f9f;
   cursor: pointer;
 }
