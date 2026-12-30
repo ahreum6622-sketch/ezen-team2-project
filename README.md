@@ -71,4 +71,4 @@
 ## AI 사용
 
 - 웹 채팅 AI(Claude, ChatGPT): `AI_RULES.md` 내용을 프로젝트 지침에 붙여넣고 시작한다.
-- 내 폴더를 직접 다루는 AI(Claude Code, Codex 등): `CLAUDE.md` / `AGENTS.md` 를 자동으로 읽는다. "시작할게", "올려줘", "PR 올려줘", "승인해줘", "지금 상태 알려줘" 라고 말하면 된다.
+- 내 폴더를 직접 다루는 AI(Claude Code, Codex 등): `CLAUDE.md` / `AGENTS.md` 를 자동으로 읽는다. "시작할게", "올려줘", "PR 올려줘", "승인해줘", "지금 상태 알려줘" 라고 말하면 된다. 코덱스를 처음 쓰면 `docs/codex-guide.md` 를 보고 준비한다.
