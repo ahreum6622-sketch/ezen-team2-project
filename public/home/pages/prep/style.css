@@ -821,7 +821,8 @@ svg.i {
 }
 .n7 .pp {
   position: relative;
-  height: 452px;
+  /* 852×1278 배경에서 응원봉을 켰을 때 빛과 확대 여백까지 확보한다. */
+  aspect-ratio: 852 / 1048;
   overflow: hidden;
   background: #111;
 }
@@ -1124,9 +1125,6 @@ svg.i {
   height: 1px !important;
   overflow: hidden !important;
   clip-path: inset(50%) !important;
-}
-.n7 .pp {
-  height: 438px;
 }
 /* 좌석 시야 화면과 제목·탭 위치 맞추기 */
 #hdr {
