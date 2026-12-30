@@ -14,6 +14,9 @@ const clamp = (v) => Math.max(0, Math.min(1, v));
 // 오른쪽 아래가 이름표 길이만큼 파인 카드 테두리
 function framePath(w, h, label) {
   const r = 5, n = 21, s = 20, x = w - label - 14;
+  if (x - s - 10 < r) {
+    return `M5 1H${w - r}Q${w - 1} 1 ${w - 1} 5V${h - n - r}Q${w - 1} ${h - n} ${w - r} ${h - n}H5Q1 ${h - n} 1 ${h - n - r}V5Q1 1 5 1Z`;
+  }
   return `M${r} 1H${w - r}Q${w - 1} 1 ${w - 1} ${r}V${h - n - r}Q${w - 1} ${h - n} ${w - r} ${h - n}H${x + 8}C${x - 4} ${h - n} ${x - 6} ${h - n + 6} ${x - 12} ${h - n / 2}S${x - s} ${h - 1} ${x - s - 10} ${h - 1}H${r}Q1 ${h - 1} 1 ${h - r}V${r}Q1 1 ${r} 1Z`;
 }
 
@@ -85,7 +88,7 @@ function GoodsCard({ item, index, open, onToggle }) {
       ref={cardRef}
       className={open ? 'gx-card on' : 'gx-card'}
       aria-pressed={open}
-      aria-label={`${[item.name, item.price].filter(Boolean).join(' ')}, 착용 사진 보기`}
+      aria-label={`${item.name} ${item.price}, ${item.photoLabel ?? '착용 사진 보기'}`}
       onClick={onToggle}
     >
       <img className="gx-item" src={asset(item.image)} alt="" />
@@ -122,7 +125,7 @@ function GoodsCard({ item, index, open, onToggle }) {
       {item.tag && <span className="gx-tag">{item.tag}</span>}
       <span className="gx-label" ref={labelRef}>
         {item.name}
-        {item.price && <i>{item.price}</i>}
+        <i>{item.price}</i>
       </span>
     </button>
   );
