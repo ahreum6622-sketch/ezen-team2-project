@@ -36,6 +36,16 @@
       if (!ready) { ready = true; tell({ ready: 1 }) }
     },
   })
+  // 경기 결과 막대: 마지막 줄까지 화면에 보이면 차오르기 시작해요 (모양은 embed.css 의 gauge)
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return
+    e.target.closest('.gauge').classList.add('go')
+    seen.unobserve(e.target)
+  }), { threshold: 1, rootMargin: '0px 0px -84px 0px' })
+  new MutationObserver(() => document.querySelectorAll('.statcard:not(.gauge)').forEach((el) => {
+    el.classList.add('gauge')
+    seen.observe(el.querySelector('.stat:last-child') || el)
+  })).observe(document.documentElement, { childList: true, subtree: true })
   addEventListener('message', (e) => {
     const d = e.data || {}
     if (e.source !== parent || parent === window || d.type !== 'penta-app' || !P.app) return

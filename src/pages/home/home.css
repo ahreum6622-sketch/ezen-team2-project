@@ -10,6 +10,5 @@
 .home-bar { position: fixed; top: 0; left: 50%; z-index: 30; width: 100%; max-width: var(--app-width); transform: translateX(-50%); pointer-events: none; }
 .home-bar a { pointer-events: auto; }
 .home-bar.solid { background: linear-gradient(180deg, var(--top) 0%, #07060a 60px); animation: home-bar-in 0.25s ease both; }
-.home-bar.solid .topbar-wrap { padding-bottom: 0; }
 .home-bar:not(.solid) .topbar-wrap { background: none; }
 @keyframes home-bar-in { from { opacity: 0; } to { opacity: 1; } }

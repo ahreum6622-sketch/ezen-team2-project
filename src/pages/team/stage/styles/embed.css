@@ -3,6 +3,8 @@ html, body, #root { height: 100%; }
 body { overflow: hidden; background: #0c0c0c; }
 .app { display: block; height: 100%; min-height: 0; }
 .phone { position: absolute; left: 0; top: 0; border-radius: 0; box-shadow: none; transform-origin: 0 0; }
+/* 팀 첫 화면: 스크롤할 때 뒤를 가리는 바탕을 공통 상단바 높이(54)에 맞춤 */
+.on-video.home .fixtop, .on-video.home .fixtop::before { height: calc(54px / var(--z, 1)); }
 /* 상품 사진이 맨 위부터 보이게(시안의 상태바 자리 52를 없앰) */
 .on-photo .fixtop { background: transparent; }
 .goods-detail { padding-top: 0; }

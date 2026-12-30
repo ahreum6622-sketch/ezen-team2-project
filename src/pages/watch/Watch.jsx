@@ -47,41 +47,65 @@ function LiveVideo({ paused, muted, timeRef }) {
 let savedVote = null
 let voteEnd = 0
 
-// 승부예측 막대: 이길 것 같은 팀을 누르면 비율이 나와요. 마감 전에는 다른 팀으로 바꿀 수 있어요
+// 0에서 목표 숫자까지 올라가는 숫자 (key 가 바뀌면 다시)
+function useCount(to, key) {
+  const [n, setN] = useState(to)
+  useLayoutEffect(() => {
+    if (!key || matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(to); return }
+    let id
+    setN(0)
+    const t0 = performance.now()
+    const step = (now) => {
+      const p = Math.min(1, Math.max(0, now - t0) / 800)
+      setN(Math.round(to * (1 - (1 - p) ** 3)))
+      if (p < 1) id = requestAnimationFrame(step)
+    }
+    id = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(id)
+  }, [to, key])
+  return n
+}
+
+// 승부예측 막대: 이길 것 같은 팀을 누르면 양쪽 끝에서 비율만큼 차올라요. 고른 뒤에도 언제든 다른 팀으로 바꿀 수 있어요
 function VoteBar({ home, away, vote, onVote }) {
   const { t } = useApp()
   const [left, setLeft] = useState(() => {
     if (!voteEnd) voteEnd = Date.now() + LIVE.voteLeft * 1000
     return Math.max(0, Math.ceil((voteEnd - Date.now()) / 1000))
   })
-  const closed = left <= 0
   useEffect(() => {
-    if (closed) return
-    const id = setInterval(() => setLeft(Math.max(0, Math.ceil((voteEnd - Date.now()) / 1000))), 1000)
+    const id = setInterval(() => {
+      if (Date.now() >= voteEnd) voteEnd = Date.now() + LIVE.voteLeft * 1000 // 시연용: 0이 되면 처음부터 다시 세요
+      setLeft(Math.ceil((voteEnd - Date.now()) / 1000))
+    }, 1000)
     return () => clearInterval(id)
-  }, [closed])
-  const show = !!vote || closed
+  }, [])
+  const homePct = useCount(LIVE.vote, vote), awayPct = useCount(100 - LIVE.vote, vote)
   const clock = [Math.floor(left / 60), left % 60].map((n) => String(n).padStart(2, '0')).join(':')
-  const side = (team, key, pct) => (
-    <button className={'wt-side ' + key + (vote === team.id ? ' on' : '')} style={{ '--c': team.color }} disabled={closed}
-      aria-pressed={vote === team.id} aria-label={t('watch.vote.pick', { team: team.abbr }) + (show ? ` ${pct}%` : '')} onClick={() => onVote(team.id)}>
+  const side = (team, key, pct, now) => (
+    <button className={'wt-side ' + key + (vote === team.id ? ' on' : '')} style={{ '--c': team.color }}
+      aria-pressed={vote === team.id} aria-label={t('watch.vote.pick', { team: team.abbr }) + (vote ? ` ${pct}%` : '')} onClick={() => onVote(team.id)}>
       <img className={'wt-side-logo ' + team.id} src={img(`logos/${team.id}.png`)} alt="" />
       <b>{team.abbr}</b>
-      {show && <em>{pct}%</em>}
+      {vote && <em>{now}%</em>}
     </button>
   )
   return (
     <div className={'wt-vote' + (vote ? ' done' : '')}>
-      {side(home, 'at-l', LIVE.vote)}
-      {vote ? (
-        <img className={'wt-slant' + (vote === away.id ? ' flip' : '')} src={img('icons/vote-slant.svg')} width="90" height="56" alt="" />
-      ) : (
-        <div className="wt-vote-mid">
-          <span>SET {LIVE.set} WINNER</span>
-          {closed ? <small className="off">{t('watch.vote.closed')}</small> : <small><FigIcon name="clock" />{clock}</small>}
+      {vote && (
+        <div className="wt-gauge" key={vote} style={{ '--p': LIVE.vote + '%' }} aria-hidden="true">
+          <i className={vote === home.id ? 'on' : ''} style={{ '--c': home.color }} />
+          <i className={vote === away.id ? 'on' : ''} style={{ '--c': away.color }} />
         </div>
       )}
-      {side(away, 'at-r', 100 - LIVE.vote)}
+      {side(home, 'at-l', LIVE.vote, homePct)}
+      {!vote && (
+        <div className="wt-vote-mid">
+          <span>SET {LIVE.set} WINNER</span>
+          <small><FigIcon name="clock" />{clock}</small>
+        </div>
+      )}
+      {side(away, 'at-r', 100 - LIVE.vote, awayPct)}
     </div>
   )
 }
@@ -250,10 +274,10 @@ export default function Watch() {
             <button onClick={() => setLand(true)} aria-label={t('watch.fullscreen')}><FigIcon name="expand" /></button>
           </span>
         </div>
-        {!isLive && <div className="wt-pbar"><i /></div>}
       </section>
 
       <section className="wt-info">
+        {!isLive && <div className="wt-pbar"><i /></div>}
         <h1>{title}</h1>
         <p>{meta}</p>
       </section>
