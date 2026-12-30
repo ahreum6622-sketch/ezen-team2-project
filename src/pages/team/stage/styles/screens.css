@@ -48,7 +48,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: var(--rule-gap);
   padding: 40px 20px 115px;
 }
 /* 제목 24 → 16 → 내용 */
@@ -56,14 +56,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 31px;
-  margin-bottom: 16px;
+  height: var(--rule-title-line);
+  margin-bottom: var(--rule-title-gap);
 }
 .section-head h2 {
   height: 31px;
-  font-size: 24px;
+  font-size: var(--rule-title);
   font-weight: 600;
-  line-height: 31.2px;
+  line-height: var(--rule-title-line);
 }
 .section-head.small {
   height: 26px;
@@ -78,10 +78,10 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
+  font-size: var(--rule-link-text);
   font-weight: 500;
   line-height: 21px;
-  color: #9f9f9f;
+  color: var(--rule-sub);
 }
 .text-link.open {
   color: #6f6f6f;
@@ -92,7 +92,7 @@
 .note-line {
   font-size: 14px;
   line-height: 21px;
-  color: #8a8a8a;
+  color: var(--rule-sub);
 }
 /* 보이는 크기가 작아도 누르는 칸은 최소 44 */
 .tap {
@@ -109,12 +109,12 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 48px;
-  border-radius: 12px;
+  height: var(--rule-btn-height);
+  border-radius: var(--rule-btn-radius);
   background: rgba(255, 255, 255, 0.08);
-  font-size: 14px;
+  font-size: var(--rule-btn-text);
   font-weight: 500;
-  line-height: 21px;
+  line-height: 24px;
   color: #f5f5f5;
   text-decoration: none;
 }
@@ -365,7 +365,7 @@ section > .btn {
 .player-card {
   position: absolute;
   inset: 0;
-  border-radius: 8px;
+  border-radius: var(--rule-card-radius);
   overflow: hidden;
 }
 .face.back .player-card {
@@ -530,8 +530,8 @@ section > .btn {
   align-items: center;
   gap: 12px;
   height: 86px;
-  padding: 0 12px;
-  border-radius: 4px;
+  padding: 0 var(--rule-card-pad);
+  border-radius: var(--rule-card-radius);
   background: rgba(255, 255, 255, 0.08);
 }
 .goods-thumb {
@@ -570,7 +570,7 @@ section > .btn {
 .next-card {
   height: 92px;
   padding-top: 16px;
-  border-radius: 4px;
+  border-radius: var(--rule-card-radius);
   background: rgba(255, 255, 255, 0.08);
   text-align: center;
 }
@@ -602,7 +602,7 @@ section > .btn {
     Pretendard,
     sans-serif;
   letter-spacing: 0;
-  color: #8a8a93;
+  color: var(--rule-sub);
 }
 .next-logo {
   flex: none;
@@ -909,7 +909,7 @@ section > .btn {
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  font-size: 14px;
+  font-size: var(--rule-chip-text);
   font-weight: 500;
   line-height: 40px;
   color: #9f9f9f;
@@ -977,8 +977,8 @@ section > .btn {
 }
 .player-name p:first-child {
   height: 20px;
-  font-size: 10px;
-  line-height: 13px;
+  font-size: var(--rule-min);
+  line-height: 16px;
 }
 .player-name img {
   width: 20px;
@@ -1032,8 +1032,8 @@ section > .btn {
 }
 .roster small {
   display: block;
-  font-size: 10px;
-  line-height: 13px;
+  font-size: var(--rule-min);
+  line-height: 16px;
   color: #9f9f9f;
 }
 .roster b {

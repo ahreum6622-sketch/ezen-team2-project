@@ -9,17 +9,17 @@
   --status-h: 52px; /* 맨 위 상태 줄(시간·와이파이) 높이 */
   --white: #ffffff;
   --text: #f5f5f7;
-  --text-2: #8a8a93; /* 보조 글자 */
+  --text-2: var(--rule-sub); /* 보조 글자 (숫자·색은 public/common/rules.css 에서 바꿔요) */
   --text-3: #6e6e78; /* 더 연한 글자 */
-  --text-soft: #b5b0c8;
+  --text-soft: var(--rule-sub);
   --line: rgba(255, 255, 255, 0.08);
   --line-2: #26262a;
-  --live: #e4002b;
+  --live: var(--rule-live);
   --gold: #ffd56a;
   /* 글꼴: 한국어·영어·베트남어는 Pretendard. 중국어는 아래 :lang 규칙에서 바꿔요 */
   --font-base: 'Pretendard Variable', 'Pretendard', -apple-system, 'Segoe UI', system-ui, sans-serif;
   --font: var(--font-base);
-  --font-num: 'Anton', 'Barlow Condensed', var(--font);
+  --font-num: 'Barlow Condensed', var(--font);
   --font-cond: 'Barlow Condensed', var(--font);
 }
 /* 언어를 바꾸면 store.jsx 가 <html lang> 을 바꾸고, 그에 맞는 글꼴이 적용돼요 (크기·굵기는 그대로) */
@@ -66,7 +66,7 @@ input { font: inherit; color: inherit; }
 }
 
 /* 공통 글자 */
-.h-section { font-size: 20px; font-weight: 700; color: var(--white); }
+.h-section { font-size: var(--rule-title); font-weight: 600; color: var(--white); }
 .h-sub { font-size: 18px; font-weight: 700; color: var(--white); }
 .t-muted { color: var(--text-2); }
 .num { font-family: var(--font-num); font-weight: 400; letter-spacing: -0.02em; }
@@ -83,13 +83,13 @@ input { font: inherit; color: inherit; }
 .h-scroll > * { flex: 0 0 auto; scroll-snap-align: start; }
 
 /* 카드 */
-.card { background: var(--card); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.06); }
+.card { background: var(--card); border-radius: var(--rule-card-radius); border: 1px solid rgba(255, 255, 255, 0.06); }
 
 /* 버튼 */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 44px; padding: 0 18px; border-radius: 14px;
-  font-size: 14px; font-weight: 700;
+  min-height: var(--rule-btn-height); padding: 0 18px; border-radius: var(--rule-btn-radius);
+  font-size: var(--rule-btn-text); font-weight: 500;
 }
 .btn-point { background: var(--point); color: var(--on-point); }
 .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; }
