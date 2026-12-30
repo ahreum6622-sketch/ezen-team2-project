@@ -49,6 +49,7 @@
 | `src/data/` | 팀 · 선수 · 경기 · 뉴스 내용 | 아름(팀장) |
 | `src/i18n/` | 4개 언어 문구 (ko · en · zh · vi) | 아름(팀장) |
 | `src/styles/`, `src/` 바로 아래 파일(`App.jsx`, `theme.js` 등) | 공통 색 · 글꼴 · 화면 주소 · 팀 색 | 아름(팀장) |
+| `public/common/` | 공통 디자인 규칙 숫자. 설명은 [docs/design-rules.md](docs/design-rules.md) | 아름(팀장) |
 | `public/images/` | 사진 · 로고 (1MB 이하) | 같이 |
 | `public/videos/` | 앱 화면에 나오는 영상만 (온보딩 배경 · 워치 실시간) | 아름(팀장) 승인 후 |
 | `package.json`, `index.html`, 규칙 파일(`.md`) 등 맨 위 파일 | 앱 설정 · 팀 규칙 | 아름(팀장) |

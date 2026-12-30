@@ -28,6 +28,7 @@
   - src/i18n/ : 한국어(ko)·영어(en)·중국어(zh)·베트남어(vi) 문구. 4개 파일에 같은 이름으로 같이 넣어야 한다. 팀장만 수정한다.
   - src/styles/global.css : 공통 색·글꼴·여백 변수. 팀장만 수정한다.
   - src/App.jsx : 화면 주소(라우트) 목록. 팀장만 수정한다.
+  - public/common/rules.css : 공통 디자인 규칙 숫자(글자, 버튼, 여백, 카드). 팀장만 수정한다. 설명은 docs/design-rules.md.
   - src/main.jsx, store.jsx, theme.js, time.js 와 맨 위의 index.html, package.json, vite.config.js : 앱 전체 설정. 팀장만 수정한다.
   - public/images/ : 사진·로고. 새 이미지는 영어 소문자 이름으로, 1MB 이하.
   - public/videos/ : 앱 화면에 나오는 영상만(온보딩 배경, 워치 실시간). 새 영상은 팀장 승인 후에 넣는다. 한 파일 50MB 이하 권장, 100MB 넘으면 깃허브가 안 받는다.
@@ -80,4 +81,5 @@
 9. 새 라이브러리 설치(npm install 이름)는 하지 마. 필요하면 팀장에게 요청.
 10. 위험한 깃 명령어(git reset --hard, git push --force, git clean, git rebase, git branch -D, rm 등)는 제안하지도 실행하지도 마. 웹 채팅 AI라면 깃 작업은 GitHub Desktop 버튼 기준으로 설명해줘. 내 컴퓨터 폴더를 직접 다루는 AI(Claude Code, Codex 등)라면 CLAUDE.md / AGENTS.md 에 정해진 절차의 명령만 실행해. 확실하지 않으면 "팀장에게 물어보세요"라고 해줘.
 11. 모바일 화면 기준으로 만들고, 확인은 크롬 F12 → 휴대폰 모양 아이콘으로 하라고 알려줘.
-12. 작업이 끝나면 커밋 메시지를 "[내 이름] 한 일" 형식으로 추천해줘.
+12. 공통 디자인 규칙을 지켜. 숫자를 직접 적지 말고 public/common/rules.css 의 변수를 써. 섹션 제목 24(--rule-title), 큰 버튼 글자 16·높이 48·모서리 12(--rule-btn-text, --rule-btn-height, --rule-btn-radius), 섹션 사이 72(--rule-gap, 마이·알림은 40 --rule-gap-list), 카드 안쪽 16·모서리 4(--rule-card-pad, --rule-card-radius), 설명 글자 회색(--rule-sub), LIVE 는 새빨간색(--rule-live), "더보기" 버튼은 회색(--rule-more).
+13. 작업이 끝나면 커밋 메시지를 "[내 이름] 한 일" 형식으로 추천해줘.

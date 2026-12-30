@@ -3,7 +3,7 @@
 
 /* 환경설정 · 국가 및 언어 */
 .sub-lang { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; height: 44px; padding: 2px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); }
-.sub-lang button { min-width: 0; border-radius: 2px; font-size: 14px; font-weight: 500; letter-spacing: -0.02em; color: #8a8a8a; transition: 0.2s; }
+.sub-lang button { min-width: 0; border-radius: 2px; font-size: 14px; font-weight: 500; letter-spacing: -0.02em; color: var(--rule-sub); transition: 0.2s; }
 .sub-lang button.on { background: var(--point); color: var(--on-point); }
 .sub-reg-l { margin-top: 8px; font-size: 12px; line-height: 1.3; color: #9f9f9f; }
 .sub-reg { display: flex; flex-direction: column; gap: 8px; }
@@ -17,21 +17,21 @@
 .sub-seg { display: flex; gap: 2px; height: 48px; padding: 4px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); }
 .sub-seg button { flex: 1; min-width: 0; border-radius: 2px; font-size: 14px; letter-spacing: -0.02em; color: #9f9f9f; }
 .sub-seg button.on { background: var(--point); font-weight: 500; color: var(--on-point); }
-.sub-preview { display: flex; flex-direction: column; gap: 8px; margin-top: -4px; padding: 12px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
+.sub-preview { display: flex; flex-direction: column; gap: 8px; margin-top: -4px; padding: var(--rule-card-pad); border-radius: var(--rule-card-radius); background: rgba(255, 255, 255, 0.08); }
 .sub-preview small, .sub-preview span { font-size: 12px; line-height: 1.3; color: #9f9f9f; }
 .sub-preview small { font-weight: 500; }
 .sub-preview b { font-size: 14px; font-weight: 500; line-height: 1.5; }
 
 /* 고객센터 */
-.sub-search { display: flex; align-items: center; gap: 12px; height: 51px; margin-top: 1px; padding: 0 16px; border-radius: 58px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); }
+.sub-search { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border-radius: 58px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); }
 .sub-search:focus-within { border-color: var(--point-line); }
 .sub-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font-size: 14px; letter-spacing: -0.02em; color: #f5f5f5; outline: none; }
 .sub-search input::placeholder { color: #9f9f9f; }
 .sub-faq ul { display: flex; flex-direction: column; gap: 10px; }
 .sub-qa { border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); }
 .sub-qa.on { border-color: transparent; background: rgba(255, 255, 255, 0.12); }
-.sub-qa button { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 13.5px 16px; text-align: left; color: #f5f5f5; }
+.sub-qa button { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 16.5px var(--rule-card-pad); text-align: left; color: #f5f5f5; }
 .sub-qa b { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: -0.02em; }
 .sub-qa-ic { transition: transform 0.2s; }
 .sub-qa.on .sub-qa-ic { transform: rotate(180deg); }
-.sub-qa p { margin-top: -5px; padding: 0 16px 20px; font-size: 12px; line-height: 1.3; color: rgba(245, 245, 245, 0.8); }
+.sub-qa p { margin-top: -8px; padding: 0 var(--rule-card-pad) var(--rule-card-pad); font-size: 12px; line-height: 1.3; color: rgba(245, 245, 245, 0.8); }

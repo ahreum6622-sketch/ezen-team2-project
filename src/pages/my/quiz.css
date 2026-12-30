@@ -12,4 +12,3 @@
 .quiz-end section h1 { font-size: 24px; line-height: 1.4; white-space: pre-line; }
 .quiz-end-desc { font-size: 13px; color: var(--text-2); }
 .quiz-end-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-.quiz-end-actions .btn { min-height: 52px; }
