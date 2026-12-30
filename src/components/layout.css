@@ -2,13 +2,13 @@
 .tabbar {
   position: fixed; left: 50%; bottom: 0; z-index: 40;
   width: 100%; max-width: var(--app-width); transform: translateX(-50%);
-  display: flex; align-items: flex-end; padding: 0 8px calc(14px + env(safe-area-inset-bottom));
+  display: flex; align-items: flex-end; padding: 0 8px env(safe-area-inset-bottom);
   background: #0a0a0b;
   border-top: 1px solid #1e1e21;
 }
 .tabbar-item {
   flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 8px 0 4px; color: #8a90a2; font-size: 11px; font-weight: 500;
+  padding: 13px 0; color: #8a90a2; /* 아이콘 위와 글씨 아래 여백이 같아요 */ font-size: 11px; font-weight: 500;
 }
 .tabbar-item.on { color: var(--tab-on); }
 .tabbar-icon { position: relative; width: 24px; height: 24px; }
@@ -25,19 +25,15 @@
 .tabbar-poro:active { transform: scale(0.94); }
 .tabbar-poro img { position: absolute; left: 27.19%; top: 29.36%; width: 46.14%; height: 48%; }
 
-/* 상단바 (피그마 'LIVE 띠 상단바') */
-.topbar-wrap { position: relative; z-index: 2; padding-bottom: 14px; }
+/* 상단바 (높이 54, 로고와 아이콘은 위아래 가운데) */
+.topbar-wrap { position: relative; z-index: 2; }
 .topbar-wrap.solid { background: linear-gradient(180deg, color-mix(in srgb, var(--point) 90%, transparent) 0%, var(--bg) 100%); }
-.topbar { display: flex; align-items: center; gap: 16px; padding: 12px 12px 0 20px; min-height: 48px; }
+.topbar { display: flex; align-items: center; gap: 16px; padding: 0 12px 0 20px; height: 54px; }
 .topbar-logo { width: 66px; height: auto; margin-right: auto; }
 .top-icons { display: flex; gap: 4px; }
 .top-icon { position: relative; width: 36px; height: 36px; display: grid; place-items: center; color: #fff; }
 .top-icon-dot { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #ae90ff; box-shadow: 0 0 0 2px transparent; }
-.live-strip { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 16px 8px 20px; background: rgba(0, 0, 0, 0.35); font-size: 12px; }
-.live-strip-tag { padding: 3px 6px; border-radius: 4px; background: #ff2b4e; font-size: 10px; font-weight: 700; line-height: 1; color: #fff; }
-.live-strip-score { font-family: var(--font-cond); font-size: 15px; font-weight: 700; white-space: pre; }
-.live-strip-set { margin-left: 5px; color: #b8b8c0; }
-.live-strip-go { margin-left: auto; font-weight: 700; color: var(--point-tint); }
+.top-icon[href*='notifications'] svg { transform: translateY(-1px); } /* 종 그림이 1px 아래로 치우쳐 있어서 맞춰요 */
 
 /* 상세 화면 머리 */
 .pagehead { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px var(--side) 8px; min-height: 60px; }
@@ -81,4 +77,4 @@
 .set-chips::-webkit-scrollbar { display: none; }
 .set-chips button { flex: none; height: 34px; padding: 0 17px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); font-size: 12px; font-weight: 500; letter-spacing: -0.02em; color: #f5f5f5; }
 .set-chips button.on { border-color: var(--point); background: var(--point); color: var(--on-point); }
-.topbar-wrap.overlay { background: linear-gradient(180deg, #151517 0%, rgba(21, 21, 23, 0) 100%); }
+.topbar-wrap.overlay { padding-bottom: 14px; background: linear-gradient(180deg, #151517 0%, rgba(21, 21, 23, 0) 100%); }

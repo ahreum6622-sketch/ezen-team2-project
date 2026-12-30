@@ -4,8 +4,6 @@ import { useApp } from '../store.jsx'
 import Icon from './Icon.jsx'
 import FigIcon from './FigIcon.jsx'
 import { notisFor } from '../data/notifications.js'
-import { MATCHES } from '../data/matches.js'
-import { teamById } from '../data/teams.js'
 import { img } from './Visuals.jsx'
 import PoroChat from './PoroChat.jsx'
 import { useState } from 'react'
@@ -18,15 +16,11 @@ const TABS = [
   { to: '/match', icon: 'match', key: 'tab.match' },
 ]
 
-// 지금 진행 중인 경기 (없으면 null)
-export const liveMatch = () => MATCHES.find((m) => m.status === 'live') || null
-
 // 하단 메뉴바 (피그마 '하단바 섹션'): 홈 · 팀 · [포로 챗 P 버튼] · 워치 · 경기
 // 고른 탭은 아이콘 속까지 채워지고, 색은 응원팀에 따라 바뀌어요 (팀이 없으면 보라색. 그림: public/images/tabbar/)
 export function TabBar() {
   const { t } = useApp()
   const [chat, setChat] = useState(false)
-  const live = liveMatch()
   const item = (tab) => (
     <NavLink key={tab.to} to={tab.to} className={({ isActive }) => 'tabbar-item' + (isActive ? ' on' : '')}>
       <span className="tabbar-icon">
@@ -54,21 +48,6 @@ export function TabBar() {
   )
 }
 
-// 경기 중이면 상단바 아래에 붙는 실시간 점수 띠
-function LiveStrip() {
-  const { t } = useApp()
-  const m = liveMatch()
-  if (!m) return null
-  return (
-    <Link to="/watch" className="live-strip">
-      <span className="live-strip-tag">LIVE</span>
-      <b className="live-strip-score">{teamById(m.a).abbr}  {m.score[0]} : {m.score[1]}  {teamById(m.b).abbr}</b>
-      <span className="live-strip-set">{t('live.set', { n: m.set })}</span>
-      <span className="live-strip-go">{t('live.go')} ›</span>
-    </Link>
-  )
-}
-
 // 알림 안 읽음 점 색: 팀 모드마다 달라요 (T1은 피그마 확정칸 노랑, 나머지는 임시로 정한 색)
 const BELL_DOT = { t1: '#ffd54f', gen: '#d4b780', dk: '#0ec7b5' }
 
@@ -91,10 +70,10 @@ export function TopIcons() {
   )
 }
 
-// 탭 화면 상단 (피그마 'LIVE 띠 상단바'): PENTA 로고 + 알림·마이, 경기 중이면 아래에 LIVE 점수 띠
+// 탭 화면 상단: PENTA 로고 + 알림·마이
 // (title·small 은 예전 화면들이 넘기던 값이라 받아만 두고 쓰지 않아요)
 // eslint-disable-next-line no-unused-vars
-// overlay: 워치처럼 영상 위에 얹을 때 (LIVE 띠 없이, 위에서 아래로 옅어지는 바탕)
+// overlay: 워치처럼 영상 위에 얹을 때 (위에서 아래로 옅어지는 바탕)
 export function TopBar({ title, small, solid, overlay }) {
   return (
     <header className={'topbar-wrap' + (solid ? ' solid' : '') + (overlay ? ' overlay' : '')}>
@@ -102,7 +81,6 @@ export function TopBar({ title, small, solid, overlay }) {
         <img className="topbar-logo" src={img('penta-logo.svg')} alt="PENTA" />
         <TopIcons />
       </div>
-      {!overlay && <LiveStrip />}
     </header>
   )
 }

@@ -79,6 +79,7 @@ function Shell({ children }) {
       style={{
         height: phone.height,
         transform: `scale(${s})`,
+        '--z': s,
       }}
       {...input}
     >
