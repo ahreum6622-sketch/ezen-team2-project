@@ -47,7 +47,7 @@ function LiveVideo({ paused, muted, timeRef }) {
 let savedVote = null
 let voteEnd = 0
 
-// 승부예측 막대: 이길 것 같은 팀을 누르면 피그마 모양 그대로, 고른 팀의 칸만 바깥쪽 끝에서 차올라요. 고른 뒤에도 언제든 바꿀 수 있어요
+// 승부예측 막대: 이길 것 같은 팀을 누르면 고른 팀 쪽 끝에서 비스듬한 경계(62 : 38)까지 회색이 밀려 들어와요. 고른 뒤에도 언제든 바꿀 수 있어요
 function VoteBar({ home, away, vote, onVote }) {
   const { t } = useApp()
   const [left, setLeft] = useState(() => {
@@ -71,12 +71,9 @@ function VoteBar({ home, away, vote, onVote }) {
     </button>
   )
   return (
-    <div className={'wt-vote' + (vote ? ' done' : '') + (vote === away.id ? ' pick-r' : '')}>
-      {vote && (
-        <div className={'wt-fill' + (vote === away.id ? ' at-r' : '')} key={vote} aria-hidden="true">
-          <i /><img src={img('icons/vote-slant.svg')} width="90" height="56" alt="" />
-        </div>
-      )}
+    <div className={'wt-vote' + (vote ? ' done' : '')}>
+      <i className={'wt-fill at-l' + (vote === home.id ? ' in' : '')} />
+      <i className={'wt-fill at-r' + (vote === away.id ? ' in' : '')} />
       {side(home, 'at-l', LIVE.vote)}
       {!vote && (
         <div className="wt-vote-mid">
