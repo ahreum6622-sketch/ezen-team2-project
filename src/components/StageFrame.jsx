@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { useApp } from '../store.jsx'
 import { activeTeam } from '../theme.js'
-import { TopBar, TopIcons } from './Layout.jsx'
-import Icon from './Icon.jsx'
+import { useTopBar } from './Layout.jsx'
 import './stage-frame.css'
 
 // page: 불러올 안쪽 페이지 · title: 화면 이름 · target(loc): 주소 → 안쪽에 넘길 값 (바로 여는 상세면 deep: true)
@@ -27,6 +26,9 @@ export default function StageFrame({ page, title, target }) {
   const [ready, setReady] = useState(false)
   const [view, setView] = useState({ root: !deep })
   const send = (msg) => frameRef.current?.contentWindow?.postMessage({ type: 'penta-app', ...msg }, window.location.origin)
+
+  // 상세에서는 로고 자리에 뒤로가기가 나와요
+  useTopBar({ back: view.root ? null : () => send({ cmd: 'back' }), dark: !view.root && !!view.dark })
 
   // 안쪽에서 오는 신호
   const onSignal = useRef(null)
@@ -73,18 +75,6 @@ export default function StageFrame({ page, title, target }) {
   return (
     <main className="stage">
       <iframe ref={frameRef} className="stage-frame" src={src} title={title} />
-      {view.root ? (
-        <div className="stage-bar">
-          <TopBar />
-        </div>
-      ) : (
-        <div className={'stage-bar stage-sub' + (view.dark ? ' dark' : '')}>
-          <button className="stage-back" onClick={() => send({ cmd: 'back' })} aria-label={t('common.back')}>
-            <Icon name="back" size={24} />
-          </button>
-          <TopIcons />
-        </div>
-      )}
     </main>
   )
 }

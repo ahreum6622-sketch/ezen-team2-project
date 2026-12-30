@@ -1,4 +1,4 @@
-/* 홈: 안쪽 화면(iframe)이 화면을 꽉 채우고, 공통 상단바를 그 위에 얹어요 */
+/* 홈: 안쪽 화면(iframe)이 화면을 꽉 채우고, 공통 상단바가 그 위에 얹혀요 */
 .home { height: calc(100dvh - var(--tab-h) - env(safe-area-inset-bottom)); }
 .home-frame {
   position: fixed; top: 0; left: 50%; z-index: 1;
@@ -7,8 +7,3 @@
 }
 /* 공지사항·직관 가이드가 열리면 상단바·하단바까지 덮어요 (하단바 z-index 40) */
 .home-frame.full { z-index: 45; }
-.home-bar { position: fixed; top: 0; left: 50%; z-index: 30; width: 100%; max-width: var(--app-width); transform: translateX(-50%); pointer-events: none; }
-.home-bar a { pointer-events: auto; }
-.home-bar.solid { background: linear-gradient(180deg, var(--top) 0%, #07060a 60px); animation: home-bar-in 0.25s ease both; }
-.home-bar:not(.solid) .topbar-wrap { background: none; }
-@keyframes home-bar-in { from { opacity: 0; } to { opacity: 1; } }

@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 import { useApp } from '../../store.jsx'
 import { LIVE, LIVE_CHAT, CHAT_FEED, HIGHLIGHTS, ORIGINALS } from '../../data/watch.js'
 import { teamById } from '../../data/teams.js'
-import { TopBar } from '../../components/Layout.jsx'
+import { useTopBar } from '../../components/Layout.jsx'
 import { img } from '../../components/Visuals.jsx'
 import Icon from '../../components/Icon.jsx'
 import FigIcon from '../../components/FigIcon.jsx'
@@ -47,26 +47,7 @@ function LiveVideo({ paused, muted, timeRef }) {
 let savedVote = null
 let voteEnd = 0
 
-// 0에서 목표 숫자까지 올라가는 숫자 (key 가 바뀌면 다시)
-function useCount(to, key) {
-  const [n, setN] = useState(to)
-  useLayoutEffect(() => {
-    if (!key || matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(to); return }
-    let id
-    setN(0)
-    const t0 = performance.now()
-    const step = (now) => {
-      const p = Math.min(1, Math.max(0, now - t0) / 800)
-      setN(Math.round(to * (1 - (1 - p) ** 3)))
-      if (p < 1) id = requestAnimationFrame(step)
-    }
-    id = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(id)
-  }, [to, key])
-  return n
-}
-
-// 승부예측 막대: 이길 것 같은 팀을 누르면 양쪽 끝에서 비율만큼 차올라요. 고른 뒤에도 언제든 다른 팀으로 바꿀 수 있어요
+// 승부예측 막대: 이길 것 같은 팀을 누르면 피그마 모양 그대로, 고른 팀의 칸만 바깥쪽 끝에서 차올라요. 고른 뒤에도 언제든 바꿀 수 있어요
 function VoteBar({ home, away, vote, onVote }) {
   const { t } = useApp()
   const [left, setLeft] = useState(() => {
@@ -80,32 +61,30 @@ function VoteBar({ home, away, vote, onVote }) {
     }, 1000)
     return () => clearInterval(id)
   }, [])
-  const homePct = useCount(LIVE.vote, vote), awayPct = useCount(100 - LIVE.vote, vote)
   const clock = [Math.floor(left / 60), left % 60].map((n) => String(n).padStart(2, '0')).join(':')
-  const side = (team, key, pct, now) => (
+  const side = (team, key, pct) => (
     <button className={'wt-side ' + key + (vote === team.id ? ' on' : '')} style={{ '--c': team.color }}
       aria-pressed={vote === team.id} aria-label={t('watch.vote.pick', { team: team.abbr }) + (vote ? ` ${pct}%` : '')} onClick={() => onVote(team.id)}>
       <img className={'wt-side-logo ' + team.id} src={img(`logos/${team.id}.png`)} alt="" />
       <b>{team.abbr}</b>
-      {vote && <em>{now}%</em>}
+      {vote && <em>{pct}%</em>}
     </button>
   )
   return (
-    <div className={'wt-vote' + (vote ? ' done' : '')}>
+    <div className={'wt-vote' + (vote ? ' done' : '') + (vote === away.id ? ' pick-r' : '')}>
       {vote && (
-        <div className="wt-gauge" key={vote} style={{ '--p': LIVE.vote + '%' }} aria-hidden="true">
-          <i className={vote === home.id ? 'on' : ''} style={{ '--c': home.color }} />
-          <i className={vote === away.id ? 'on' : ''} style={{ '--c': away.color }} />
+        <div className={'wt-fill' + (vote === away.id ? ' at-r' : '')} key={vote} aria-hidden="true">
+          <i /><img src={img('icons/vote-slant.svg')} width="90" height="56" alt="" />
         </div>
       )}
-      {side(home, 'at-l', LIVE.vote, homePct)}
+      {side(home, 'at-l', LIVE.vote)}
       {!vote && (
         <div className="wt-vote-mid">
           <span>SET {LIVE.set} WINNER</span>
           <small><FigIcon name="clock" />{clock}</small>
         </div>
       )}
-      {side(away, 'at-r', 100 - LIVE.vote, awayPct)}
+      {side(away, 'at-r', 100 - LIVE.vote)}
     </div>
   )
 }
@@ -159,6 +138,7 @@ function ChatList({ chat, L, t, tint }) {
 
 export default function Watch() {
   const { state, t, L } = useApp()
+  useTopBar({ bg: 'video' })
   const [tab, setTab] = useState('live')
   const [playing, setPlaying] = useState({ hl: HIGHLIGHTS[0].id, ct: ORIGINALS[0].id })
   const [paused, setPaused] = useState(false)
@@ -265,7 +245,6 @@ export default function Watch() {
       <section className={'wt-player' + (ctlOn ? '' : ' ctl-off')} onClick={onPlayerTap}>
         {playerBits(false)}
         <div className="wt-shade" />
-        <div className="wt-top"><TopBar overlay /></div>
         <div className="wt-foot">
           {badges}
           <span className="wt-tools">

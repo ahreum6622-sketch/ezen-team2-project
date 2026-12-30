@@ -20,6 +20,11 @@ body:not(#a):not(#b) #phone#phone#phone {
   border-radius: 0;
   box-shadow: none;
 }
+/* 공지사항·직관 가이드는 앱의 상태 줄(시간·와이파이) 아래에서 시작 */
+#phone#phone #npg,
+#phone#phone #panel {
+  padding-top: 52px;
+}
 /* 앱 하단바에 가려지는 만큼 맨 아래를 비움 */
 #phone#phone .tabpad {
   height: 104px !important;
