@@ -1,0 +1,413 @@
+/* 입덕테스트. 이름은 모두 qz-로 시작해서 다른 화면과 겹치지 않습니다. */
+.qz,
+.qz * {
+  box-sizing: border-box;
+}
+.qz {
+  position: relative;
+  width: 430px;
+  height: 932px;
+  overflow: hidden;
+  background: #0c0c0c;
+  color: #fff;
+  font-family: var(--font);
+  letter-spacing: -0.02em;
+}
+.qz button {
+  margin: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.qz button:focus-visible {
+  outline: 3px solid #8fb4ff;
+  outline-offset: -5px;
+}
+.qz h1,
+.qz h2,
+.qz p {
+  margin: 0;
+}
+
+/* 상단: 시계 줄 47px 아래 */
+.qz-head {
+  position: absolute;
+  z-index: 9;
+  top: 47px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 52px 0 8px;
+}
+.qz-head button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+}
+.qz-head svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.qz-head span {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.qz-bar {
+  position: absolute;
+  z-index: 9;
+  top: 106px;
+  left: 20px;
+  right: 20px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.qz-bar span {
+  height: 6px;
+  background: #333;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  transition: background 0.3s;
+}
+
+/* 만화 칸 */
+.qz-body,
+.qz-panel,
+.qz-line,
+.qz-man {
+  position: absolute;
+  inset: 0;
+}
+.qz-panel-in {
+  position: absolute;
+  overflow: hidden;
+}
+.qz-panel-in img {
+  position: absolute;
+  max-width: none;
+}
+.qz-line {
+  width: 430px;
+  height: 932px;
+  pointer-events: none;
+}
+.qz-line polygon {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.qz-panel-in .qz-eye-bg {
+  left: -40%;
+  top: -60%;
+  width: 180%;
+  min-height: 230%;
+  object-fit: cover;
+}
+.qz-eye {
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.qz .done .qz-eye {
+  transform: scale(1.12);
+}
+.qz-panel-in .qz-name-bg {
+  right: 0;
+  bottom: -20%;
+  width: 260%;
+  min-height: 140%;
+  object-fit: cover;
+}
+.qz-panel-in .qz-hero-bg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.qz .done .qz-hero-bg {
+  transform: scale(1.08);
+}
+.qz-rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+  fill-opacity: 0.8;
+  animation: qz-pop 0.25s;
+}
+.qz-name {
+  position: absolute;
+  z-index: 6;
+  padding: 7px 22px 8px 12px;
+  background: #0c0c0c;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  animation: qz-left 0.5s 0.2s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+.qz-name b,
+.qz-name span {
+  display: block;
+}
+.qz-name b {
+  font-size: 18px;
+  font-weight: 600;
+}
+.qz-name span {
+  max-width: 116px;
+  margin-top: 1px;
+  color: #d8d8d8;
+  font-size: 13px;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+/* 챔피언 */
+.qz-man {
+  z-index: 3;
+  pointer-events: none;
+}
+.qz-man div {
+  position: absolute;
+  animation: qz-rise 0.55s 0.1s cubic-bezier(0.2, 1.1, 0.3, 1) backwards;
+}
+.qz-man img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  transform-origin: 50% 60%;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.qz .done .qz-man img {
+  transform: translateY(-5px) scale(1.02);
+}
+
+/* 말풍선과 효과음 */
+.qz-bubble {
+  position: absolute;
+  z-index: 6;
+  padding: 14px 18px;
+  border: 3px solid #0c0c0c;
+  border-radius: 26px;
+  background: #fff;
+  color: #141414;
+  animation: qz-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.qz-bubble h1,
+.qz-bubble p {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.42;
+  word-break: keep-all;
+}
+.qz-bubble svg {
+  position: absolute;
+  width: 44px;
+  height: 36px;
+  fill: #fff;
+  stroke: #0c0c0c;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.qz-bubble .down {
+  bottom: -33px;
+}
+.qz-bubble .up {
+  top: -33px;
+}
+.qz-fx {
+  position: absolute;
+  z-index: 7;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  -webkit-text-stroke: 9px #0c0c0c;
+  paint-order: stroke fill;
+  rotate: -8deg;
+  animation: qz-pop 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+/* 답 */
+.qz-answer {
+  position: absolute;
+  z-index: 5;
+}
+.qz-answer button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 120px 0 22px;
+  background: #f4f1ea;
+  color: #141414;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  word-break: keep-all;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.3, 0.4, 1),
+    opacity 0.25s,
+    background 0.2s,
+    color 0.2s;
+}
+/* 오른쪽의 만화 점무늬 */
+.qz-answer button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 150px;
+  opacity: 0.5;
+  background: radial-gradient(circle, var(--dot) 2.2px, transparent 2.7px) 0 0 / 9px 9px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000);
+  mask: linear-gradient(90deg, transparent, #000);
+}
+.qz-answer span {
+  position: relative;
+}
+.qz .done .qz-answer button {
+  opacity: 0.35;
+}
+.qz .done .qz-answer button[aria-pressed='true'] {
+  opacity: 1;
+  color: #fff;
+  transform: scale(1.03);
+}
+.qz-answer button[aria-pressed='true']::before {
+  opacity: 0.28;
+}
+
+/* 그만두기 확인 */
+.qz-quit-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.6) brightness(0.35);
+}
+.qz-quit-in {
+  position: absolute;
+  inset: 0;
+  animation: qz-slam 0.4s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+.qz-panel-in .qz-quit-scene {
+  left: -20%;
+  top: -30%;
+  width: 140%;
+  min-height: 160%;
+  object-fit: cover;
+}
+.qz-bubble.late {
+  padding: 13px 17px;
+  animation: qz-slam 0.4s 0.7s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+.qz-bubble.late p {
+  font-size: 17px;
+}
+.qz-quit-text {
+  position: absolute;
+  top: 520px;
+  left: 30px;
+  width: 370px;
+  height: 126px;
+  padding: 40px 24px 0;
+  background: #f4f1ea;
+  color: #141414;
+  clip-path: polygon(0 24px, 100% 0, 100% 100%, 0 100%);
+}
+.qz-quit-text h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.qz-quit-text p {
+  margin-top: 5px;
+  color: #4a4a4a;
+  font-size: 15px;
+}
+.qz .qz-quit-btn {
+  position: absolute;
+  top: 720px;
+  left: 30px;
+  width: 370px;
+  height: 56px;
+  background: #2a2a2a;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  font-size: 17px;
+  font-weight: 600;
+}
+.qz .qz-quit-btn.stay {
+  top: 656px;
+  background: #fff;
+  color: #141414;
+}
+
+/* 움직임 */
+.qz .from-left {
+  animation: qz-left 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+.qz .from-right {
+  animation: qz-right 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+.qz-panel.page {
+  animation: qz-page 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+@keyframes qz-left {
+  from {
+    transform: translateX(-440px);
+  }
+}
+@keyframes qz-right {
+  from {
+    transform: translateX(440px);
+  }
+}
+@keyframes qz-page {
+  from {
+    transform: scale(1.2);
+    opacity: 0.3;
+  }
+}
+@keyframes qz-rise {
+  from {
+    transform: translateY(90px);
+    opacity: 0;
+  }
+}
+@keyframes qz-pop {
+  from {
+    transform: scale(0.6) rotate(-4deg);
+    opacity: 0;
+  }
+}
+@keyframes qz-slam {
+  0% {
+    transform: scale(1.7) rotate(8deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.95) rotate(-2deg);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qz *,
+  .qz *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
