@@ -1,18 +1,25 @@
-/* 알림 (피그마 '알림 · 목록') */
-.nt { min-height: 100dvh; background: #0a0a0b; }
-.nt-body .set-card .set-row { color: #737373; }
-.nt-on { font-size: 16px !important; color: #fff; }
-.nt-sec { display: flex; flex-direction: column; gap: 15px; }
-.nt-sec h2 { font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; color: #f2f2f2; }
+/* 알림 (피그마 '수정 프레임(마이/알림/와치)' 14 알림 · 15 알림 설정) */
+.nt { min-height: 100dvh; background: #0c0c0c; }
+.nt .set-body { padding-top: 24px; }
+.nt-body > .nt-receive { margin-bottom: -10px; }
+.nt-receive, .ns-team .set-card { border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.nt-receive .set-row, .ns-team .set-row { min-height: 48px; }
+.nt .nt-on { font-size: 16px; }
+.nt-set .set-row + .set-row { border-top-color: rgba(255, 255, 255, 0.08); }
+
+.nt-sec { display: flex; flex-direction: column; gap: 16px; }
+.nt-sec h2 { font-size: 20px; font-weight: 600; line-height: 1.3; color: #f5f5f5; }
 .nt-sec ul { display: flex; flex-direction: column; gap: 10px; }
-.nt-item { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 20px 14px; border-radius: 12px; border: 1px solid #26262a; background: #141416; text-align: left; }
-.nt-item.today { gap: 12px; border-color: color-mix(in srgb, var(--point) 25%, #141416); background: color-mix(in srgb, var(--point) 10%, #0a0a0b); }
+.nt-sec .set-chips button { padding: 0 13px; font-size: 14px; }
+.nt-item { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 83px; padding: 19px 15px; border-radius: 4px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.08); background-clip: border-box; text-align: left; letter-spacing: -0.02em; color: #f5f5f5; }
+/* 아직 안 읽은 알림: 팀 색이 도는 진한 카드 */
+.nt-item.today { --nt: color-mix(in srgb, var(--point) 26%, #111114); border-color: var(--nt); background: color-mix(in srgb, var(--nt) 69%, transparent); }
 .nt-logo { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; overflow: hidden; }
 .nt-logo img { width: 24px; height: auto; }
-.nt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.nt-text b { font-size: 14px; font-weight: 700; color: #fff; }
-.nt-text small { font-size: 12px; color: #c7c7cc; }
-.nt-when { position: relative; flex: none; padding-right: 4px; font-size: 11px; font-weight: 500; color: #737373; }
-.nt-dot { position: absolute; top: -1px; right: -2px; width: 4px; height: 4px; border-radius: 50%; background: var(--live); }
-.nt-empty { padding: 24px 0; text-align: center; font-size: 13px; color: #8b8b90; }
-.nt-logo .team-logo { filter: brightness(0) invert(1) !important; } /* 팀 색 원 위에서는 로고를 흰색으로 (T1 흰 로고와 같게) */
+.nt-logo .team-logo { filter: brightness(0) invert(1); } /* 팀 색 원 위에서는 로고를 흰색으로 (T1 흰 로고와 같게) */
+.nt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.nt-text b { font-size: 16px; font-weight: 500; line-height: 1.5; word-break: keep-all; }
+.nt-text small { font-size: 12px; line-height: 1.3; }
+.nt-when { position: relative; flex: none; padding-right: 4px; font-size: 12px; line-height: 1.3; color: #9f9f9f; }
+.nt-dot { position: absolute; top: -1px; right: -4px; width: 4px; height: 4px; border-radius: 50%; background: var(--point); }
+.nt-empty { padding: 24px 0; text-align: center; font-size: 14px; color: #9f9f9f; }

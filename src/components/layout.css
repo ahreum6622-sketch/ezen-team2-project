@@ -53,11 +53,10 @@
 .segment.small { display: inline-flex; margin: 0; border-radius: 12px; border-color: rgba(255, 255, 255, 0.08); padding: 3px; }
 .segment.small .segment-item { flex: none; min-height: 28px; padding: 0 12px; border-radius: 9px; font-size: 12px; }
 
-/* 알림·마이 하위 화면 머리 */
-.subhead { display: flex; align-items: center; gap: 8px; margin: 0 var(--side); padding: 10px 0 18px; min-height: 60px; border-bottom: 1px solid #404040; }
-.subhead-back { width: 32px; height: 32px; flex: none; display: grid; place-items: center; margin-left: -8px; color: #fff; }
-.subhead h1 { flex: 1; text-align: center; font-size: 18px; font-weight: 700; }
-.subhead > :last-child:not(h1) { margin-left: 0; margin-right: -4px; }
+/* 알림·마이 화면 머리 (피그마 '수정 프레임': 높이 56, 구분선 없음) */
+.subhead { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 var(--side); }
+.subhead-back { width: 40px; height: 40px; flex: none; display: grid; place-items: center; margin: 0 -8px; color: #f5f5f5; }
+.subhead h1 { flex: 1; min-width: 0; text-align: center; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; color: #f5f5f5; }
 
 /* 스위치 */
 .switch { position: relative; width: 46px; height: 24px; flex: none; border-radius: 12px; background: #595959; transition: background 0.2s; }
@@ -65,20 +64,19 @@
 .switch.on { background: var(--point); }
 .switch.on span { transform: translateX(22px); }
 
-/* 설정 목록 공통 (알림·마이) */
-.set-body { padding: 30px var(--side) 40px; display: flex; flex-direction: column; gap: 35px; }
-.set-group { display: flex; flex-direction: column; gap: 8px; }
-.set-label { font-size: 16px; font-weight: 500; line-height: 1.5; letter-spacing: -0.02em; color: #8b8b90; }
-.set-card { border-radius: 12px; border: 1px solid #26262a; background: #141416; overflow: hidden; }
-.set-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 14px 16px; text-align: left; color: #fff; }
-.set-row + .set-row { border-top: 1px solid #26262a; }
-.set-row-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.set-row-txt b { font-size: 15px; font-weight: 500; }
-.set-row-txt small { font-size: 12px; color: #8b8b90; }
-.set-row-val { font-size: 14px; color: #8b8b90; }
-.set-chev { color: #8b8b90; }
+/* 설정 목록 공통 (알림·마이) — 피그마 '수정 프레임(마이/알림/와치)' */
+.set-body { padding: 39px var(--side) 40px; display: flex; flex-direction: column; gap: 35px; letter-spacing: -0.02em; color: #f5f5f5; }
+.set-group { display: flex; flex-direction: column; gap: 12px; }
+.set-label { font-size: 16px; font-weight: 400; line-height: 1.5; color: #9f9f9f; }
+.set-card { padding: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.set-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 16px; text-align: left; letter-spacing: -0.02em; color: #f5f5f5; }
+.set-row + .set-row { padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.set-row-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.set-row-txt b { font-size: 14px; font-weight: 500; line-height: 1.5; }
+.set-row-txt small { font-size: 12px; line-height: 1.3; color: #9f9f9f; }
+.set-row-val { font-size: 14px; line-height: 1.5; color: #9f9f9f; }
 .set-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .set-chips::-webkit-scrollbar { display: none; }
-.set-chips button { flex: none; padding: 7px 14px; border-radius: 16px; border: 1px solid #26262a; background: #141416; font-size: 13px; font-weight: 700; color: #c7c7cc; }
-.set-chips button.on { border-color: #fff; background: #fff; color: #000; }
+.set-chips button { flex: none; height: 34px; padding: 0 17px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); font-size: 12px; font-weight: 500; letter-spacing: -0.02em; color: #f5f5f5; }
+.set-chips button.on { border-color: var(--point); background: var(--point); color: var(--on-point); }
 .topbar-wrap.overlay { background: linear-gradient(180deg, #151517 0%, rgba(21, 21, 23, 0) 100%); }

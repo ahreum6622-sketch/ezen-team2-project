@@ -1,12 +1,12 @@
 // 알림 (피그마 '알림 · 목록 (누르면 해당 화면)')
-// 알림 받기 스위치 · 오늘 받은 알림 · 이전 알림(전체·경기·굿즈·공지) · 오른쪽 위 톱니 → 알림 설정
+// 알림 받기 스위치 · 최근 알림 · 이전 알림(전체·경기·굿즈·공지) · 오른쪽 위 톱니 → 알림 설정
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useApp } from '../../store.jsx'
 import { notisFor } from '../../data/notifications.js'
 import { SubHeader, Switch } from '../../components/Layout.jsx'
 import { TeamLogo, img } from '../../components/Visuals.jsx'
-import Icon from '../../components/Icon.jsx'
+import FigIcon from '../../components/FigIcon.jsx'
 import { teamById } from '../../data/teams.js'
 import './notifications.css'
 
@@ -45,11 +45,11 @@ export default function Notifications() {
 
   return (
     <main className="nt page-enter">
-      <SubHeader title={t('noti.title')} right={<Link to="/notifications/settings" className="subhead-back" aria-label={t('noti.settings')}><Icon name="settings" size={24} /></Link>} />
+      <SubHeader title={t('noti.title')} right={<Link to="/notifications/settings" className="subhead-back" aria-label={t('noti.settings')}><FigIcon name="gear" /></Link>} />
       <div className="set-body nt-body">
-        <div className="set-card">
+        <div className="set-card nt-receive">
           <div className="set-row">
-            <Icon name="bellFill" size={20} />
+            <FigIcon name="bell-fill" />
             <span className="set-row-txt"><b className="nt-on">{t('noti.receive')}</b></span>
             <Switch on={state.notifyOn} onChange={(v) => set({ notifyOn: v })} label={t('noti.receive')} />
           </div>

@@ -2,6 +2,7 @@
 import { NavLink, useNavigate, Link } from 'react-router-dom'
 import { useApp } from '../store.jsx'
 import Icon from './Icon.jsx'
+import FigIcon from './FigIcon.jsx'
 import { notisFor } from '../data/notifications.js'
 import { MATCHES } from '../data/matches.js'
 import { teamById } from '../data/teams.js'
@@ -178,14 +179,14 @@ export function SectionHead({ title, more, to, note }) {
   )
 }
 
-// 알림·마이 하위 화면 머리 (피그마: 왼쪽 뒤로가기 · 가운데 제목 · 아래 구분선)
+// 알림·마이 화면 머리 (피그마 '수정 프레임': 왼쪽 뒤로가기 · 가운데 제목, 구분선 없음)
 export function SubHeader({ title, right }) {
   const nav = useNavigate()
   const { t } = useApp()
   return (
     <header className="subhead">
       <button className="subhead-back" onClick={() => (history.length > 1 ? nav(-1) : nav('/home'))} aria-label={t('common.back')}>
-        <Icon name="back" size={24} />
+        <FigIcon name="back" />
       </button>
       <h1>{title}</h1>
       {right || <span className="subhead-back" aria-hidden="true" />}

@@ -13,11 +13,11 @@ export default function NotificationSettings() {
   const { state, set, t } = useApp()
   const toggle = (k, v) => set((s) => ({ notify: { ...s.notify, [k]: v } }))
   return (
-    <main className="nt page-enter">
+    <main className="nt nt-set page-enter">
       <SubHeader title={t('noti.settings')} />
       <div className="set-body">
         {GROUPS.map(([g, rows]) => (
-          <section key={g} className="set-group">
+          <section key={g} className={'set-group ns-' + g}>
             <h2 className="set-label">{t(`ns.g.${g}`)}</h2>
             <div className="set-card">
               {rows.map(([k, desc]) => (
