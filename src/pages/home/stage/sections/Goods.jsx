@@ -91,7 +91,7 @@ function GoodsCard({ item, index, open, onToggle }) {
       aria-label={`${item.name} ${item.price}, ${item.photoLabel ?? '착용 사진 보기'}`}
       onClick={onToggle}
     >
-      <img className="gx-item" src={asset(item.image)} alt="" />
+      <img className={item.groupPhoto ? 'gx-item gx-group' : 'gx-item'} src={asset(item.image)} alt="" />
       <svg aria-hidden="true">
         <defs>
           <radialGradient id={`${id}bg`} cy="36%" r="75%">
@@ -108,13 +108,13 @@ function GoodsCard({ item, index, open, onToggle }) {
         <g clipPath={`url(#${id}f)`}>
           <g clipPath={`url(#${id}w)`}>
             {/* 투명한 착용 사진도 물결이 지난 부분만 상품을 완전히 가린다. */}
-            <rect width={size.w} height={size.h} fill={`url(#${id}bg)`} />
+            <rect width={size.w} height={size.h} fill={item.groupPhoto ? '#efefef' : `url(#${id}bg)`} />
             <image
               ref={photoRef}
               href={asset(item.wear)}
               width={size.w}
-              height={size.h}
-              preserveAspectRatio={item.portrait ? 'xMidYMin slice' : 'xMidYMid slice'}
+              height={item.groupPhoto ? Math.max(0, size.h - 21) : size.h}
+              preserveAspectRatio={item.groupPhoto ? 'xMidYMid meet' : item.portrait ? 'xMidYMin slice' : 'xMidYMid slice'}
             />
           </g>
         </g>
@@ -122,7 +122,7 @@ function GoodsCard({ item, index, open, onToggle }) {
       <svg className="gx-frame" aria-hidden="true">
         <path d={size.frame} />
       </svg>
-      {item.tag && <span className="gx-tag">{item.tag}</span>}
+      {item.tag && !(open && item.hideTagOnOpen) && <span className="gx-tag">{item.tag}</span>}
       <span className="gx-label" ref={labelRef}>
         {item.name}
         <i>{item.price}</i>

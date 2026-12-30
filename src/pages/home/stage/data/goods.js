@@ -17,7 +17,17 @@ function photos(team, prices) {
     // 인물 위주 사진은 상단을 기준으로 잘라 얼굴을 살린다. 단체 사진은 중앙 기준.
     const portrait = item.id === 'white-jacket' ||
       (team !== 'dk' && (item.id === 'jersey' || item.id === 'jacket'));
-    return { ...item, price: prices[item.id].toLocaleString('ko-KR') + '원', portrait, image: path + '.webp', wear: path + '-wear.webp' };
+    const doll = item.id === 'jacket' && (team === 't1' || team === 'dk');
+    return {
+      ...item,
+      photoLabel: doll ? '인형 사진 보기' : item.photoLabel,
+      groupPhoto: doll && team === 't1',
+      hideTagOnOpen: doll,
+      price: prices[item.id].toLocaleString('ko-KR') + '원',
+      portrait,
+      image: path + '.webp',
+      wear: path + '-wear.webp',
+    };
   });
 }
 
