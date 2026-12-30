@@ -1,0 +1,1062 @@
+/* 팀 탭 화면들(src/screens)의 스타일. 폭 430 기준, 좌우 여백 20 */
+.page {
+  position: relative;
+  width: 430px;
+  background: #0c0c0c;
+  font-family: Pretendard, 'Apple SD Gothic Neo', sans-serif;
+  color: #f5f5f5;
+}
+.screen {
+  position: relative;
+}
+/* 기본값. 어느 규칙이든 이보다 앞섬 */
+:where(.screen :is(h1, h2, h3, p)) {
+  margin: 0;
+}
+:where(.screen b) {
+  font-weight: 500;
+}
+:where(.screen i) {
+  font-style: normal;
+}
+/* 글자 사이 -2% */
+.section-head :is(h2, h3),
+.text-link,
+.note-line,
+.btn,
+.tab,
+.tro-years,
+.card-pos,
+.card-more,
+.goods-row :is(b, span),
+.goods-tile :is(b, span),
+.next-teams b,
+.next-card small,
+.st-head,
+.st-row,
+.st-row b,
+.product-name :is(small, h2, strong),
+.sold-out,
+.chip,
+.player-name p,
+.roster :is(small, b) {
+  letter-spacing: -0.02em;
+}
+
+/* 묶음 사이 72 */
+.sections {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  padding: 40px 20px 115px;
+}
+/* 제목 24 → 16 → 내용 */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 31px;
+  margin-bottom: 16px;
+}
+.section-head h2 {
+  height: 31px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 31.2px;
+}
+.section-head.small {
+  height: 26px;
+}
+.section-head.small h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.text-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #9f9f9f;
+}
+.text-link.open {
+  color: #6f6f6f;
+}
+.text-link.open svg {
+  color: #9f9f9f;
+}
+.note-line {
+  font-size: 14px;
+  line-height: 21px;
+  color: #8a8a8a;
+}
+/* 보이는 크기가 작아도 누르는 칸은 최소 44 */
+.tap {
+  position: relative;
+}
+.tap::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
+/* 큰 버튼 48. team: 응원 팀 색 · mix: 테마 카드 색을 따라 섞임 · off: 아직 누를 수 없음 */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #f5f5f5;
+  text-decoration: none;
+}
+section > .btn {
+  margin-top: 24px;
+}
+.btn.team {
+  background: var(--accf);
+  color: var(--on-team);
+}
+.btn.mix {
+  background: var(--mix);
+  color: var(--mix-ink);
+}
+.btn.off {
+  color: #6f6f6f;
+  cursor: default;
+}
+.btn.buy {
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+/* ---- 상태바 · 상단바 ---- */
+.fixtop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 430px;
+  height: 108px;
+  background: #0c0c0c;
+  color: #f5f5f5;
+}
+.status-bar {
+  height: 52px;
+}
+.status-time {
+  position: absolute;
+  left: 20px;
+  top: 14px;
+  font-family: Pretendard, 'Apple SD Gothic Neo', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: -0.4px;
+  color: #fff;
+}
+.status-bar svg {
+  position: absolute;
+  left: 337px;
+  top: 17px;
+}
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 20px;
+}
+.top-bar.dark {
+  color: #0c0c0c;
+}
+.top-bar button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.top-bar svg {
+  display: block;
+}
+.top-icons {
+  display: flex;
+  gap: 24px;
+}
+/* 스크롤하면 상단바 아래로 내용이 스며들 듯 사라짐 */
+.fixtop::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 20px;
+  background: linear-gradient(#0c0c0c, rgba(12, 12, 12, 0));
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.scrolled .fixtop::after {
+  opacity: 1;
+}
+/* 배경 영상 위: 내려온 만큼(--hb) 서서히 진해짐 */
+.on-video .fixtop {
+  background: transparent;
+  isolation: isolate;
+}
+.on-video .fixtop::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 150px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--hb, 0);
+  background: linear-gradient(
+    180deg,
+    #0c0c0c 0,
+    #0c0c0c 64px,
+    rgba(12, 12, 12, 0.94) 84px,
+    rgba(12, 12, 12, 0.78) 100px,
+    rgba(12, 12, 12, 0.52) 116px,
+    rgba(12, 12, 12, 0.26) 132px,
+    rgba(12, 12, 12, 0) 150px
+  );
+}
+.on-video.home .fixtop::before {
+  height: 108px;
+  background: #0c0c0c;
+}
+.on-video .fixtop::after {
+  display: none;
+}
+/* 상품 사진 위: 상태바에만 바탕. 사진을 지나면 전체에 */
+.on-photo .fixtop {
+  background: linear-gradient(#0c0c0c 0 52px, transparent 52px);
+}
+.on-photo.pastphoto .fixtop {
+  background: #0c0c0c;
+}
+.on-photo:not(.pastphoto) .fixtop::after {
+  opacity: 0;
+}
+.on-photo .toast {
+  bottom: 165px;
+}
+
+/* ---- 배경 영상과 큰 로고 ---- */
+.hero-video {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 430px;
+  height: 529px;
+  isolation: isolate;
+}
+.hero-video[hidden] {
+  display: none;
+}
+.hero-video video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-shade {
+  position: absolute;
+  left: 0;
+  top: 243px;
+  width: 430px;
+  height: 286px;
+  background: linear-gradient(180deg, rgba(12, 12, 12, 0) 0, rgba(12, 12, 12, 0.85) 75px, #0c0c0c 125px);
+}
+.hero-logo,
+.lck-logo {
+  position: absolute;
+  object-fit: contain;
+}
+.hero-logo.white {
+  filter: brightness(0) invert(1);
+}
+.lck-logo {
+  left: 158.6px;
+  top: 159px;
+  width: 112.7px;
+  height: 80px;
+}
+
+/* ---- 섹션 탭: 스크롤하면 상단바(108) 아래에 붙음 ---- */
+.tabs {
+  position: sticky;
+  top: 108px;
+  z-index: 6;
+  display: flex;
+  height: 48px;
+  padding: 0 20px;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+.tabs.pinned {
+  background: #0c0c0c;
+}
+.tabs.pinned::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -60px;
+  height: 60px;
+  background: #0c0c0c;
+  pointer-events: none;
+}
+.tab {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #9f9f9f;
+}
+.tab::after {
+  content: '';
+  position: absolute;
+  inset: 0 var(--reach);
+}
+.tab[aria-selected='true'] {
+  color: #f5f5f5;
+  box-shadow: inset 0 -2px 0 var(--tab-line);
+}
+
+/* ---- 팀 메인 ---- */
+.team-main {
+  padding-top: 642px;
+}
+.team-main .sections {
+  padding-bottom: 150px;
+}
+.theme-picker {
+  padding-top: 632px;
+}
+.theme-picker .sections {
+  padding: 72px 20px 173px;
+}
+.theme-dots {
+  position: absolute;
+  left: 182px;
+  top: 636px;
+  width: 66px;
+}
+
+/* 선수 카드 220×310 */
+.player-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.face.back .player-card {
+  background: #0c0c0c;
+}
+.player-card .cbg {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.35) 100%),
+    var(--color);
+}
+.card-name {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  width: 192px;
+  font:
+    600 40px/40px 'Barlow Condensed',
+    Pretendard,
+    sans-serif;
+  letter-spacing: 0;
+}
+/* 사진은 흰 사선까지만 보임 */
+.card-photo {
+  left: -42px;
+  top: 45.5px;
+  clip-path: polygon(-60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) 186.59px, -60px 244.41px);
+}
+.card-white {
+  position: absolute;
+  left: 0;
+  top: 240px;
+  width: 220px;
+  height: 46px;
+  background: #fff;
+  clip-path: polygon(0 30px, 100% 0, 100% 13px, 0 43px);
+}
+.card-navy {
+  position: absolute;
+  left: 0;
+  top: 250px;
+}
+.card-pos {
+  position: absolute;
+  right: 14px;
+  top: 275px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.card-pos-big {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: 0;
+  color: #6f6f6f;
+}
+.card-more {
+  position: absolute;
+  right: 12px;
+  top: 280.5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+.card-more svg {
+  color: #9f9f9f;
+}
+.card-more::after {
+  content: '';
+  position: absolute;
+  inset: -14px -10px;
+}
+.card-sign {
+  position: absolute;
+  left: 10px;
+  top: 98.5px;
+  width: 200px;
+  height: 112px;
+}
+.player-photo {
+  position: absolute;
+}
+.player-photo img {
+  position: absolute;
+  max-width: none;
+}
+
+/* 트로피 전시관 */
+.tro {
+  position: relative;
+  width: 430px;
+  height: 315px;
+  margin: 16px -20px 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tro-set {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tro-set img {
+  position: absolute;
+  object-fit: contain;
+}
+.tro-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  text-align: center;
+  font:
+    800 80px/80px 'Barlow Condensed',
+    Pretendard,
+    sans-serif;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.12);
+}
+.tro-years {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 299px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 15.6px;
+  color: #9f9f9f;
+}
+.tro-arrow {
+  position: absolute;
+  top: 132px;
+  width: 24px;
+  height: 24px;
+  color: #6f6f6f;
+}
+.tro-arrow.prev {
+  left: 20px;
+}
+.tro-arrow.next {
+  right: 20px;
+}
+.tro-arrow svg {
+  display: block;
+}
+
+/* 굿즈 줄 (팀 메인) */
+.goods-rows {
+  display: grid;
+  gap: 8px;
+}
+.goods-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 86px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.goods-thumb {
+  position: relative;
+  flex: none;
+  width: 70px;
+  height: 70px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.goods-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.goods-row p {
+  display: grid;
+  gap: 4px;
+}
+.goods-row b {
+  font-size: 16px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goods-row span {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #9f9f9f;
+}
+
+/* 다가오는 경기 */
+.next-card {
+  height: 92px;
+  padding-top: 16px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+/* VS가 언제나 가운데: 양쪽 칸의 폭을 긴 이름에 맞춰 같게 */
+.next-teams {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  width: max-content;
+  height: 36px;
+  margin: 0 auto 8px;
+  align-items: center;
+}
+.next-teams > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.next-teams b {
+  flex: 1;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 31px;
+  color: #fff;
+}
+.next-teams > i {
+  font:
+    700 24px/31px 'Barlow Condensed',
+    Pretendard,
+    sans-serif;
+  letter-spacing: 0;
+  color: #8a8a93;
+}
+.next-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+.next-logo img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.next-card small {
+  display: block;
+  font-size: 12px;
+  line-height: 15.6px;
+  color: #9f9f9f;
+}
+
+/* LCK 순위 */
+.st-head,
+.st-row {
+  display: grid;
+  align-items: center;
+}
+.st-head i,
+.st-row i {
+  text-align: center;
+}
+.st-head {
+  grid-template-columns: 1fr 30px 30px 40px 40px;
+  height: 25px;
+  padding-bottom: 9px;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  line-height: 16px;
+  color: #9f9f9f;
+}
+.st-row {
+  grid-template-columns: 21px 47px 1fr 30px 30px 40px 40px;
+  height: 56px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.st-row + .st-row {
+  height: 57px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.st-row img {
+  justify-self: center;
+  object-fit: contain;
+}
+.st-row b {
+  font-size: 16px;
+  line-height: 24px;
+}
+.st-rank {
+  text-align: center;
+  font-weight: 500;
+  color: #9f9f9f;
+}
+
+/* ---- 굿즈 메인 ---- */
+.goods-main {
+  padding-top: 108px;
+}
+.goods-main .sections {
+  padding-bottom: 114px;
+}
+.banner {
+  display: block;
+  width: 390px;
+  height: 150px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.goods-tiles {
+  display: grid;
+  grid-template-columns: 187px 187px;
+  gap: 24px 16px;
+}
+.goods-tile {
+  height: 240px;
+}
+.goods-photo {
+  position: relative;
+  height: 187px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.goods-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.goods-tile b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+}
+.goods-tile > span {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.goods-badge {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  height: 24px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15.6px;
+  letter-spacing: -0.02em;
+}
+.goods-tile.upcoming .goods-badge {
+  width: 60px;
+  background: var(--accf);
+  color: var(--on-team);
+}
+.goods-tile.soldout .goods-badge {
+  width: 39px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.goods-tile.soldout img {
+  filter: brightness(0.5);
+}
+.goods-tile.soldout .goods-photo {
+  background: #7c7b7b !important;
+}
+.goods-tile.soldout > span {
+  color: #9f9f9f;
+}
+
+/* ---- 굿즈 상세 ---- */
+.goods-detail {
+  padding: 52px 0 109px;
+}
+.goods-detail .sections {
+  gap: 40px;
+  padding: 20px 20px 16px;
+}
+.product-photo {
+  position: relative;
+  width: 430px;
+  height: 430px;
+  overflow: hidden;
+}
+.light {
+  background: #f6f6f6;
+}
+.light > img,
+.product-photo .cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.product-photo .cover {
+  object-fit: cover;
+}
+.sold-out {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 9px;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(2.5px);
+  backdrop-filter: blur(2.5px);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 39px;
+}
+.still-dots,
+.photo-dots {
+  position: absolute;
+  top: 404px;
+}
+.still-dots {
+  left: 182px;
+  display: flex;
+  gap: 6px;
+}
+.still-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(12, 12, 12, 0.3);
+}
+.still-dots i:first-child {
+  width: 18px;
+  background: rgba(12, 12, 12, 0.5);
+}
+.photo-dots {
+  left: 200px;
+  width: 30px;
+}
+.photo-swiper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+  outline: 0;
+}
+.photo-swiper::-webkit-scrollbar {
+  display: none;
+}
+.photo-swiper > div {
+  position: relative;
+  flex: none;
+  width: 430px;
+  height: 430px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.photo-swiper.drag {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+.photo-swiper:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+.teaser-date,
+.teaser-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+.teaser-date {
+  top: 170px;
+  font:
+    400 58px/64px Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 0;
+  color: #ebebeb;
+}
+.teaser-cap {
+  top: 250px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 1.2px;
+  color: #fff;
+}
+.teaser-logo {
+  position: absolute;
+  top: 71px;
+  height: 34px;
+  object-fit: contain;
+}
+.teaser-logo.white {
+  filter: brightness(0) invert(1);
+}
+.product-name small {
+  display: block;
+  height: 24px;
+  font-size: 12px;
+  line-height: 15.6px;
+  color: #9f9f9f;
+}
+.product-name h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  word-break: keep-all;
+}
+.product-name strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 39px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 40px;
+  color: #9f9f9f;
+}
+.chip[aria-pressed='true'] {
+  background: var(--accf);
+  box-shadow: none;
+  color: var(--on-team);
+}
+/* 상품 상세 정보 · 배송 정보: 사이에 가는 선 */
+.fold .section-head:last-child {
+  margin-bottom: 0;
+}
+.fold + .fold {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+/* 하단바 위 16에 붙어 있다가 화면 끝에서 제자리에 놓임 */
+.sticky-button {
+  position: sticky;
+  bottom: 85px;
+  z-index: 3;
+  height: 88px;
+  padding: 24px 20px 0;
+  background: linear-gradient(rgba(12, 12, 12, 0), #0c0c0c 24px);
+}
+
+/* ---- 선수 상세 ---- */
+.player-hero {
+  position: relative;
+  height: 510px;
+}
+.player-hero-photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 430px;
+  height: 510px;
+  overflow: hidden;
+}
+.player-hero::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 310px;
+  width: 430px;
+  height: 219px;
+  background: linear-gradient(180deg, rgba(12, 12, 12, 0) 0, rgba(12, 12, 12, 0.85) 120px, #0c0c0c 200px);
+}
+.player-name {
+  position: absolute;
+  z-index: 2;
+  left: 20px;
+  top: 381px;
+}
+.player-name p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 21px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.player-name p:first-child {
+  height: 20px;
+  font-size: 10px;
+  line-height: 13px;
+}
+.player-name img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.player-name i {
+  width: 1px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.player-name .sub {
+  color: #9f9f9f;
+}
+.player-name h1 {
+  margin: 4px 0;
+  font:
+    600 60px/60px 'Barlow Condensed',
+    Pretendard,
+    sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.player-detail.pr .sections {
+  padding-bottom: 125px;
+}
+.player-detail.pg .sections {
+  padding-bottom: 120px;
+}
+/* 선수단 */
+.roster {
+  display: grid;
+  grid-template-columns: repeat(5, 71.6px);
+  gap: 8px;
+}
+.roster > .dim {
+  opacity: 0.5;
+}
+.player-tile {
+  position: relative;
+  height: 70px;
+  margin-bottom: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.player-tile > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.roster small {
+  display: block;
+  font-size: 10px;
+  line-height: 13px;
+  color: #9f9f9f;
+}
+.roster b {
+  display: block;
+  font-size: 14px;
+  line-height: 21px;
+  white-space: pre;
+}
+.screen .wsk {
+  margin: 0 -20px;
+}
+
+/* ---- 이전 팀 화면 ---- */
+.old-team {
+  padding-top: 368px;
+}
+.old-team.ti .sections {
+  padding-bottom: 125px;
+}
+.old-team .hp27 {
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.hp27 svg {
+  color: #9f9f9f;
+}
