@@ -8,6 +8,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1500,
     // home-stage.html: 홈 화면 안쪽(3D 트로피). 앱의 홈이 불러와요
-    rollupOptions: { input: ['index.html', 'home-stage.html'] },
+    // team-stage.html: 팀 화면 안쪽. 앱의 팀 탭이 불러와요
+    rollupOptions: { input: ['index.html', 'home-stage.html', 'team-stage.html'] },
   },
 })

@@ -1,0 +1,20 @@
+// 응원 팀을 고르기 전의 팀 메인: 테마 카드 → 다가오는 경기 → LCK 순위 → 팀 굿즈
+import { NextMatch } from '../components/NextMatch.jsx';
+import { Standings } from '../components/Standings.jsx';
+import { TeamGoods } from '../components/GoodsCards.jsx';
+import { ThemeCards } from '../components/ThemeCards.jsx';
+
+export function ThemePicker({ screen }) {
+  const { team } = screen;
+  return (
+    <div className="screen theme-picker">
+      <img className="lck-logo" src="a/lck_logo.png" alt="LCK" />
+      <ThemeCards />
+      <div className="sections">
+        <NextMatch team={team} />
+        <Standings />
+        <TeamGoods team={team} />
+      </div>
+    </div>
+  );
+}

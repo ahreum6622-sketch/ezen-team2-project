@@ -10,6 +10,7 @@ import Home from './pages/home/Home.jsx'
 import Notice from './pages/home/Notice.jsx'
 import Guide from './pages/home/Guide.jsx'
 import TeamStage from './pages/team/TeamStage.jsx'
+import MatchStage from './pages/match/MatchStage.jsx'
 import Watch from './pages/watch/Watch.jsx'
 import Notifications from './pages/notifications/Notifications.jsx'
 import My from './pages/my/My.jsx'
@@ -55,12 +56,11 @@ function Shell() {
           <Route path="/home" element={<Home />} />
           <Route path="/home/notice" element={<Notice />} />
           <Route path="/home/guide" element={<Guide />} />
-          {/* 팀·경기는 한 화면(TeamStage)이 같이 맡아요 */}
           <Route element={<TeamStage />}>
             <Route path="/team/*" element={null} />
             <Route path="/goods/:goodsId" element={null} />
-            <Route path="/match/*" element={null} />
           </Route>
+          <Route path="/match/*" element={<MatchStage />} />
           <Route path="/watch" element={<Watch />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/notifications/settings" element={<NotificationSettings />} />
