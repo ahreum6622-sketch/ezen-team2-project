@@ -8,7 +8,7 @@ export const RANKING = [
     name: '젠지',
     win: 19,
     setDiff: 22,
-    color: '#E5B967',
+    color: '#D4B780',
     crop: [0.27, 1],
   },
   {

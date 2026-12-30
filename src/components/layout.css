@@ -49,7 +49,7 @@
   background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;
 }
 .segment-item { flex: 1; min-height: 36px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-2); }
-.segment-item.on { background: var(--point); color: #fff; font-weight: 700; }
+.segment-item.on { background: var(--point); color: var(--on-point); font-weight: 700; }
 .segment.small { display: inline-flex; margin: 0; border-radius: 12px; border-color: rgba(255, 255, 255, 0.08); padding: 3px; }
 .segment.small .segment-item { flex: none; min-height: 28px; padding: 0 12px; border-radius: 9px; font-size: 12px; }
 

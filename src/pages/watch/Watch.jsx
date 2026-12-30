@@ -23,7 +23,7 @@ const ChatBox = () => (
 
 // "T1 응원" 처럼 팀 약자만 팀 색으로
 // 점수 옆 로고: 로고 모양으로 색을 칠해서, 응원 누르면 흰색 → 팀색이 테두리 없이 깔끔하게 바뀜
-const LOGO_COLOR = { gen: '#D2B984' } // 젠지 로고 실제 금색 (팀색보다 밝음)
+const LOGO_COLOR = { gen: '#D4B780' } // 젠지 로고 금색 (팀색과 같음)
 // 실시간 응원 라이브 영상: 자동재생 · 계속 반복 · 가운데 버튼으로 멈춤/재생 · 음소거 버튼으로 소리
 function LiveVideo({ paused, muted, timeRef }) {
   const v = useRef(null)

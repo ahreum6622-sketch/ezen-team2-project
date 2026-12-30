@@ -27,10 +27,10 @@ body {
   --ez: cubic-bezier(0.22, 1, 0.3, 1);
 }
 body[data-t='gen'] {
-  --c: #e5b967;
-  --lt: #e5b967;
+  --c: #d4b780;
+  --lt: #d4b780;
   --on: #0b0b0d;
-  --rgb: 229, 185, 103;
+  --rgb: 212, 183, 128;
 }
 body[data-t='dk'] {
   --c: #0ec7b5;

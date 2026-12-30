@@ -3,7 +3,7 @@
 export const TEAMS = {
   none: { label: 'LCK', short: 'LCK', color: '#7246E8', ink: '#fff', team: '#48188D', rgb: '72,24,141', rank: -1 },
   t1: { label: 'T1', short: 'T1', color: '#E4002B', ink: '#fff', team: '#E4002B', rgb: '228,0,43', rank: 2 },
-  gen: { label: '젠지', short: 'GEN', color: '#E5B967', ink: '#111', team: '#E5B967', rgb: '229,185,103', rank: 0 },
+  gen: { label: '젠지', short: 'GEN', color: '#D4B780', ink: '#111', team: '#D4B780', rgb: '212,183,128', rank: 0 },
   dk: { label: '담원', short: 'DK', color: '#0EC7B5', ink: '#111', team: '#0EC7B5', rgb: '14,199,181', rank: 3 },
 };
 

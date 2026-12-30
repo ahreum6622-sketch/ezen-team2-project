@@ -19,7 +19,7 @@ export const POG = [
     position: 'JGL',
     team: 'gen',
     teamName: 'GEN',
-    color: '#E5B967',
+    color: '#D4B780',
     kda: '4/1/11',
   },
   {
