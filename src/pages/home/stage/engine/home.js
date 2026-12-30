@@ -1,7 +1,10 @@
 // 등장(인트로) → 히어로 → 하강 → 하이라이트의 움직임
 // 화면 요소를 id로 찾아 직접 움직입니다. 요소는 components/TrophyStage.jsx에 있습니다.
+import { CARD_PACE } from './cards.js';
 import heroShader from './hero.frag.glsl?raw';
-import { IMG } from './images.js';
+import { HIGHLIGHTS, IMG } from './images.js';
+import { startsAtHero } from '../startMode.js';
+import { createLights } from './lights.js';
 
 export function startHome() {
   document.getElementById('arenaImg').src = IMG['arena_t1.jpg'];
@@ -22,7 +25,7 @@ export function startHome() {
     F = { x: 766, y: 1247 };
 
   // ── 카드 8장 (첫 장만 실제 하이라이트 캡처, 나머지는 경기 화면·경기장 사진을 잘라 만든 샘플) ──
-  const SRC = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => 'hl/' + n); // 하이라이트 사진 8장 (768×1056, 카드의 3배 크기)
+  let SRC = HIGHLIGHTS.none; // 하이라이트 포스터 8장 (768×1056, 카드의 3배 크기). 팀을 고르면 setHighlights가 바꿈
   const ring = $('ring');
   ring.style.transform = 'translateY(-7%) rotateX(-8deg)';
   ring.innerHTML = SRC.map(
@@ -395,6 +398,7 @@ export function startHome() {
   };
   useScene(0);
   const HBG = { n: 0, vis: 0 };
+  const lights = createLights($('lightBack'), $('lightFront'), $('phero')); // 배경 조명 (engine/lights.js)
   {
     const FS = heroShader,
       GLM = new Set([1, 2, 3, 4, 7, 8, 9, 10, 12]),
@@ -740,6 +744,7 @@ void main(){
     const old = window.heroBg;
     window.heroBg = (a, e, z, tx, drop = 0) => {
       old(a, e, z, tx);
+      lights.zoom(z / HEROES[HBG.n].L.cup.zoom);
       if (!window.RIG) return;
       const ra = e > 0 ? window.lightK * (window.heroGate ?? 1) * (1 - 0.5 * smooth01((e - 0.25) / 0.7)) : a;
       phero.style.setProperty('--ra', ra.toFixed(3));
@@ -1126,6 +1131,7 @@ void main(){
     const n = (((i + 2 * o - 2) % 8) + 8) % 8;
     if (card.pic !== n) {
       card.pic = n;
+      card.querySelector('[data-old]')?.remove();
       card.querySelector('img').src = IMG[SRC[n]];
     }
   };
@@ -1134,9 +1140,39 @@ void main(){
     (_, i) =>
       `<article class="pcard" data-i="${i}"><div class="ptilt"><div class="pin"><div class="pim"><img decoding="sync" alt="" draggable="false"></div></div></div></article>`,
   ).join('');
+  // 팀을 바꾸면 새 포스터 8장을 다 불러온 뒤, 보이는 카드마다 이전 포스터 위에 겹쳐 서서히 바꿈
+  let wantHl = 'none';
+  const setHighlights = async (team) => {
+    const id = HIGHLIGHTS[team] ? team : 'none',
+      next = HIGHLIGHTS[id];
+    if (wantHl === id) return;
+    wantHl = id;
+    await Promise.all(
+      next.map((k) => {
+        const m = new Image();
+        m.src = IMG[k];
+        return m.decode().catch(() => {});
+      }),
+    );
+    if (wantHl !== id) return; // 기다리는 동안 다른 팀을 골랐으면 그만둠
+    SRC = next;
+    for (const card of PC) {
+      if (card.pic === undefined) continue;
+      const img = card.querySelector('img:not([data-old])'),
+        old = img.cloneNode();
+      old.dataset.old = '';
+      card.querySelectorAll('[data-old]').forEach((x) => x.remove());
+      img.after(old);
+      img.src = IMG[SRC[card.pic]];
+      old
+        .animate({ opacity: [1, 0] }, { duration: motion.matches ? 0 : 600, easing: 'ease', fill: 'forwards' })
+        .finished.catch(() => {})
+        .then(() => old.remove());
+    }
+  };
   const PC = [...pring.children],
     PK = 390 / 430; // 원본 430 기준 → 390 폰
-  const pst = { active: 0, total: 0, moving: false, timer: 0, lit: false };
+  const pst = { active: 0, total: 0, moving: false, timer: 0, lit: false, want: null };
   const ringSlot = (i, a, n) => {
     let s = i - a;
     if (s > n / 2) s -= n;
@@ -1147,31 +1183,32 @@ void main(){
   const SEAT_SLOT = [-2, -3, 4, 3, 2, null, null, 1, 0, -1, null, null],
     mod12 = (v) => ((v % 12) + 12) % 12;
   const seatOf = (i, active) => mod12(8 - (i - active)); // 8 = 상단 가운데
-  // 모서리가 둥근 사각형(사다리꼴) 길. 네 꼭짓점에서 반지름 r의 호로 이음
-  const roundPath = (P, r) => {
-    let d = '';
-    for (let i = 0; i < 4; i++) {
-      const p = P[i],
-        a = P[(i + 3) % 4],
-        b = P[(i + 1) % 4],
-        u = [a[0] - p[0], a[1] - p[1]],
-        v = [b[0] - p[0], b[1] - p[1]],
-        lu = Math.hypot(...u),
-        lv = Math.hypot(...v),
-        t = r / Math.tan(Math.acos((u[0] * v[0] + u[1] * v[1]) / lu / lv) / 2);
-      d += `${i ? 'L' : 'M'}${(p[0] + (u[0] / lu) * t).toFixed(2)} ${(p[1] + (u[1] / lu) * t).toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(p[0] + (v[0] / lv) * t).toFixed(2)} ${(p[1] + (v[1] / lv) * t).toFixed(2)}`;
-    }
-    return `path("${d}Z")`;
-  };
   const ROUND = 8,
     DECKZ = 0.84; // ROUND: 화면에서 보이는 카드 모서리(px) · DECKZ: 카드 고리 전체 배율
-  // 커서를 따라 카드가 기울어짐 (u·v: 카드 가운데에서 -.5~.5)
-  const LEAN = { y: 12, x: 10 }; // 기울기(°)
-  function lean(c, u = 0, v = 0) {
-    const st = c.style;
-    c.tilted = !!(u || v);
-    st.setProperty('--ry', (u * LEAN.y).toFixed(2) + 'deg');
-    st.setProperty('--rx', (-v * LEAN.x).toFixed(2) + 'deg');
+  // 뒤 카드 5장: 크기가 모두 같은 카드를 안쪽으로 휜 벽에 나란히 세우고, 한 시점에서 본 모양 그대로 그림.
+  // 그래서 위아래 모서리와 사진 속 그림이 모두 같은 소실점으로 모임. 길이는 가운데 카드의 높이를 1로 봄
+  const WALL = { w: 0.69, r: 1.455, far: 2.92, eye: 0.42 }; // 카드 폭 · 벽의 반지름 · 보는 거리 · 눈높이(카드 위에서부터)
+  // u: 길 위의 자리(0~4, 2가 가운데) · high·top: 가운데 카드의 높이와 윗변
+  function wall(card, u, high, top) {
+    const t = clamp(u > 8 ? u - 12 : u, -1.5, 5.5) - 2,
+      a = (t * (WALL.w + (window.rearGap ?? 8) / 105)) / WALL.r,
+      H = Math.round(high * 1.5),
+      W = Math.round(H * WALL.w),
+      edge = (s) => [
+        WALL.r * Math.sin(a) + s * WALL.w * Math.cos(a), // 가로 자리
+        1 - (WALL.r * (1 - Math.cos(a)) + s * WALL.w * Math.sin(a)) / WALL.far, // 먼 정도(가까울수록 작음)
+      ],
+      [x0, d0] = edge(-0.5),
+      [x1, d1] = edge(0.5),
+      k = (d1 - d0) / W,
+      eye = WALL.eye * high,
+      st = card.style;
+    st.width = W + 'px';
+    st.height = H + 'px';
+    st.setProperty('--r', ((ROUND * H * (d0 + d1)) / 2 / high / DECKZ).toFixed(2) + 'px');
+    st.transformOrigin = '0 0';
+    st.transform = `matrix3d(${((x1 - x0) / W) * high},${(eye + top) * k},0,${k},0,${high / H},0,0,0,0,1,0,${x0 * high},${(eye + top) * d0 - eye},0,${d0})`;
+    return clamp((2.95 - Math.abs(t)) / 0.25); // 화면 밖에서는 숨김
   }
   function pRender(flow = 1, move = null, el = 99) {
     // flow: 등장 진행도 0→1 (평소에는 1) · move: 한 칸 넘어가는 중
@@ -1200,24 +1237,13 @@ void main(){
       const isRear = absSlot >= 2;
       const rearDepthRatio = isRear ? clamp((absSlot - 2) / (count / 2 - 2), 0, 1) : 0;
       const rearDirection = Math.sign(slot);
-      // 뒤 카드 5장: 카드 너비가 달라도 카드 사이 간격(REAR_GAP)이 모두 같도록 가운데부터 차례로 배치
-      const RW = (s) => (s === 2 ? 115 : s === 3 ? 100 : 86) * PK,
-        REAR_GAP = window.rearGap ?? 8;
-      const rearOffset =
-        absSlot === 3
-          ? RW(4) / 2 + REAR_GAP + RW(3) / 2
-          : absSlot === 2
-            ? RW(4) / 2 + RW(3) + RW(2) / 2 + REAR_GAP * 2 + 1.2
-            : 0; // +1.2: 안쪽 카드 기울기(원근)로 바깥 간격이 1px 좁아 보이는 것 보정
       const RS = window.rearScale || 1,
         FS = window.frontScale || 1; // 뒤 카드 / 앞 카드 크기는 서로 따로
-      const x = isRear ? rearDirection * rearOffset * RS : ringX * FS;
+      const x = isRear ? 0 : ringX * FS; // 뒤 카드의 자리는 wall()이 정함
       const y = isRear
         ? rearShelfTop + rearDepthRatio * rearShelfDrop + (window.rearShift || 0) - (rearCenter ? 10 : 0)
         : ringY * FS + ((FS - 1) * 352) / 2 + (window.frontShift || 0); // 윗변은 그대로 두고 아래로 커짐
-      const rearTilt = absSlot === 2 ? 16 : absSlot === 3 ? 10 : absSlot === 4 ? 5 : 0;
-      const rearInset = absSlot === 2 ? 8 : absSlot === 3 ? 6 : 4;
-      const rotateY = isRear ? -rearDirection * rearTilt : clamp(-angle * 0.25, -38, 38);
+      const rotateY = isRear ? 0 : clamp(-angle * 0.25, -38, 38);
       const scale = isRear ? 1 : clamp(0.7 + depthRatio * 0.3, 0.7, 1);
       const opacity = isRear
         ? 0.76 - rearDepthRatio * 0.08
@@ -1234,11 +1260,6 @@ void main(){
       const saturation = isRear ? 0.76 - rearDepthRatio * 0.07 : absSlot === 1 ? 0.78 : 1;
       const blur = isRear ? rearDepthRatio * 0.08 : Math.min(rearRatio * 0.18, 0.18);
       const zIndex = 80 + Math.round(frontness * 34) - Math.round(absSlot * 3);
-      const rearWidth = (absSlot === 2 ? 115 : absSlot === 3 ? 100 : 86) * PK,
-        rearHeight = (absSlot === 2 ? 175 : absSlot === 3 ? 145 : 126) * PK; // 뒤 카드 (바깥 115×175 · 안쪽 100×145 · 가운데 86×126)
-      // 자세를 숫자로만 돌려줌 → 등장 때 두 자리 사이를 부드럽게 이을 수 있음
-      const inL = !isRear ? 0 : rearDirection < 0 ? 0 : rearCenter ? 4 : rearInset,
-        inR = !isRear ? 0 : rearDirection > 0 ? 0 : rearInset;
       return {
         x,
         y,
@@ -1251,61 +1272,31 @@ void main(){
         contrast,
         saturation,
         blur,
-        w: isRear ? rearWidth * RS : 256,
-        h: isRear ? rearHeight * RS : 352,
-        ox: !isRear || rearCenter ? 50 : rearDirection < 0 ? 100 : 0,
-        inL,
-        inR,
+        w: isRear ? 78 * RS : 256,
+        h: isRear ? 114.3 * RS : 352, // 뒤 카드는 가운데 카드의 크기
         isRear,
       };
     };
-    const apply = (card, p, on) => {
+    const apply = (card, p, on, u) => {
       // 상자 크기는 정수로, 나머지 소수점은 배율로 → 움직일 때 1px씩 떨리지 않음
-      const W = moving ? Math.round(p.w) : p.w,
-        H = moving ? Math.round(p.h) : p.h,
-        sx = p.w / W,
-        sy = p.h / H;
-      const st = card.style,
-        x = p.x - (p.ox / 100 - 0.5) * (W - p.w),
-        y = p.y - (H - p.h) / 2;
-      st.opacity = String(p.opacity);
+      const st = card.style;
       st.zIndex = String(Math.round(p.zIndex));
-      st.width = W === 256 ? '' : W + 'px';
-      st.height = H === 352 ? '' : H + 'px';
-      // 모서리: 카드마다 다른 배율(크기 × 원근)을 되돌려 화면에서는 모두 8px
-      const zoom = (DECKZ * p.scale * sx * 835) / (835 - p.z),
-        R0 = ROUND / zoom,
-        one = 1 / zoom,
-        cut = p.isRear || p.inL || p.inR,
-        pim = (card.pim ??= card.querySelector('.pim'));
-      st.setProperty('--r', R0.toFixed(2) + 'px');
-      if (cut) {
-        const l = (p.inL / 100) * H,
-          q = (p.inR / 100) * H;
-        st.clipPath = roundPath(
-          [
-            [0, l],
-            [W, q],
-            [W, H - q],
-            [0, H - l],
-          ],
-          R0,
-        );
-        pim.style.clipPath = p.isRear
-          ? roundPath(
-              [
-                [one, l + one],
-                [W - one, q + one],
-                [W - one, H - q - one],
-                [one, H - l - one],
-              ],
-              R0 - one,
-            )
-          : '';
-      } else st.clipPath = pim.style.clipPath = '';
-      st.transformOrigin = p.ox === 50 && !p.isRear ? '' : `${p.ox}% 50%`;
+      if (p.isRear) st.opacity = String(p.opacity * wall(card, u, at[2].h, at[2].y));
+      else {
+        const W = moving ? Math.round(p.w) : p.w,
+          H = moving ? Math.round(p.h) : p.h,
+          sx = p.w / W,
+          sy = p.h / H,
+          y = p.y - (H - p.h) / 2;
+        st.opacity = String(p.opacity);
+        st.width = W === 256 ? '' : W + 'px';
+        st.height = H === 352 ? '' : H + 'px';
+        // 모서리: 카드마다 다른 배율(크기 × 원근)을 되돌려 화면에서는 모두 8px
+        st.setProperty('--r', (ROUND / ((DECKZ * p.scale * sx * 835) / (835 - p.z))).toFixed(2) + 'px');
+        st.transformOrigin = '';
+        st.transform = `translateX(-50%) translate3d(${p.x}px, ${y}px, ${p.z}px) rotateY(${p.rotateY}deg) scale(${p.scale * sx}, ${p.scale * sy})`;
+      }
       st.filter = `brightness(${p.brightness}) contrast(${p.contrast}) saturate(${p.saturation}) blur(${p.blur + haze}px)`;
-      st.transform = `translateX(-50%) translate3d(${x}px, ${y}px, ${p.z}px) rotateY(${p.rotateY}deg) scale(${p.scale * sx}, ${p.scale * sy})`;
       card.classList.toggle('is-rear', p.isRear);
       // 층은 카드가 화면 밖에 있을 때만 바꿈 → 보이는 동안 앞뒤가 갑자기 뒤집히지 않음
       if (card.hop || Math.abs(p.x) > 330 || el < FLOW[0] + 0.1 || !moving) {
@@ -1313,36 +1304,20 @@ void main(){
         if (card.parentNode !== layer) layer.append(card);
       }
       card.classList.toggle('is-active', on);
-      if (!on && card.tilted) lean(card); // 기울어진 채 옆으로 넘어가지 않게
     };
     const at = SEAT_SLOT.map((slot) => (slot === null ? null : poseOf(slot))),
       moving = flow < 1 || !!move;
     const beside = (p, dx) => ({ ...p, x: p.x + dx });
-    const RSC = window.rearScale || 1,
-      small = at[0].w + ((window.rearGap ?? 8) + 1.2) * RSC,
-      big = at[7].x - at[8].x + 24;
-    at[5] = beside(at[4], small);
+    const big = at[7].x - at[8].x + 24;
     at[6] = beside(at[7], big); // 오른쪽 밖: 작은 채로 나감 → 다 커진 상태로 대기
+    at[5] = { ...at[4], x: at[6].x };
     at[10] = beside(at[9], -big);
-    at[11] = beside(at[0], -small); // 왼쪽 밖
+    at[11] = { ...at[0], x: at[10].x }; // 왼쪽 밖
     // 자리 사이를 꺾임 없는 곡선으로 이음 (자리에 닿을 때 속도가 튀지 않고, 자리 값을 넘어서지도 않음)
     const slope = (k, i) => {
       const a = at[i][k] - at[mod12(i - 1)][k],
         b = at[mod12(i + 1)][k] - at[i][k];
       return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
-    };
-    // 뒤 카드의 가로 위치: 가운데 자리에서 '카드 폭 + 간격'을 차례로 쌓아 구함 → 움직이는 동안에도 간격이 늘 같음
-    const widthAt = (v) => (v <= 0 || v >= 4 ? at[0].w : poseAt(v).w);
-    const gapAt = (v) => ((window.rearGap ?? 8) + 1.2 * clamp(Math.abs(v - 2) - 0.5)) * RSC;
-    const rearX = (u) => {
-      const n = Math.round(u - 2),
-        a = u - 2 - n,
-        dir = Math.sign(n);
-      let v = 2 + a,
-        x = a * (widthAt(1.5) + gapAt(2));
-      for (let i = 0; i < Math.abs(n); i++, v += dir)
-        x += dir * (widthAt(v) / 2 + gapAt(v + dir / 2) + widthAt(v + dir) / 2);
-      return x;
     };
     const poseAt = (u) => {
       const lo = Math.floor(u),
@@ -1363,12 +1338,6 @@ void main(){
               (f3 - f2) * slope(k, hi);
       return p;
     };
-    const place = (u) => {
-      const p = poseAt(u);
-      if (u <= 5) p.x = rearX(u);
-      else if (u >= 11) p.x = rearX(u - 12);
-      return p;
-    };
     const [turns, cb] = pace.ring,
       ca = 1,
       left = Math.pow(1 - flow, cb) * turns; // 등장 때 남은 칸 수: 이미 돌고 있던 고리가 길게 감속하며 제자리에 멈춤
@@ -1383,15 +1352,14 @@ void main(){
     PC.forEach((card, i) => {
       const seat = seatOf(i, pst.active);
       showPic(card, i, 8 - i + pst.total - (move ? move.by * (1 - move.t) : moving ? left : 0));
-      if (!moving) return apply(card, at[seat], seat === 8);
-      if (move)
-        return apply(
-          card,
-          place(mod12(move.from[i] + move.by * move.t)),
-          move.t > 0.5 ? seat === 8 : move.from[i] === 8,
-        );
+      if (!moving) return apply(card, at[seat], seat === 8, seat);
+      if (move) {
+        const u = mod12(move.from[i] + move.by * move.t);
+        return apply(card, poseAt(u), move.t > 0.5 ? seat === 8 : move.from[i] === 8, u);
+      }
       // 등장: 어둠 속에서 돌던 고리에 불이 들어옴 (뒤 작은 카드 먼저 → 앞 큰 카드). 트로피가 앞을 지나는 동안 큰 카드는 조금 어둡게
-      const p = place(mod12(seat - left));
+      const u = mod12(seat - left),
+        p = poseAt(u);
       p.opacity *= p.isRear ? smooth(rg(el, FLOW[0] + 0.04, FLOW[0] + 0.3)) : smooth(rg(el, FLOW[0], FLOW[0] + 0.06));
       if (!p.isRear) {
         // 옆 카드는 원래 조금 투명함 → 트로피가 뒤를 지나는 동안에는 투명도 대신 밝기로 낮춰 비치지 않게 함
@@ -1400,10 +1368,10 @@ void main(){
         p.opacity = o + (1 - o) * solid;
         p.brightness *= o + (1 - o) * (1 - solid);
       }
-      apply(card, p, left < 0.5 && seat === 8);
+      apply(card, p, left < 0.5 && seat === 8, u);
     });
   }
-  function pGo(next) {
+  function pGo(next, done) {
     if (pst.moving) return;
     const n = PC.length,
       to = (next + n) % n;
@@ -1419,15 +1387,13 @@ void main(){
       void phero.offsetWidth;
       phero.classList.remove('is-turning');
       pst.moving = false;
-      if (mouse) {
-        const c = PC.find((c) => c.classList.contains('is-active'));
-        if (c?.contains(document.elementFromPoint(...mouse))) follow(c, ...mouse);
-      }
+      done?.();
+      if (pst.want !== null) pShow(pst.want); // 넘어가는 중에 누른 카드
     };
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return end();
     phero.classList.add('is-turning');
     const began = performance.now(),
-      dur = pace.turn + pace.turn * 0.22 * (Math.abs(by) - 1);
+      dur = (pace.turn + pace.turn * 0.22 * (Math.abs(by) - 1)) / CARD_PACE.speed;
     const turn = (now) => {
       const t = clamp((now - began) / dur);
       if (t >= 1 || !pst.lit) return end();
@@ -1443,10 +1409,20 @@ void main(){
     };
     requestAnimationFrame(turn);
   }
+  // 누른 사진이 상단 가운데로 오게 함. 카드는 화면 밖에서 사진을 바꿔 끼우므로(showPic), 카드가 아니라 사진 순서로 몇 칸 돌지 정함
+  function pShow(pic) {
+    pst.want = pst.moving ? pic : null;
+    if (pst.moving) return;
+    const front = PC[pst.active].pic,
+      ahead = (pic - front + 8) % 8;
+    if (!ahead) return pAuto(true);
+    pAuto(false);
+    pGo(pst.active + (ahead > 4 ? ahead - 8 : ahead), () => pAuto(pst.lit)); // 도착한 뒤부터 다시 1.8초를 셈
+  }
   function pAuto(on) {
     clearInterval(pst.timer);
     if (on && !matchMedia('(prefers-reduced-motion:reduce)').matches)
-      pst.timer = setInterval(() => pGo(pst.active + 1), 2500);
+      pst.timer = setInterval(() => pGo(pst.active + 1), CARD_PACE.every);
   }
   // 스와이프: 40px 넘게 밀면 한 칸 (세로는 페이지 스크롤)
   let pX = null,
@@ -1465,36 +1441,9 @@ void main(){
       pAuto(true);
     }
   });
-  let mouse = null; // 마지막 커서 자리. 카드가 저절로 넘어온 뒤에도 커서 아래 카드가 바로 따라오게 함
-  addEventListener(
-    'pointermove',
-    (e) => {
-      mouse = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null;
-    },
-    { passive: true },
-  );
-  document.documentElement.addEventListener('pointerleave', () => {
-    mouse = null;
-  });
-  function follow(c, x, y) {
-    const r = c.getBoundingClientRect(),
-      u = (x - r.left) / r.width - 0.5,
-      v = (y - r.top) / r.height - 0.5;
-    if (Math.abs(u) <= 0.5 && Math.abs(v) <= 0.5) lean(c, u, v);
-  }
-  PC.forEach((c) => {
-    c.addEventListener('pointermove', (e) => {
-      if (!c.classList.contains('is-active') || e.pointerType !== 'mouse') return;
-      follow(c, e.clientX, e.clientY);
-    });
-    c.addEventListener('pointerleave', () => lean(c));
-  });
-  PC.forEach((c, i) =>
+  PC.forEach((c) =>
     c.addEventListener('click', () => {
-      if (!c.classList.contains('is-active')) {
-        pGo(i);
-        pAuto(true);
-      }
+      if (!c.classList.contains('is-active')) pShow(c.pic);
     }),
   );
   pRender();
@@ -2146,7 +2095,7 @@ void main(){
     hold = 0,
     staged = false; // el: 스크린에 들어온 뒤 흐른 시간(초). -1이면 아직 밖
   // ── 속도 ── all 전체 × 구간별 배수. 구간이 바뀌는 곳은 부드럽게 이어 붙임. 히어로에 떠 있는 동안은 항상 원래 속도
-  const RATE = { all: 1, sweep: 1, back: 1, fall: 1, land: 1, slow: 1 };
+  const RATE = { all: 1, sweep: 1, back: 1, fall: 1, land: 1, slow: 1, tail: 1 }; // tail: 줄이 사라지는 동안만
   window.slowK = 1;
   const heroRate = (v) => {
     const L = pace.hero[1] * (window.flowNow?.time ?? 1),
@@ -2164,6 +2113,7 @@ void main(){
   };
   const fallRate = (v) =>
     RATE.all *
+    lerp(1, RATE.tail, smooth(rg(v, 0.48, 0.58)) * (1 - smooth(rg(v, 1.35, 1.45)))) *
     lerp(RATE.fall, RATE.land, smooth(rg(v / LAND, 0.6, 0.85))) *
     lerp(window.flowNow?.fr?.(clamp(v / LAND)) ?? 1, 1, smooth(rg(v / LAND, 1, 1.2)));
   const secondsOf = (rate, a, b) => {
@@ -2346,6 +2296,8 @@ void main(){
       else if (onStage) cup.hero(el - heroAt, heroLen);
       else if (staged) cup.hero(0, heroLen);
     }
+    if (onStage) lights.frame({ t: el - heroAt, fel, land: LAND, now });
+    if (lights.tinting() && fel >= LAND && cup?.on) cup.draw(); // 하이라이트: 트로피와 단상에 비친 빛도 배경과 함께 서서히 물듦
     if (fel >= LAND && HBG.vis) window.heroBg(0, 1, 1, 0); // 하이라이트에서는 히어로 배경이 남지 않음
     if (onStage !== staged) {
       staged = onStage;
@@ -2406,7 +2358,7 @@ void main(){
       autoK = Math.min(1, autoK + dt / 0.9);
       if (ringOn && !reduced) T0 += autoDir * AUTO * dt * autoK * autoK;
     } else autoK = 0;
-    // 카드가 다 들어온 뒤부터 2.5초마다 자동 회전
+    // 카드가 다 들어온 뒤부터 CARD_PACE.every(cards.js)마다 자동 회전
     const litNow = enterT > 0;
     if (fel < FLOW[0]) phero.classList.remove('is-lit');
     if (litNow !== pst.lit) {
@@ -2642,6 +2594,8 @@ void main(){
     travel = 1;
     phero.style.opacity = 0;
     phero.classList.add('is-cut');
+    phero.classList.remove('is-lit'); // 카드는 서서히가 아니라 바로 사라짐
+    void phero.offsetWidth;
   };
   const goFirst = (fall = false) => {
     landOnly = false;
@@ -2813,6 +2767,15 @@ void main(){
     { n: '에메랄드 컷', c: '#1f62c4', a: [2.3, 0.95, 0.22], b: [0.002, 0.01, 0.06], g: 1.35, w: 1.1, cut: 1 },
     { n: '잔 커팅', c: '#2f7fe0', a: [2.1, 0.8, 0.18], b: [0.002, 0.012, 0.07], g: 1.5, w: 1.1, cut: 2 },
   ];
+  // 팀원 피드백: 파란 계열이 아닌 보석
+  GEMS.push(
+    { n: '루비', c: '#c4122e', a: [0.24, 2.7, 2.1], b: [0.05, 0.002, 0.006], g: 1.5, w: 1, cut: 0 },
+    { n: '에메랄드', c: '#12a066', a: [2.5, 0.26, 1.5], b: [0.002, 0.04, 0.014], g: 1.4, w: 1, cut: 0 },
+    { n: '자수정', c: '#8a3fd0', a: [0.8, 2.3, 0.26], b: [0.03, 0.003, 0.06], g: 1.5, w: 1, cut: 0 },
+    { n: '토파즈', c: '#f0a02a', a: [0.12, 0.62, 2.6], b: [0.05, 0.022, 0.002], g: 1.35, w: 1, cut: 0 },
+    { n: '투명 다이아', c: '#eef3f8', a: [0.1, 0.08, 0.06], b: [0.02, 0.022, 0.026], g: 1.15, w: 1.3, cut: 2 },
+  );
+  const TEAM_GEM = { t1: 10, gen: 13, dk: 6, none: 12 }; // '팀 색 보석': 루비 · 토파즈 · 틸 사파이어 · 자수정
   window.cupLook = { gold: GOLDS[6], gem: GEMS[1], split: 0.56 }; // 확정: 컵(위쪽)은 1 기존 금색, 기둥과 받침(높이 split 아래)은 7 샴페인 금, 보석은 2 사파이어
   const mkShow = () =>
     document.querySelectorAll('.mk[data-kind]').forEach((o) => {
@@ -2847,23 +2810,27 @@ void main(){
     const b = e.target.closest('button');
     if (b) setFace(+b.dataset.f);
   };
-  // ── 히어로 글자 조절 ── 로고(l)와 문구(t)의 크기 s(px), 처음 자리에서 옮긴 거리 x·y(px). 1번·2번 화면이 따로 기억함. 크기는 가운데를 기준으로 바뀜
+  // ── 글자 조절 ── 시계(c), 상단바(b: 로고·종·사람이 함께 움직이고 크기는 로고만), 홈 로고(l), 홈 문구(t)의 크기 s(px), 처음 자리에서 옮긴 거리 x·y(px)
+  // 홈의 둘은 가운데를 기준으로, 위의 둘은 왼쪽을 기준으로 크기가 바뀜
+  const TOP0 = { c: { s: 16, x: 0, y: 0 }, b: { s: 81, x: 0, y: -10 } };
   const TXT0 = [
-    { l: { s: 103, x: 0, y: -10 }, t: { s: 13, x: 0, y: -10 } },
-    { l: { s: 103, x: 0, y: -6 }, t: { s: 13, x: 0, y: -6 } },
+    { ...structuredClone(TOP0), l: { s: 103, x: 0, y: -10 }, t: { s: 14, x: 0, y: -10 } },
+    { ...structuredClone(TOP0), l: { s: 103, x: 0, y: -6 }, t: { s: 14, x: 0, y: -6 } },
   ]; // 확정한 값: 1번 화면 · 2번 화면
   const TXR = {
+    c: { s: [11, 24, 0.5], x: [-30, 300, 1], y: [-20, 60, 1] },
+    b: { s: [40, 160, 1], x: [-18, 18, 1], y: [-40, 40, 1] },
     l: { s: [40, 300, 1], x: [-160, 160, 1], y: [-560, 120, 1] },
     t: { s: [9, 24, 0.5], x: [-160, 160, 1], y: [-600, 90, 1] },
   };
-  const TXN = { l: 'PENTA 로고', t: '문구' },
+  const TXN = { c: '시계', b: '상단바', l: '홈 로고', t: '홈 문구' },
     TXK = { s: '크기', y: '위아래', x: '좌우' },
     TXD = { x: ['왼쪽', '오른쪽'], y: ['위', '아래'] };
   const txv = structuredClone(TXT0),
     txAt = () => +!!window.flowNow.more.via,
     txTop = {};
   try {
-    const w = JSON.parse(localStorage.getItem('penta-text-119'));
+    const w = JSON.parse(localStorage.getItem('penta-text-120'));
     if (w)
       txv.forEach((v, i) => {
         for (const o in v)
@@ -2874,15 +2841,27 @@ void main(){
           }
       });
   } catch {}
-  const txEl = (o) => $('hft').querySelector(o === 'l' ? '.pl' : '.tx');
+  const txEl = (o) =>
+    o === 'c' || o === 'b'
+      ? $('phone').querySelector(o === 'c' ? '.ph-time' : '.ph-logo')
+      : $('hft').querySelector(o === 'l' ? '.pl' : '.tx');
   const textBase = () => {
     for (const o of ['l', 't']) txTop[o] = parseFloat(txEl(o).style.top);
     textShow();
   };
   const textShow = () => {
-    const { l, t } = txv[txAt()],
+    const { c, b: top, l, t } = txv[txAt()],
+      C = txEl('c').style,
+      B = txEl('b').style,
       L = txEl('l').style,
       T = txEl('t').style;
+    const move = (v) => (v.x || v.y ? `translate(${v.x}px, ${v.y}px)` : '');
+    C.fontSize = c.s === TOP0.c.s ? '' : c.s + 'px';
+    C.transform = move(c);
+    B.transform = top.s === TOP0.b.s ? '' : `scale(${top.s / TOP0.b.s})`;
+    const bar = $('phone').querySelector('.ph-top').style;
+    bar.setProperty('--bar-x', top.x + 'px');
+    bar.setProperty('--bar-y', top.y + 'px');
     L.width = l.s + 'px';
     L.left = 195 - l.s / 2 + l.x + 'px';
     L.top = txTop.l + l.y - (l.s - 103) * 0.126 + 'px';
@@ -2915,8 +2894,23 @@ void main(){
     txv[txAt()][o][k] = Math.min(b, Math.max(a, Math.round(n / st) * st));
     textShow();
     try {
-      localStorage.setItem('penta-text-119', JSON.stringify(txv));
+      localStorage.setItem('penta-text-120', JSON.stringify(txv));
     } catch {}
+  };
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const t = document.createElement('textarea');
+      t.value = text;
+      t.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(t);
+      t.select();
+      const ok = document.execCommand('copy');
+      t.remove();
+      return ok;
+    }
   };
   let txGo = 0;
   const textSee = () => {
@@ -2928,24 +2922,37 @@ void main(){
   }; // 글자가 보이는 히어로로
   {
     const box = $('txa');
-    box.innerHTML = ['l', 't']
-      .map(
-        (o) =>
-          `<section><h2>${TXN[o]}<button type="button" data-o="${o}">처음으로</button></h2>` +
-          ['s', 'y', 'x']
-            .map((k) => {
-              const [a, b, st] = TXR[o][k],
-                n = `${TXN[o]} ${TXK[k]}`,
-                [m, p] = k === 's' ? ['작게', '크게'] : k === 'y' ? ['위로', '아래로'] : ['왼쪽으로', '오른쪽으로'];
-              return `<div data-o="${o}" data-k="${k}"><label for="tx-${o}${k}">${TXK[k]}</label><button type="button" data-d="-1" aria-label="${n} ${m}">${k === 's' ? '−' : k === 'y' ? '↑' : '←'}</button><input type="range" id="tx-${o}${k}" min="${a}" max="${b}" step="${st}" aria-label="${n}"><button type="button" data-d="1" aria-label="${n} ${p}">${k === 's' ? '+' : k === 'y' ? '↓' : '→'}</button><output for="tx-${o}${k}"></output></div>`;
-            })
-            .join('') +
-          '</section>',
-      )
-      .join('');
+    box.innerHTML =
+      '<h1>글자 위치 조절</h1><p>화면에서 글자를 직접 끌어도 옮겨져요.</p><nav>' +
+      Object.keys(TXN)
+        .map((o) => `<button type="button" data-pick="${o}">${TXN[o]}</button>`)
+        .join('') +
+      '</nav>' +
+      Object.keys(TXN)
+        .map(
+          (o) =>
+            `<section data-of="${o}"><h2>${TXN[o]}<button type="button" data-o="${o}">처음으로</button></h2>` +
+            ['s', 'y', 'x']
+              .map((k) => {
+                const [a, b, st] = TXR[o][k],
+                  n = `${TXN[o]} ${TXK[k]}`,
+                  [m, p] = k === 's' ? ['작게', '크게'] : k === 'y' ? ['위로', '아래로'] : ['왼쪽으로', '오른쪽으로'];
+                return `<div data-o="${o}" data-k="${k}"><label for="tx-${o}${k}">${TXK[k]}</label><button type="button" data-d="-1" aria-label="${n} ${m}">${k === 's' ? '−' : k === 'y' ? '↑' : '←'}</button><input type="range" id="tx-${o}${k}" min="${a}" max="${b}" step="${st}" aria-label="${n}"><button type="button" data-d="1" aria-label="${n} ${p}">${k === 's' ? '+' : k === 'y' ? '↓' : '→'}</button><output for="tx-${o}${k}"></output></div>`;
+              })
+              .join('') +
+            '</section>',
+        )
+        .join('') +
+      '<button type="button" class="txcopy">네 글자 값 복사</button>';
+    const pick = (o) => {
+      for (const b of box.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', b.dataset.pick === o);
+      for (const s of box.querySelectorAll('section')) s.hidden = s.dataset.of !== o;
+    };
+    pick('c');
+    const inHome = (o) => o === 'l' || o === 't'; // 홈에서만 보이는 글자
     box.oninput = (e) => {
       const { o, k } = e.target.parentNode.dataset;
-      textSee();
+      if (inHome(o)) textSee();
       textSet(o, k, +e.target.value);
     };
     const nudge = (b) => {
@@ -2960,7 +2967,24 @@ void main(){
     box.onclick = (e) => {
       const b = e.target.closest('button');
       if (!b) return;
-      textSee();
+      if (b.dataset.pick) {
+        pick(b.dataset.pick);
+        if (inHome(b.dataset.pick)) textSee();
+        return;
+      }
+      if (b.className === 'txcopy') {
+        const v = txv[txAt()],
+          say = (m) => {
+            b.textContent = m;
+            setTimeout(() => (b.textContent = '네 글자 값 복사'), 1800);
+          };
+        const text = Object.keys(TXN)
+          .map((o) => `${TXN[o]}: 크기 ${v[o].s}px, 위아래 ${v[o].y}, 좌우 ${v[o].x}`)
+          .join('\n');
+        copyText(text).then((ok) => say(ok ? '복사했어요' : '복사가 막혔어요'));
+        return;
+      }
+      if (inHome(b.dataset.o ?? b.parentNode.dataset.o)) textSee();
       if (b.dataset.o) {
         txv[txAt()][b.dataset.o] = { ...TXT0[txAt()][b.dataset.o] };
         textSet(b.dataset.o, 'x', 0);
@@ -2983,27 +3007,42 @@ void main(){
     for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, stop);
     // 화면 안의 로고와 문구를 직접 끌어 옮기기. 가운데 근처에서는 가운데에 맞음
     let drag = null;
-    const hft = $('hft');
-    hft.addEventListener('pointerdown', (e) => {
-      const o = e.target.closest('.pl') ? 'l' : e.target.closest('.tx') ? 't' : '';
-      if (!o) return;
-      e.stopPropagation();
-      e.preventDefault();
-      hft.setPointerCapture(e.pointerId);
-      const v = txv[txAt()][o];
-      drag = { o, px: e.clientX, py: e.clientY, x: v.x, y: v.y, z: 390 / hft.getBoundingClientRect().width };
-    });
-    hft.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      e.stopPropagation();
-      const x = drag.x + (e.clientX - drag.px) * drag.z;
-      textSet(drag.o, 'x', Math.abs(x) < 4 ? 0 : x);
-      textSet(drag.o, 'y', drag.y + (e.clientY - drag.py) * drag.z);
-    });
-    for (const n of ['pointerup', 'pointercancel'])
-      hft.addEventListener(n, () => {
-        drag = null;
+    const grab = (area, find, zoom) => {
+      if (!document.body.classList.contains('tools-on')) return; // 앱에서는 글자가 끌려 움직이지 않게 (시안 확인용 기능)
+      area.addEventListener('pointerdown', (e) => {
+        const o = find(e.target);
+        if (!o) return;
+        e.stopPropagation();
+        e.preventDefault();
+        area.setPointerCapture(e.pointerId);
+        pick(o);
+        const v = txv[txAt()][o];
+        drag = { o, px: e.clientX, py: e.clientY, x: v.x, y: v.y, z: zoom() };
       });
+      area.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        e.stopPropagation();
+        const x = drag.x + (e.clientX - drag.px) * drag.z;
+        textSet(drag.o, 'x', Math.abs(x) < 4 ? 0 : x);
+        textSet(drag.o, 'y', drag.y + (e.clientY - drag.py) * drag.z);
+      });
+      for (const n of ['pointerup', 'pointercancel'])
+        area.addEventListener(n, () => {
+          drag = null;
+        });
+    };
+    const hft = $('hft');
+    grab(
+      hft,
+      (at) => (at.closest('.pl') ? 'l' : at.closest('.tx') ? 't' : ''),
+      () => 390 / hft.getBoundingClientRect().width,
+    );
+    for (const el of $('phone').querySelectorAll('.ph-time, .ph-logo, .ph-ic'))
+      grab(
+        el,
+        () => (el.className === 'ph-time' ? 'c' : 'b'),
+        () => 1,
+      );
     // 화면 폭에 따라 자리를 옮김: 넓으면 왼쪽, 중간이면 오른쪽 패널 위, 휴대폰이면 '크기·위치 조절' 안
     const wide = matchMedia('(min-width:1181px)'),
       phone = matchMedia('(max-width:820px)');
@@ -3199,7 +3238,7 @@ void main(){
   {
     // 열면 검은 화면에서 인트로 → 히어로에서 멈춤 → 스크롤하면 하강
     setFace(0);
-    setMode('first');
+    setMode(startsAtHero() ? 'again' : 'first'); // 온보딩을 건너뛰기로 해 두었으면 히어로부터
     const loading = $('loading'),
       from = performance.now();
     const wait = setInterval(() => {
@@ -3210,8 +3249,29 @@ void main(){
   }
 
   return {
+    /** 배경 조명 (engine/lights.js) */
+    lights,
+    /** 처음부터 다시 재생 */
+    replay: () => goFirst(),
+    /** 줄이 사라지는 동안의 속도(배). 1이면 원래 속도 */
+    slowTail: (k) => (RATE.tail = k),
     /** 하이라이트로 내려가는 장면 재생 */
     goHighlight: () => goHome(true),
+    /** 온보딩부터('first') · 히어로부터('again') */
+    startAt: (m) => setMode(m),
+    /** 보석 이름과 색 (시안 고르기에 씀) */
+    gems: GEMS.map(({ n, c }) => ({ n, c })),
+    /** 보석 바꾸기. 'team'이면 응원 팀 색 */
+    setGem(pick, team) {
+      window.cupLook.gem = GEMS[pick === 'team' ? TEAM_GEM[team] : pick] ?? GEMS[1];
+      window.trophy3d?.draw();
+    },
+    /** 팀별 하이라이트 포스터로 바꿈 */
+    setHighlights,
+    /** 등장을 건너뛰고 멈춘 히어로로 */
+    showHero: () => goHome(),
+    /** 하강을 건너뛰고 내려앉기 직전부터 */
+    showHighlight: () => goLand(),
     /** 하이라이트 카드 다시 배치 (크기·위치 조절에서 사용) */
     pRender,
   };

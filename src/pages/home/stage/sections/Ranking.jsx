@@ -3,7 +3,7 @@ import { asset } from '../asset.js';
 import { RANKING, GAMES } from '../data/ranking.js';
 import { TEAMS } from '../data/teams.js';
 import { createLogoCard } from '../engine/logoCard.js';
-import { reducedMotion, usePenta } from '../context/PentaContext.jsx';
+import { usePenta } from '../context/PentaContext.jsx';
 import css from './Ranking.module.css';
 
 const logoOf = (t) => asset(`images/logos/ranking/${t.id.toLowerCase()}.png`);
@@ -21,12 +21,15 @@ const gapText = (t, i) => {
   return gap === 0 ? '1위와 승패 동률' : `1위와 ${gap}경기 차`;
 };
 
+const TILT = 0.5; // 카드가 기울고 로고가 움직이는 정도. 1이면 예전 크기(가로 19도 · 세로 16도)
+
 // LCK 순위. 위쪽 카드는 기울이면 로고가 입체로 움직이고, 아래 목록을 누르면 그 팀 카드로 바뀝니다.
 export default function Ranking() {
   const { team, guide, scrollRef, rankingRef, scrollToSection } = usePenta();
   const [index, setIndex] = useState(TEAMS[team].rank); // -1이면 LCK 로고
   const [open, setOpen] = useState(false);
-  const [logoReady, setLogoReady] = useState(false);
+  const [noWebGL, setNoWebGL] = useState(false); // 입체 로고를 그릴 수 없는 기기에서만 평평한 로고
+  const [logoReady, setLogoReady] = useState(false); // 첫 로고가 그려졌는지. 그 뒤로는 새 로고가 준비될 때까지 이전 로고를 그대로 둠
   const stageRef = useRef(null);
   const cardRef = useRef(null);
   const canvasRef = useRef(null);
@@ -43,34 +46,36 @@ export default function Ranking() {
   // 카드 로고 그리기
   useEffect(() => {
     logoRef.current ??= createLogoCard(canvasRef.current);
+    if (!logoRef.current) setNoWebGL(true);
     const target = selected ? { ...selected, image: logoOf(selected) } : LCK;
-    setLogoReady(false);
-    logoRef.current
-      ?.setLogo(target, selected || devicePixelRatio > 1.5 ? 960 : 352)
-      .then((ok) => ok && setLogoReady(true));
-    if (!reducedMotion()) cardRef.current.animate([{ opacity: 0.68 }, { opacity: 1 }], { duration: 225 });
+    logoRef.current?.setLogo(target).then((ok) => {
+      if (!ok) return;
+      setLogoReady(true);
+      logoRef.current.prepare(RANKING.map((t) => ({ ...t, image: logoOf(t) }))); // 나머지 팀 로고를 미리 계산해 누르면 바로 바뀌게
+    });
+    // 카드(.card)에는 opacity·filter 효과를 넣지 말 것: 적용되는 동안 입체(translateZ)가 납작해져 로고가 작아졌다가 커짐
   }, [selected]);
 
-  // 카드 기울이기: 손이나 마우스를 따라가고, 가만히 두면 천천히 흔들림. 화면에 보일 때만 움직임
+  // 카드 기울이기: 손이나 마우스를 따라가고, 놓으면 정면으로 돌아와 멈춤. 화면에 보일 때만 움직임
   useEffect(() => {
     const stage = stageRef.current,
-      card = cardRef.current,
-      auto = !reducedMotion();
-    let x = 0.08,
-      y = -0.09,
+      card = cardRef.current;
+    let x = 0,
+      y = 0,
       hand = null,
       shown = false,
       raf = 0;
-    const tick = (time) => {
+    const tick = () => {
       raf = 0;
       if (!shown) return;
       raf = requestAnimationFrame(tick);
       if (paused.current) return;
-      const toX = hand ? hand[0] : auto ? 0.43 * Math.sin(time * 0.0011) : 0;
-      const toY = hand ? hand[1] : auto ? 0.29 * Math.cos(time * 0.00089) : 0;
-      if (Math.abs(x - toX) + Math.abs(y - toY) < 0.0007) return;
-      x += (toX - x) * 0.16;
-      y += (toY - y) * 0.16;
+      const toX = hand ? hand[0] : 0;
+      const toY = hand ? hand[1] : 0;
+      if (x === toX && y === toY) return;
+      const near = Math.abs(x - toX) + Math.abs(y - toY) < 0.0007;
+      x = near ? toX : x + (toX - x) * 0.16;
+      y = near ? toY : y + (toY - y) * 0.16;
       card.style.transform = `rotateX(${-y * 16}deg) rotateY(${x * 19}deg)`;
       card.style.setProperty('--x', `${50 + x * 52}%`);
       card.style.setProperty('--y', `${50 + y * 48}%`);
@@ -79,7 +84,7 @@ export default function Ranking() {
     const move = (e) => {
       const b = stage.getBoundingClientRect();
       const at = (v, size) => Math.max(-1, Math.min(1, (2 * v) / size - 1));
-      hand = [at(e.clientX - b.left, b.width), at(e.clientY - b.top, b.height)];
+      hand = [at(e.clientX - b.left, b.width) * TILT, at(e.clientY - b.top, b.height) * TILT];
     };
     const down = (e) => {
       stage.setPointerCapture(e.pointerId);
@@ -87,9 +92,9 @@ export default function Ranking() {
     };
     const release = () => (hand = null);
     const seen = new IntersectionObserver(
-      ([entry]) => {
-        shown = entry.isIntersecting;
-        if (shown && !raf) tick(0);
+      (list) => {
+        shown = list.at(-1).isIntersecting; // 신호가 몰려 오면 마지막 것이 지금 상태
+        if (shown && !raf) tick();
       },
       { root: scrollRef.current },
     );
@@ -136,16 +141,16 @@ export default function Ranking() {
               <span className={css.holo}>{selected?.id ?? 'LCK'}</span>
               {selected && <small>LCK</small>}
             </div>
-            {!logoReady && <img className={css.flat} src={selected ? logoOf(selected) : LCK.image} alt="" />}
+            {noWebGL && <img className={css.flat} src={selected ? logoOf(selected) : LCK.image} alt="" />}
             <canvas
               ref={canvasRef}
               className={css.logo}
               width="960"
               height="528"
-              style={{ visibility: logoReady ? 'visible' : 'hidden' }}
+              style={{ opacity: logoReady ? 1 : 0, transition: 'opacity .2s' }}
             />
             <div className={selected ? css.score : `${css.score} ${css.noRank}`}>
-              <strong className={css.holo}>{selected ? index + 1 : '-'}</strong>
+              <strong className={css.holo}>{selected ? index + 1 : <span aria-hidden="true">0</span>}</strong>
               <span>위</span>
             </div>
             {selected && (

@@ -6,7 +6,7 @@
 <title>롤파크 좌석 선택 · 3D 공간</title>
 
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="style-2.css"><link rel="stylesheet" href="style-3.css"></head>
+<link rel="stylesheet" href="style-2.css"><link rel="stylesheet" href="style-3.css"><link rel="stylesheet" href="penta.css"></head>
 <body>
 <div id="app">
   <header id="hdr">
@@ -15,7 +15,7 @@
 <div class="title"><b>LoL PARK</b><span>LCK 아레나 · 3D 좌석 시야</span></div><button class="round" id="demo" title="D구역 3열 3번에서 보기">체험</button>
 
     </div>
-    <div class="gtab" id="gtab" role="tablist"><button class="on" data-t="seat" role="tab" aria-selected="true">좌석 시야</button><button data-t="prep" role="tab" aria-selected="false">직관 준비</button></div><div class="cats" id="cats"></div><nav id="zones" aria-label="구역 이동"></nav>
+    <div class="gtab" id="gtab" role="tablist"><button class="on" data-t="seat" role="tab" aria-selected="true">좌석 시야</button><button data-t="prep" role="tab" aria-selected="false">직관 준비</button></div><p class="mt"><span>T1 vs GEN</span><span>01.14 (목) 17:00</span></p><div class="cats" id="cats"></div><nav id="zones" aria-label="구역 이동"></nav>
   </header>
 
   <div class="layer" id="mapLayer"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -76,6 +76,8 @@
 </div>
 
 <script src="three.min.js"></script>
+<script src="fx.js"></script>
 <script src="app.js"></script>
+<script src="intro.js"></script>
 <script>document.querySelector('#gtab [data-t=prep]').onclick=()=>parent.postMessage('penta:prep','*')</script></body>
 </html>

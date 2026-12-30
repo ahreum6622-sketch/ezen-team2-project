@@ -1714,10 +1714,12 @@ body.tools-open #phone {
   perspective: 835px;
   perspective-origin: 50% 48%;
   opacity: 0;
+  visibility: hidden; /* 히어로에서 카드가 비치지 않게 */
   transform: translateY(25px) scale(0.95);
   transition:
     opacity 0.6s cubic-bezier(0.2, 0.78, 0.24, 1),
-    transform 0.6s cubic-bezier(0.2, 0.78, 0.24, 1);
+    transform 0.6s cubic-bezier(0.2, 0.78, 0.24, 1),
+    visibility 0.6s;
 }
 .pring-front {
   z-index: 15;
@@ -1728,6 +1730,7 @@ body.tools-open #phone {
 } /* 앞 카드 층: 트로피(14)보다 앞, 뒤 카드(10)는 트로피보다 뒤 */
 #phero.is-lit .pring {
   opacity: 1;
+  visibility: visible;
   transform: none;
 }
 .pcard {
@@ -1752,9 +1755,7 @@ body.tools-open #phone {
 .ptilt {
   position: absolute;
   inset: 0;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-} /* 카드와 테두리 라인이 함께 기울어짐 */
+}
 .pin {
   position: absolute;
   inset: 0;
@@ -1834,14 +1835,9 @@ body.tools-open #phone {
   object-fit: cover;
   transform: scale(1.01);
 }
-/* 뒤 카드(사다리꼴)는 바깥 모양과 1px 안쪽 모양을 둥근 길로 잘라 테두리를 만듦 */
+/* 뒤 카드는 원근 모양 그대로(home.js의 wall). 테두리 라인은 앞 카드와 같은 방식 */
 .pcard.is-rear .pin {
-  border-radius: 0;
-  background: #3b3b42;
   box-shadow: none;
-}
-.pcard.is-rear .pin::before {
-  display: none;
 }
 /* 3D 트로피 자리: 300px 정사각형 안에 트로피 232px, 바닥이 단상 맨 윗단(y=718)에 닿음 */
 .pcut {
@@ -2029,29 +2025,6 @@ body.tools-open #phone {
   top: 0;
   z-index: 20;
   pointer-events: none;
-}
-.status {
-  height: 47px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 30px 0 34px;
-  font-size: 16px;
-  font-weight: 600;
-}
-.icons {
-  height: 48px;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px;
-  padding: 0 8px;
-}
-.icons span {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
 }
 .tabbar {
   position: absolute;

@@ -8,7 +8,8 @@
    - rowDir: 열이 늘어나는 방향(무대에서 멀어지는 방향)
    - seatDir: 같은 열 안에서 번호가 늘어나는 방향
    ========================================================= */
-  const GAP = 10.5; // 좌석 간격(px)
+  const GAP = 11.3; // 옆 좌석 간격(px) : 3D 좌석 0.565m 와 같음
+  const ROW = 16.4; // 앞뒤 열 간격(px) : 3D 열 0.82m 와 같음 (3D에서 내려다본 모습과 지도가 그대로 겹치게)
   const S = 0.05; // px → m
   const STAGE = [305, 165]; // 무대 중심
   const CATS = [
@@ -102,8 +103,8 @@
     s.counts.forEach((n, r) => {
       const row = [];
       for (let k = 0; k < n; k++) {
-        const x = s.origin[0] + s.rowDir[0] * r * GAP + s.seatDir[0] * k * GAP;
-        const y = s.origin[1] + s.rowDir[1] * r * GAP + s.seatDir[1] * k * GAP;
+        const x = s.origin[0] + s.rowDir[0] * r * ROW + s.seatDir[0] * k * GAP;
+        const y = s.origin[1] + s.rowDir[1] * r * ROW + s.seatDir[1] * k * GAP;
         row.push({ sec: s, r, k, x, y, taken: false });
       }
       s.seats.push(row);
@@ -132,7 +133,7 @@
    2. 2D 평면도
    ========================================================= */
   const svg = $('map');
-  const BASE_VB = [8, 10, 596, 436];
+  const BASE_VB = [0, 10, 612, 452];
   let vb = BASE_VB.slice();
   const setVB = (v) => svg.setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' '));
   setVB(vb);
@@ -163,9 +164,10 @@
     fill: '#5d6068',
     'letter-spacing': 2,
   }).textContent = 'STAGE';
+  svg.lastChild.setAttribute('class', 'stg');
   // 스크린
   const scr = (x, y, w, h, rot) => {
-    el('rect', { x, y, width: w, height: h, fill: '#050506', rx: 1.5 });
+    el('rect', { x, y, width: w, height: h, fill: '#050506', rx: 1.5, class: 'scrn' });
     const t = el('text', {
       x: x + w / 2,
       y: y + h / 2 + 4,
@@ -176,6 +178,7 @@
       transform: rot ? `rotate(${rot} ${x + w / 2} ${y + h / 2})` : '',
     });
     t.textContent = 'screen';
+    t.setAttribute('class', 'scr');
   };
   scr(208, 95, 15, 128, 90);
   scr(397, 95, 15, 128, 90);
@@ -183,25 +186,25 @@
   // 진영 라벨
   el('text', {
     x: 145,
-    y: 26,
+    y: 8,
     'text-anchor': 'middle',
     'font-size': 17,
     'font-weight': 900,
-    fill: '#3d7bff',
+    fill: '#6488cf',
     'letter-spacing': 0.5,
   }).textContent = 'BLUE HOME';
   el('text', {
     x: 468,
-    y: 26,
+    y: 8,
     'text-anchor': 'middle',
     'font-size': 17,
     'font-weight': 900,
-    fill: '#ff4b55',
+    fill: '#cf6a70',
     'letter-spacing': 0.5,
   }).textContent = 'RED AWAY';
   // 카메라
   el('rect', { x: 270, y: 396, width: 96, height: 17, rx: 2, fill: '#2b2c31' });
-  el('text', { x: 318, y: 408, 'text-anchor': 'middle', 'font-size': 9, fill: '#7a7c84' }).textContent = '카메라';
+  el('text', { x: 318, y: 408, 'text-anchor': 'middle', 'font-size': 9, fill: '#7a7c84' }).textContent = '';
 
   let catFilter = null;
   SECTIONS.forEach((s) => {
@@ -218,10 +221,11 @@
       seat.rect = el(
         'rect',
         {
-          x: seat.x - 3.8,
-          y: seat.y - 3.8,
-          width: 7.6,
-          height: 7.6,
+          class: 'sr',
+          x: seat.x - 4.9,
+          y: seat.y - 4.9,
+          width: 9.8,
+          height: 9.8,
           rx: 1.6,
           transform: `rotate(${s.angle} ${seat.x} ${seat.y})`,
         },
@@ -230,8 +234,8 @@
     });
     // 열 번호
     s.counts.forEach((n, r) => {
-      const x = s.origin[0] + s.rowDir[0] * r * GAP - s.seatDir[0] * GAP * 1.05;
-      const y = s.origin[1] + s.rowDir[1] * r * GAP - s.seatDir[1] * GAP * 1.05;
+      const x = s.origin[0] + s.rowDir[0] * r * ROW - s.seatDir[0] * GAP * 1.05;
+      const y = s.origin[1] + s.rowDir[1] * r * ROW - s.seatDir[1] * GAP * 1.05;
       el(
         'text',
         {
@@ -378,9 +382,9 @@
         {
           class: 'ribbon',
           x: (-row.length * GAP) / 2 - 0.7,
-          y: -5.06,
+          y: -6.6,
           width: row.length * GAP + 1.4,
-          height: 10.12,
+          height: 13.2,
           rx: 2.1,
           transform: 'translate(' + x + ' ' + y + ') rotate(' + -s.turn + ')',
         },
@@ -394,10 +398,10 @@
     node.setAttribute('role', 'button');
     const icon = el('g', { 'pointer-events': 'none' }, node);
     o.icon = icon;
-    el('circle', { r: 8.4, fill: 'url(#aura)', class: 'lit' }, icon);
-    el('rect', { x: -3.87, y: -3.87, width: 7.74, height: 7.74, rx: 1.04, class: 'pad' }, icon);
-    el('text', { y: 1.44, 'font-size': 3.9, 'font-weight': 750 }, icon).textContent = o.k + 1;
-    el('rect', { x: -5.25, y: -5.25, width: 10.5, height: 10.5, class: 'tap' }, node);
+    el('circle', { r: 10, fill: 'url(#aura)', class: 'lit' }, icon);
+    el('rect', { x: -4.9, y: -4.9, width: 9.8, height: 9.8, rx: 1.4, class: 'pad' }, icon);
+    el('text', { y: 1.75, 'font-size': 4.8, 'font-weight': 750 }, icon).textContent = o.k + 1;
+    el('rect', { x: -5.65, y: -7.4, width: 11.3, height: 14.8, class: 'tap' }, node);
     node.onkeydown = (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && !busy && state.sec === o.sec) {
         e.preventDefault();
@@ -588,7 +592,7 @@
     const x = (Math.min(...xs) + Math.max(...xs)) / 2,
       y = (Math.min(...ys) + Math.max(...ys)) / 2;
     s.center = [x * c + y * d, y * c - x * d];
-    s.extent = [Math.max(...xs) - Math.min(...xs) + GAP, Math.max(...ys) - Math.min(...ys) + GAP];
+    s.extent = [Math.max(...xs) - Math.min(...xs) + GAP, Math.max(...ys) - Math.min(...ys) + ROW];
     s.hit.setAttribute('stroke-width', '.58');
     s.g.insertBefore(s.hit, s.g.firstChild);
     s.labels = el(
@@ -636,7 +640,7 @@
     const w = (w0 * Math.pow(w1 / w0, q)) / focusOffset.z,
       h = w / ratio;
     const cx = 306 + (s.center[0] - 306) * q,
-      cy = 228 + (s.center[1] - 228) * q;
+      cy = 236 + (s.center[1] - 236) * q;
     setVB([cx - w / 2 + focusOffset.x, cy - h / 2 + h * 0.035 * q + focusOffset.y, w, h]);
     world.setAttribute('transform', 'rotate(' + q * s.turn + ' ' + cx + ' ' + cy + ')');
   }
@@ -2340,6 +2344,7 @@
       zoom: false,
       baseFov: field(),
     };
+    if (window.PENTA_FX) PENTA_FX(T); // 재질 (fx.js)
     setupLook();
     loop();
   }
@@ -2525,6 +2530,8 @@
     requestAnimationFrame(loop);
   }
 
+  /* 홈 Guide 연결용 : intro.js 가 카메라를 움직일 수 있게 꺼내 둠 */
+  window.PENTA_SEAT = { get T() { return T; }, init: () => T || init3D(), state, svg, SECTIONS };
   paintMap();
   updateSheet();
 })();

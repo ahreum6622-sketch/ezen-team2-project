@@ -1,0 +1,74 @@
+/* ── 12/27 저장본 30: 시안 2차에서 고른 두 부분 ── */
+
+/* LCK 순위 (01 간격을 넓게): 카드는 그대로, 둘레의 간격만. 값은 눈에 보이는 빈 공간 기준 */
+#phone .pg .lckband {
+  margin-bottom: 0;
+}
+#phone .pg #ranking {
+  margin-top: 40px; /* 띠와 제목 */
+}
+#ranking [class*='_stage_'] {
+  margin: 24px 0 32px; /* 제목과 카드, 카드와 목록 */
+}
+#ranking [class*='_row_'] {
+  min-height: 64px;
+}
+#ranking [class*='_name_'] {
+  gap: 12px;
+}
+
+/* 직관 가이드 (기존 5번): 사진 한 장 위에 제목, LoL PARK, 경기, 남은 시간, 예매를 모두 올림 */
+#phone .pg.sy9-go {
+  position: relative;
+  height: 656px;
+  margin-top: var(--gap); /* 제목이 아니라 사진이 시작하는 곳까지를 간격으로 셈 */
+  padding: 32px var(--ds-side) 24px; /* 아래 24px: 예매 버튼과 하단바 사이 */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  isolation: isolate;
+}
+#phone .sy9-go #guide {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+#phone .sy9-go #guide .ph {
+  inset: 0; /* 사진이 예매 버튼 뒤까지 이어지게 */
+}
+#phone .sy9-go #guide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0c0c0c, #0c0c0c33 20%, transparent 34%),
+    linear-gradient(#0c0c0c00 58%, #0c0c0c99 80%, #0c0c0ce6 100%);
+}
+#phone .sy9-go .sh,
+#phone .sy9-go .gcd {
+  pointer-events: none; /* 글자 위를 눌러도 사진과 같이 좌석 시야가 열리게 */
+}
+#phone .sy9-go .gbook {
+  pointer-events: auto;
+}
+#phone .sy9-go .sh {
+  margin: 0;
+}
+#phone .sy9-go .gcd {
+  padding: 0;
+}
+#phone .sy9-go .gcd .lp {
+  margin-bottom: 8px;
+  font: 400 112px/1 Anton, sans-serif;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ds-text);
+}
+#phone .sy9-go .gcd p span,
+#phone .sy9-go .gcd .n small {
+  color: #d2d2d8; /* 사진 위라 한 단계 밝게 */
+}

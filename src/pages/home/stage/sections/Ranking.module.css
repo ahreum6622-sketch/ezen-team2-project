@@ -2,14 +2,15 @@
 .ranking {
   display: block;
   margin: 28px 0 0;
-  scroll-margin-top: 100px;
+  scroll-margin-top: 137px;
   font-size: 14px;
 }
 .main {
   max-width: 490px;
   margin: auto;
-  padding: 0 5.58%;
-  letter-spacing: -0.025em;
+  padding: 0 20px;
+  font-family: var(--ds-font);
+  letter-spacing: -0.02em;
 }
 .ranking button {
   color: inherit;
@@ -24,17 +25,15 @@
   outline-offset: 3px;
 }
 .heading {
-  font:
-    700 20px/1.3 'Noto Sans KR',
-    sans-serif;
-  letter-spacing: -0.5px;
-  color: #f4f4f6;
+  font: 600 20px/1.3 var(--ds-font);
+  letter-spacing: -0.02em;
+  color: var(--ds-text);
 }
 
 /* ── 카드 ── */
 .stage {
   perspective: 930px;
-  margin: 18px 0 21px;
+  margin: 16px 0 20px;
   position: relative;
   touch-action: pan-y;
   cursor: grab;
@@ -129,11 +128,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 800 5.3cqw Arial;
+  font: var(--ds-sub1);
   letter-spacing: -0.05em;
 }
 .meta small {
-  font: 600 2.42cqw Arial;
+  font: var(--ds-caption);
   letter-spacing: 0.11em;
   color: #dedce8b5;
 }
@@ -161,13 +160,13 @@
 }
 .score {
   bottom: 22%;
-  font-size: 4.8cqw;
+  font-size: 16px;
   display: flex;
   align-items: baseline;
-  gap: 1.5cqw;
+  gap: 4px;
 }
 .score strong {
-  font: 800 11.2cqw/0.96 Arial;
+  font: 600 48px/0.96 var(--ds-font);
   letter-spacing: -0.055em;
 }
 .score span {
@@ -175,31 +174,32 @@
 }
 .record {
   bottom: 10%;
-  font-size: 3.28cqw;
+  font-size: 12px;
   letter-spacing: -0.02em;
   color: #c5c1ca;
 }
 .record b {
   color: white;
-  font-size: 3.9cqw;
+  font-weight: 500;
+  font-size: 14px;
 }
-/* LCK를 골랐을 때: 순위 대신 짧은 선 */
-.noRank {
-  bottom: 11%;
-  align-items: center;
-  gap: 1.8cqw;
-}
+/* LCK를 골랐을 때: 숫자 자리에 짧은 선. 숫자와 같은 칸을 쓰기 때문에 '위'의 자리가 다른 팀과 같음 */
 .noRank strong {
-  font-size: 0;
-  width: 4.8cqw;
+  position: relative;
+  background: none;
+}
+.noRank strong span {
+  visibility: hidden;
+}
+.noRank strong::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0.8cqw;
+  bottom: 3.3cqw;
   height: 0.58cqw;
   border-radius: 1px;
   background: #f4f4f6;
-  transform: translateY(0.15cqw);
-}
-.noRank span {
-  font-family: 'Noto Sans KR', sans-serif;
-  line-height: 1;
 }
 
 /* ── 목록 ── */
@@ -209,12 +209,12 @@
   grid-template-columns: 10% 60% 30%;
   align-items: center;
   text-align: right;
-  min-height: 51px;
+  min-height: 56px;
   padding: 0 12px;
-  font-size: 13px;
-  color: #c3bfca;
+  font-size: 14px;
+  color: var(--ds-text-sub);
   font-variant-numeric: tabular-nums;
-  border-bottom: 1px solid #ffffff0c;
+  border-bottom: 1px solid var(--ds-card);
 }
 .ranking .row:hover {
   background-color: #ffffff08;
@@ -222,7 +222,7 @@
 .ranking .active {
   border: 0;
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 13%, transparent), #ffffff06);
-  border-radius: 10px;
+  border-radius: 4px;
 }
 .number {
   text-align: left;
@@ -236,8 +236,9 @@
   gap: 7px;
   align-items: center;
   text-align: left;
-  font-weight: 650;
-  color: #f6f4f8;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ds-text);
 }
 .name img {
   width: 25px;
@@ -245,23 +246,20 @@
   object-fit: contain;
 }
 .result {
-  color: #c5c5cb;
-  font-size: 12px;
+  color: var(--ds-text-sub);
+  font-size: 14px;
 }
 .ranking .more {
   display: block;
   width: 100%;
   height: 48px;
-  margin-top: 10px;
-  border: 1px solid #ffffff38;
-  border-radius: 4px;
-  font:
-    500 14px/1 PtM,
-    Pretendard,
-    'Noto Sans KR',
-    sans-serif;
-  letter-spacing: -0.2px;
-  color: #f2f1f5;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ds-card);
+  font: 500 14px/1 var(--ds-font);
+  letter-spacing: -0.02em;
+  color: var(--ds-text);
 }
 .ranking .more:active {
   background: #ffffff1a;

@@ -1,15 +1,31 @@
-/* ── 헤더 · 하단 메뉴바 작게 (상태바 줄 삭제) ── */
-#phone .ph-top {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--hdr) 62%, #000) 0%,
-    color-mix(in srgb, var(--hdr) 26%, #07060a) 50px,
-    #07060a 50px
-  ) !important;
+/* ── 시계 줄 + 상단바 ── */
+#phone {
+  --sb: 47px; /* 시계 줄 높이. 상단바와 덮는 화면이 이만큼 아래에서 시작 */
 }
+#phone .ph-status {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: var(--sb);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 30px 0 34px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  pointer-events: none;
+}
+#phone .ph-signal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* ── 헤더 · 하단 메뉴바 작게 ── */
 #phone .ph-hd {
-  height: 50px;
-  padding: 0 10px 0 18px;
+  /* --bar-x, --bar-y: 상단바 전체를 옮긴 거리. LIVE 줄도 바로 아래에 붙어 따라옴 */
+  height: calc(50px + var(--sb) + var(--bar-y, -10px));
+  padding: calc(var(--sb) + var(--bar-y, -10px)) calc(10px - var(--bar-x, 0px)) 0 calc(18px + var(--bar-x, 0px));
   gap: 2px;
 }
 #phone .ph-logo {

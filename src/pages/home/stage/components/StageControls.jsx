@@ -50,12 +50,12 @@ function StageControls() {
             <button type="button" id="hposDown">
               위로
             </button>
-            <input id="hpos" type="range" min="-200" max="200" step="1" defaultValue="4" />
+            <input id="hpos" type="range" min="-200" max="200" step="1" defaultValue="9" />
             <button type="button" id="hposUp">
               아래로
             </button>
             <output id="hposOut" htmlFor="hpos">
-              아래 4
+              아래 9
             </output>
             <button type="button" id="hposReset" disabled>
               처음으로
