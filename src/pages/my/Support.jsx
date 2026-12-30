@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useApp } from '../../store.jsx'
 import { SubHeader } from '../../components/Layout.jsx'
-import Icon from '../../components/Icon.jsx'
+import FigIcon from '../../components/FigIcon.jsx'
 import { Row } from './My.jsx'
 import './sub.css'
 
@@ -26,7 +26,7 @@ export default function Support() {
       <SubHeader title={t('my.support')} />
       <div className="set-body">
         <label className="sub-search">
-          <Icon name="search" size={20} />
+          <FigIcon name="search" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('faq.search')} aria-label={t('faq.search')} />
         </label>
         <section className="set-group sub-faq">
@@ -43,7 +43,7 @@ export default function Support() {
                 <li key={f.id} className={'sub-qa' + (on ? ' on' : '')}>
                   <button onClick={() => setOpen(on ? null : f.id)} aria-expanded={on}>
                     <b>{t(`faq.${f.id}.q`)}</b>
-                    <Icon name="down" size={20} />
+                    <FigIcon name="down" className="sub-qa-ic" />
                   </button>
                   {on && <p>{t(`faq.${f.id}.a`)}</p>}
                 </li>
@@ -57,7 +57,7 @@ export default function Support() {
           <div className="set-card">
             <button className="set-row" onClick={soon}>
               <span className="set-row-txt"><b>{t('faq.email')}</b><small>{t('faq.email.d')}</small></span>
-              <Icon name="chevron" size={16} className="set-chev" />
+              <FigIcon name="chevron" />
             </button>
             <Row onClick={soon} label={t('faq.report')} />
           </div>

@@ -1,4 +1,4 @@
-// 워치 (피그마 'Section 123456789'): 실시간 응원 · 하이라이트 · 자체 컨텐츠 (시안 예시 데이터)
+// 워치 (피그마 '수정 프레임(마이/알림/와치)'): 실시간 응원 · 하이라이트 · 자체 콘텐츠 (시안 예시 데이터)
 const L4 = (ko, en, zh, vi) => ({ ko, en, zh, vi })
 
 // 지금 하는 경기 (T1 vs GEN)
@@ -9,7 +9,8 @@ export const LIVE = {
   score: [1, 0],
   set: 2,
   clock: '14:33',
-  cheer: 58, // 실시간 응원 중 T1 쪽 비율(%)
+  vote: 62, // 승부예측에서 홈팀(T1)을 고른 비율(%)
+  voteLeft: 9 * 60 + 58, // 승부예측 마감까지 남은 시간(초)
   poster: 'watch/live-wide.webp',
   title: L4('T1 vs GEN | 2026 LCK 3R', 'T1 vs GEN | 2026 LCK Round 3', 'T1 vs GEN | 2026 LCK 第3轮', 'T1 vs GEN | 2026 LCK Vòng 3'),
   meta: L4('레전드 그룹 95경기 · LCK 공식 중계', 'Legend Group Match 95 · Official LCK stream', '传奇组第95场 · LCK 官方直播', 'Bảng Huyền Thoại trận 95 · Phát sóng chính thức LCK'),
@@ -17,15 +18,16 @@ export const LIVE = {
 }
 
 // 실시간 응원 채팅 (팬이 쓴 글이라 번역하지 않아요)
+// team: 그 팬의 응원팀. 승부예측을 하면 닉네임이 팀 색으로 바뀌어요
 export const LIVE_CHAT = [
-  { user: '미드차이', text: '티원 한타 미쳤다 ㄷㄷ' },
-  { user: '정글유미', text: '이기는 팀 우리팀' },
-  { user: '정글의왕', text: '이교라 이교라 우리 선수 이교라~' },
-  { user: '농장꿀대지', text: '아 바론 치지마 제발' },
-  { user: '바론스틸러', text: 'ㅋㅋㅋㅋㅋㅋㅋ이게 젠티전이지' },
-  { user: '와드지킴이', text: '대상혁' },
+  { user: '롤파크직관러', team: 't1', text: '현장 함성 장난 아님' },
+  { user: '정글의왕', team: 't1', text: '이교라 이교라 우리 선수 이교라~' },
+  { user: '농장꿀대지', team: 't1', text: '아 바론 치지마 제발' },
+  { user: '바론스틸러', team: 'gen', text: 'ㅋㅋㅋㅋㅋㅋㅋ이게 젠티전이지' },
+  { user: '와드지킴이', team: 't1', text: '대상혁' },
   { bot: true, text: L4("지금 '페이커'선수가 트리플킬을 했어요", 'Faker just got a triple kill', "'Faker' 刚刚拿下三杀", "'Faker' vừa có cú triple kill"), ask: L4('방금 페이커가 트리플킬을 달성했어요!', 'Faker just got a triple kill!', 'Faker 刚刚完成了三杀！', 'Faker vừa có cú triple kill!') },
-  { user: '한타요정', text: '얘들아 나 심장 아파 진짜' },
+  { user: '한타요정', team: 'gen', text: '얘들아 나 심장 아파 진짜' },
+  { user: '미드차이', team: 't1', text: '티원 한타 미쳤다 ㄷㄷ' },
 ]
 
 // 하이라이트 (첫 영상은 큰 그림이 있어요)
@@ -53,7 +55,7 @@ export const HIGHLIGHTS = [
     meta: L4('LCK 3R · GEN전 2세트', 'LCK Round 3 · vs GEN Game 2', 'LCK 第3轮 · 对 GEN 第2局', 'LCK Vòng 3 · vs GEN ván 2') },
 ]
 
-// 자체 컨텐츠
+// 자체 콘텐츠
 export const ORIGINALS = [
   { id: 'ct1', img: 'watch/ct/ct1.webp', big: 'watch/ct/ct1-big.webp', date: '2026-12-12',
     title: L4('페이즈의 생일파티', "Peyz's birthday party", 'Peyz 的生日派对', 'Tiệc sinh nhật Peyz'),
@@ -74,14 +76,14 @@ export const ORIGINALS = [
 
 // 실시간 응원에 계속 올라오는 채팅 (차례로 하나씩 올라와요)
 export const CHAT_FEED = [
-  { user: '쵸비짱', text: '젠지 아직 안 끝났다' },
-  { user: '롤파크직관러', text: '현장 함성 장난 아님' },
-  { user: '미드차이', text: '페이커 폼 미쳤다 진짜' },
-  { user: '케리아최고', text: '케리아 이니시 보셨나요' },
+  { user: '정글유미', team: 'gen', text: '이기는 팀 우리팀' },
+  { user: '쵸비짱', team: 'gen', text: '젠지 아직 안 끝났다' },
+  { user: '미드차이', team: 't1', text: '페이커 폼 미쳤다 진짜' },
+  { user: '케리아최고', team: 't1', text: '케리아 이니시 보셨나요' },
   { bot: true, text: L4('T1이 두 번째 드래곤을 가져갔어요', 'T1 took the second dragon', 'T1 拿下了第二条小龙', 'T1 đã lấy con rồng thứ hai'), ask: L4('방금 T1이 두 번째 드래곤을 가져갔어요!', 'T1 just took the second dragon!', 'T1 刚刚拿下了第二条小龙！', 'T1 vừa lấy con rồng thứ hai!') },
-  { user: '정글유미', text: '오너 동선 완벽했다' },
-  { user: '농장꿀대지', text: '바론 앞 시야 싸움 긴장된다' },
-  { user: '와드지킴이', text: '와드 하나가 경기 바꿨네' },
-  { user: '한타요정', text: '다음 한타 이기면 끝이다' },
-  { user: '젠지팬1호', text: '룰러 한 방이면 뒤집는다' },
+  { user: '정글유미', team: 'gen', text: '오너 동선 완벽했다' },
+  { user: '농장꿀대지', team: 't1', text: '바론 앞 시야 싸움 긴장된다' },
+  { user: '와드지킴이', team: 't1', text: '와드 하나가 경기 바꿨네' },
+  { user: '한타요정', team: 'gen', text: '다음 한타 이기면 끝이다' },
+  { user: '젠지팬1호', team: 'gen', text: '룰러 한 방이면 뒤집는다' },
 ]

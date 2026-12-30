@@ -1,14 +1,15 @@
-// 워치 (피그마 'Section 123456789')
-// 위: 플레이어(상단바가 영상 위에 얹혀요) / 아래: 실시간 응원 · 하이라이트 · 자체 컨텐츠 탭
-// 하이라이트·자체 컨텐츠에서 영상을 누르면 위 플레이어에서 재생돼요. 전체 화면을 누르면 가로 화면(채팅 겹쳐 보기)
-import { useEffect, useRef, useState } from 'react'
+// 워치 (피그마 '수정 프레임(마이/알림/와치)')
+// 위: 플레이어(상단바가 영상 위에 얹혀요) / 아래: 실시간 응원 · 하이라이트 · 자체 콘텐츠 탭
+// 하이라이트·자체 콘텐츠에서 영상을 누르면 위 플레이어에서 재생돼요. 전체 화면을 누르면 가로 화면(채팅 겹쳐 보기)
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../store.jsx'
 import { LIVE, LIVE_CHAT, CHAT_FEED, HIGHLIGHTS, ORIGINALS } from '../../data/watch.js'
 import { teamById } from '../../data/teams.js'
 import { TopBar } from '../../components/Layout.jsx'
-import { TeamLogo, img } from '../../components/Visuals.jsx'
+import { img } from '../../components/Visuals.jsx'
 import Icon from '../../components/Icon.jsx'
+import FigIcon from '../../components/FigIcon.jsx'
 import './watch.css'
 
 const TABS = [['live', 'watch.tab.cheer'], ['hl', 'watch.tab.highlight'], ['ct', 'watch.tab.original']]
@@ -21,9 +22,6 @@ const ChatBox = () => (
   </svg>
 )
 
-// "T1 응원" 처럼 팀 약자만 팀 색으로
-// 점수 옆 로고: 로고 모양으로 색을 칠해서, 응원 누르면 흰색 → 팀색이 테두리 없이 깔끔하게 바뀜
-const LOGO_COLOR = { gen: '#D4B780' } // 젠지 로고 금색 (팀색과 같음)
 // 실시간 응원 라이브 영상: 자동재생 · 계속 반복 · 가운데 버튼으로 멈춤/재생 · 음소거 버튼으로 소리
 function LiveVideo({ paused, muted, timeRef }) {
   const v = useRef(null)
@@ -45,40 +43,92 @@ function LiveVideo({ paused, muted, timeRef }) {
   )
 }
 
-function LogoMask({ team, w, h }) {
-  const file = team.id === 't1' ? 'logos/t1-white.png' : `logos/${team.id}.png`
-  return <span className="wt-mask" role="img" aria-label={team.abbr} style={{ WebkitMaskImage: `url(${img(file)})`, maskImage: `url(${img(file)})`, '--c': LOGO_COLOR[team.id] || team.color, width: w, height: h, aspectRatio: h ? undefined : '400 / 164' }} />
-}
+// 승부예측: 다른 탭에 다녀와도 고른 팀과 남은 시간이 그대로예요 (앱을 새로 열면 처음부터)
+let savedVote = null
+let voteEnd = 0
 
-function CheerLabel({ team }) {
+// 승부예측 막대: 이길 것 같은 팀을 누르면 비율이 나와요. 마감 전에는 다른 팀으로 바꿀 수 있어요
+function VoteBar({ home, away, vote, onVote }) {
   const { t } = useApp()
-  const [a, b] = t('watch.cheerBtn').split('{team}')
-  return <>{a}<span style={{ color: team.color }}>{team.abbr}</span>{b}</>
+  const [left, setLeft] = useState(() => {
+    if (!voteEnd) voteEnd = Date.now() + LIVE.voteLeft * 1000
+    return Math.max(0, Math.ceil((voteEnd - Date.now()) / 1000))
+  })
+  const closed = left <= 0
+  useEffect(() => {
+    if (closed) return
+    const id = setInterval(() => setLeft(Math.max(0, Math.ceil((voteEnd - Date.now()) / 1000))), 1000)
+    return () => clearInterval(id)
+  }, [closed])
+  const show = !!vote || closed
+  const clock = [Math.floor(left / 60), left % 60].map((n) => String(n).padStart(2, '0')).join(':')
+  const side = (team, key, pct) => (
+    <button className={'wt-side ' + key + (vote === team.id ? ' on' : '')} style={{ '--c': team.color }} disabled={closed}
+      aria-pressed={vote === team.id} aria-label={t('watch.vote.pick', { team: team.abbr }) + (show ? ` ${pct}%` : '')} onClick={() => onVote(team.id)}>
+      <img className={'wt-side-logo ' + team.id} src={img(`logos/${team.id}.png`)} alt="" />
+      <b>{team.abbr}</b>
+      {show && <em>{pct}%</em>}
+    </button>
+  )
+  return (
+    <div className={'wt-vote' + (vote ? ' done' : '')}>
+      {side(home, 'at-l', LIVE.vote)}
+      {vote ? (
+        <img className={'wt-slant' + (vote === away.id ? ' flip' : '')} src={img('icons/vote-slant.svg')} width="90" height="56" alt="" />
+      ) : (
+        <div className="wt-vote-mid">
+          <span>SET {LIVE.set} WINNER</span>
+          {closed ? <small className="off">{t('watch.vote.closed')}</small> : <small><FigIcon name="clock" />{clock}</small>}
+        </div>
+      )}
+      {side(away, 'at-r', 100 - LIVE.vote)}
+    </div>
+  )
 }
 
-function ChatRow({ m, L, t }) {
+// 채팅 입력칸 (보내기 버튼은 팀 색 동그라미)
+function ChatInput({ msg, setMsg, onSubmit, small }) {
+  const { t } = useApp()
+  return (
+    <form className={'wt-input' + (small ? ' small' : '')} onSubmit={onSubmit}>
+      <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t('watch.chatPh')} aria-label={t('watch.chatPh')} maxLength={60} />
+      <button type="submit" aria-label={t('watch.send')}><FigIcon name="send" tint /></button>
+    </form>
+  )
+}
+
+// tint: 승부예측을 한 뒤에는 닉네임이 응원팀 색으로 보여요
+function ChatRow({ m, L, t, tint }) {
   return m.bot ? (
     <li className={'bot' + (m.key || m.ev ? ' long' : '')}>
       <b><span className="wt-bot-ic"><img src={img('chat/poro.webp')} alt="" /></span>{t('watch.poroBot')}</b>
       <span>{m.key ? t(m.key, { ...m.vars, event: m.ev ? L(m.ev) : '' }) : L(m.text)}</span>
     </li>
   ) : (
-    <li className={m.me ? 'me' : ''}><b>{m.user}</b><span>{m.text}</span></li>
+    <li className={m.me ? 'me' : ''}><b style={tint && m.team ? { color: teamById(m.team).color } : undefined}>{m.user}</b><span>{m.text}</span></li>
   )
 }
 
-// show: 보이는 줄 수. 새 채팅이 오면 목록이 한 줄 위로 밀려 올라가요 (맨 위 줄은 위로 사라짐)
-function ChatList({ chat, L, t, small, show }) {
-  if (!show) {
-    return <ul className={'wt-chat' + (small ? ' small' : '')}>{chat.map((m) => <ChatRow key={m.id} m={m} L={L} t={t} />)}</ul>
-  }
+// 화면 높이에 맞춰 들어가는 줄 수만큼 보여요. 새 채팅이 오면 목록이 한 줄 위로 밀려 올라가요 (맨 위 줄은 위로 사라짐)
+const ROW = 32, ROW_GAP = 12, MAX_ROWS = 8
+function ChatList({ chat, L, t, tint }) {
+  const box = useRef(null)
+  const [show, setShow] = useState(6)
+  useLayoutEffect(() => {
+    const fit = () => setShow(Math.max(1, Math.min(MAX_ROWS, Math.floor((box.current.clientHeight + ROW_GAP) / ROW))))
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [])
   const rows = chat.slice(-(show + 1)) // 위로 사라질 한 줄까지
-  const last = chat[chat.length - 1]?.id
   return (
-    <div className="wt-chat-win" style={{ '--rows': show }}>
-      <ul key={last} className={'wt-chat roll' + (rows.length > show ? ' has-out' : '')}>
-        {rows.map((m) => <ChatRow key={m.id} m={m} L={L} t={t} />)}
-      </ul>
+    <div className="wt-chat-box" ref={box}>
+      <div className="wt-chat-win" style={{ height: show * ROW - ROW_GAP }}>
+        <ul key={chat[chat.length - 1]?.id} className={'wt-chat roll' + (rows.length > show ? ' has-out' : '')}>
+          {rows.map((m) => <ChatRow key={m.id} m={m} L={L} t={t} tint={tint} />)}
+        </ul>
+      </div>
     </div>
   )
 }
@@ -101,7 +151,8 @@ export default function Watch() {
   const liveTime = useRef(0) // 라이브 영상 재생 위치 (세로↔가로 바꿔도 이어서 재생)
   const [land, setLand] = useState(false) // 가로 화면
   const [chatOn, setChatOn] = useState(true) // 가로 화면 채팅 겹쳐 보기
-  const [cheer, setCheer] = useState(LIVE.cheer)
+  const [vote, setVote] = useState(savedVote) // 승부예측에서 고른 팀 id
+  const pickWinner = (id) => { savedVote = id; setVote(id) }
   const [chat, setChat] = useState(() => LIVE_CHAT.map((m, i) => ({ ...m, id: i })))
   const botOn = useRef(true) // '/포로봇끄기' 하면 false → 포로봇 경기 알림이 안 올라와요
   const lastEvent = useRef(LIVE_CHAT.filter((m) => m.bot).pop()) // 가장 최근 경기 상황 (알림을 꺼도 계속 기억해요)
@@ -139,7 +190,7 @@ export default function Watch() {
     e.preventDefault()
     const text = msg.trim()
     if (!text) return
-    const mine = { user: state.nickname || '유도짱짱맨', text, me: true }
+    const mine = { user: state.nickname || '한타요정', text, me: true, team: vote }
     const cmd = text.replace(/[<>\s]/g, '') // '</포로봇끄기>', '/포로봇 끄기' 처럼 보내도 알아들어요
     if (cmd === '/포로봇끄기') { botOn.current = false; addChat(mine, { bot: true, key: 'watch.botOff' }) }
     else if (cmd === '/포로봇켜기') { botOn.current = true; addChat(mine, { bot: true, key: 'watch.botOn' }) }
@@ -157,17 +208,14 @@ export default function Watch() {
       if (a === b) return { bot: true, key: 'watch.ask.tie', vars: { a, b, n: LIVE.set, clock: LIVE.clock } }
       return { bot: true, key: 'watch.ask.lead', vars: { team: (a > b ? home : away).abbr, a: Math.max(a, b), b: Math.min(a, b), n: LIVE.set, clock: LIVE.clock } }
     }
-    if (has(/응원|cheer|应援|cổ vũ/i))
-      return { bot: true, key: 'watch.ask.cheer', vars: { home: home.abbr, away: away.abbr, p: cheer, q: 100 - cheer } }
+    if (has(/응원|예측|투표|cheer|predict|vote|应援|预测|cổ vũ|dự đoán/i))
+      return { bot: true, key: 'watch.ask.cheer', vars: { home: home.abbr, away: away.abbr, p: LIVE.vote, q: 100 - LIVE.vote } }
     if (has(/몇\s*분|시간|남았|남음|남은|언제|끝나|minute|time|分钟|时间|结束|phút|bao lâu|kết thúc/i))
       return { bot: true, key: 'watch.ask.time', vars: { n: LIVE.set, clock: LIVE.clock } }
     if (has(/뭔\s*일|무슨|왜|채팅|상황|일\s*있|happen|going on|what's up|why|怎么|发生|为什么|chuyện gì|sao/i))
       return { bot: true, key: 'watch.ask.event', ev: lastEvent.current.ask || lastEvent.current.text }
     return { bot: true, key: 'watch.ask.unknown' }
   }
-  const [flash, setFlash] = useState({ side: null, n: 0 }) // 응원 누를 때마다 그 팀 로고가 팀색으로 번쩍했다 꺼짐
-  const cheerFor = (side) => setFlash((f) => ({ side, n: f.n + 1 })) || setCheer((c) => Math.max(5, Math.min(95, c + (side === 'home' ? 1 : -1))))
-
   // inLand: 가로 화면 안에 그릴 때 true. 가로 화면이 열려 있으면 세로 쪽 영상은 멈춰서 소리가 두 번 안 나요
   const playerBits = (inLand) => (
     <>
@@ -175,33 +223,34 @@ export default function Watch() {
         ? <LiveVideo paused={paused || (land && !inLand)} muted={muted || (land && !inLand)} timeRef={liveTime} />
         : <img className="wt-poster" src={poster} alt="" />}
       <button className="wt-center" onClick={() => setPaused((p) => !p)} aria-label={paused ? t('watch.play') : t('watch.pause')}>
-        <Icon name={paused ? 'play' : 'pause'} size={40} />
+        <FigIcon name={paused ? 'play' : 'pause'} />
       </button>
     </>
+  )
+
+  // 영상 아래쪽 왼쪽: 라이브는 LIVE + 시청자 수, 다시보기는 재생 시간
+  const badges = isLive
+    ? <span className="wt-badges"><i className="wt-live">LIVE</i><i className="wt-viewers">{L(LIVE.viewers)}</i></span>
+    : <span className="wt-time">12:34 / 21:05</span>
+  const muteBtn = (icon) => (
+    <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t('watch.unmute') : t('watch.mute')}>{muted ? <FigIcon name={icon} /> : <Icon name="volume" size={24} />}</button>
   )
 
   return (
     <main className={'wt page-enter' + (tab === 'live' ? ' is-live' : ' is-list')}>
       <section className={'wt-player' + (ctlOn ? '' : ' ctl-off')} onClick={onPlayerTap}>
         {playerBits(false)}
+        <div className="wt-shade" />
         <div className="wt-top"><TopBar overlay /></div>
-        {isLive && (
-          <div className="wt-livebar">
-            <span className="wt-live">LIVE</span>
-            <span className="wt-viewers">{L(LIVE.viewers)}</span>
-          </div>
-        )}
-        {isLive && (
-          <div className="wt-tr">
-            <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t('watch.unmute') : t('watch.mute')}><Icon name={muted ? 'mute' : 'volume'} size={24} /></button>
-            <button aria-label={t('watch.more')}><Icon name="more" size={24} /></button>
-          </div>
-        )}
         <div className="wt-foot">
-          {isLive && <span className="wt-land-live"><i />LIVE</span>}
-          <button onClick={() => setLand(true)} aria-label={t('watch.fullscreen')}><Icon name="fullscreen" size={20} /></button>
-          {isLive ? <div className="wt-pbar live" /> : <div className="wt-pbar"><i style={{ width: '65%' }} /></div>}
+          {badges}
+          <span className="wt-tools">
+            {muteBtn('mute')}
+            <button aria-label={t('watch.more')}><FigIcon name="more" /></button>
+            <button onClick={() => setLand(true)} aria-label={t('watch.fullscreen')}><FigIcon name="expand" /></button>
+          </span>
         </div>
+        {!isLive && <div className="wt-pbar"><i /></div>}
       </section>
 
       <section className="wt-info">
@@ -217,30 +266,9 @@ export default function Watch() {
 
       {isLive && (
         <section className="wt-livebox">
-          <div className="wt-score">
-            <span key={'h' + (flash.side === 'home' ? flash.n : 0)} className={'wt-logo wt-home' + (flash.side === 'home' && flash.n ? ' flash' : '')}><LogoMask team={home} w={64} /></span>
-            <div className="wt-num">
-              <b>{LIVE.score[0]} : {LIVE.score[1]}</b>
-              <small>{t('watch.setN', { n: LIVE.set })}·{LIVE.clock}</small>
-            </div>
-            <span key={'a' + (flash.side === 'away' ? flash.n : 0)} className={'wt-logo away' + (flash.side === 'away' ? ' flash' : '')}><LogoMask team={away} w={43} h={38} /></span>
-          </div>
-          <div className="wt-gauge">
-            <small>{t('watch.tab.cheer')}</small>
-            <div className="wt-bar" style={{ '--a': home.color, '--b': away.color }}>
-              <i style={{ width: cheer + '%' }} />
-            </div>
-            <div className="wt-pct"><b>{cheer}%</b><span>{100 - cheer}%</span></div>
-          </div>
-          <div className="wt-cheer">
-            <button onClick={() => cheerFor('home')}><CheerLabel team={home} /></button>
-            <button onClick={() => cheerFor('away')}><CheerLabel team={away} /></button>
-          </div>
-          <ChatList chat={chat} L={L} t={t} show={5} />
-          <form className="wt-input" onSubmit={send}>
-            <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t('watch.chatPh')} aria-label={t('watch.chatPh')} maxLength={60} />
-            <button type="submit">{t('watch.send')}</button>
-          </form>
+          <VoteBar home={home} away={away} vote={vote} onVote={pickWinner} />
+          <ChatList chat={chat} L={L} t={t} tint={!!vote} />
+          <ChatInput msg={msg} setMsg={setMsg} onSubmit={send} />
         </section>
       )}
 
@@ -271,32 +299,28 @@ export default function Watch() {
             <div className="wt-land-shade top" />
             <div className="wt-land-shade bottom" />
             <div className="wt-land-head">
-              <button className="wt-land-back" onClick={() => setLand(false)} aria-label={t('common.back')}><Icon name="back" size={26} /></button>
-              {isLive && <span className="wt-live">LIVE</span>}
+              <button className="wt-land-back" onClick={() => setLand(false)} aria-label={t('common.back')}><FigIcon name="land-back" /></button>
               <div>
                 <b>{title}</b>
-                <small>{meta}{isLive && ` · ${L(LIVE.viewers)}`}</small>
+                <small>{meta}</small>
               </div>
-              <span className="wt-land-tools">
-                <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t('watch.unmute') : t('watch.mute')}><Icon name={muted ? 'mute' : 'volume'} size={24} /></button>
-                {isLive && <button onClick={() => setChatOn((c) => !c)} aria-label={t('watch.chatTitle')}><ChatBox /></button>}
-                <button aria-label={t('watch.more')}><Icon name="more" size={24} /></button>
-              </span>
             </div>
             {isLive && chatOn && (
               <div className="wt-land-chat">
-                <div className="wt-land-chat-h"><b>{t('watch.chatTitle')}</b><button onClick={() => setChatOn(false)}>{t('watch.hideChat')} ×</button></div>
-                <ChatList chat={chat.slice(-7)} L={L} t={t} small />
-                <form className="wt-input small" onSubmit={send}>
-                  <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t('watch.chatPh')} aria-label={t('watch.chatPh')} maxLength={60} />
-                  <button type="submit">{t('watch.send')}</button>
-                </form>
+                <div className="wt-land-chat-h"><b>{t('watch.chatTitle')}</b><button onClick={() => setChatOn(false)}>{t('watch.hideChat')}<FigIcon name="close" /></button></div>
+                <div className="wt-land-list"><ul className="wt-chat small">{chat.slice(-7).map((m) => <ChatRow key={m.id} m={m} L={L} t={t} tint={!!vote} />)}</ul></div>
+                <ChatInput msg={msg} setMsg={setMsg} onSubmit={send} small />
               </div>
             )}
             <div className="wt-land-foot">
-              {isLive && <span className="wt-land-live"><i />LIVE</span>}
-              <button onClick={() => setLand(false)} aria-label={t('watch.minimize')}><Icon name="minimize" size={22} /></button>
-              <div className="wt-land-prog" />
+              {badges}
+              <span className="wt-tools">
+                {isLive && !chatOn && <button onClick={() => setChatOn(true)} aria-label={t('watch.chatTitle')}><ChatBox /></button>}
+                {muteBtn('land-mute')}
+                <button aria-label={t('watch.more')}><FigIcon name="land-more" /></button>
+                <button onClick={() => setLand(false)} aria-label={t('watch.minimize')}><FigIcon name="shrink" /></button>
+              </span>
+              <div className={'wt-land-prog' + (isLive ? '' : ' vod')}><i /></div>
             </div>
           </div>
         </div>,

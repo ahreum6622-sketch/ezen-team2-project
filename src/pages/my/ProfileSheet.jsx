@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../store.jsx'
 import { TeamLogo, img } from '../../components/Visuals.jsx'
-import Icon from '../../components/Icon.jsx'
+import FigIcon from '../../components/FigIcon.jsx'
 
 const TAKEN = ['faker', '페이커', '아름', 'admin'] // 이미 있는 닉네임 (시안 예시)
 export const AVATARS = ['default', 'poro', 't1', 'gen', 'dk']
@@ -66,7 +66,7 @@ export default function ProfileSheet({ nick, onClose }) {
         <span className="pf-grab" aria-hidden="true" />
         <header className="pf-head">
           <h2>{t('my.editProfile')}</h2>
-          <button onClick={close} aria-label={t('my.cancel')}><Icon name="close" size={22} /></button>
+          <button onClick={close} aria-label={t('my.cancel')}><FigIcon name="close-gray" /></button>
         </header>
 
         <div className="pf-now"><Avatar value={av} /></div>
@@ -79,7 +79,7 @@ export default function ProfileSheet({ nick, onClose }) {
             </button>
           ))}
           <button className={'pf-pick pf-album' + (av.startsWith('data:') ? ' on' : '')} onClick={() => file.current?.click()} aria-label={t('my.edit.album')}>
-            {av.startsWith('data:') ? <Avatar value={av} /> : <span className="pf-album-in"><Icon name="plus" size={20} /><small>{t('my.edit.album')}</small></span>}
+            {av.startsWith('data:') ? <Avatar value={av} /> : <span className="pf-album-in"><FigIcon name="plus" /><small>{t('my.edit.album')}</small></span>}
           </button>
           <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) shrink(f, setAv); e.target.value = '' }} />
         </div>
@@ -89,7 +89,7 @@ export default function ProfileSheet({ nick, onClose }) {
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} aria-label={t('my.edit.nick')} />
           <span className="pf-count">{s.length}/12</span>
         </div>
-        <p className={'pf-msg ' + check}>{msg || t('onb.nickPh')}</p>
+        <p className={'pf-msg ' + check} role="status">{msg}</p>
 
         <button className="pf-save" disabled={!valid || !changed} onClick={save}>{t('my.edit.save')}</button>
       </section>
