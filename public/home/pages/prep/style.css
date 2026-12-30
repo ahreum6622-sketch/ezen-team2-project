@@ -821,8 +821,8 @@ svg.i {
 }
 .n7 .pp {
   position: relative;
-  /* 852×1278 배경에서 응원봉을 켰을 때 빛과 확대 여백까지 확보한다. */
-  aspect-ratio: 852 / 1048;
+  /* 원본 폭 852 기준으로 응원봉 위와 배터리 아래에 약 40씩 남긴다. */
+  aspect-ratio: 852 / 952;
   overflow: hidden;
   background: #111;
 }
