@@ -42,8 +42,8 @@
 .wt-livebox > * { flex: none; }
 
 /* 승부예측 (왼쪽 at-l · 오른쪽 at-r. home 이라는 이름은 홈 화면 스타일과 겹쳐서 쓰면 안 돼요) */
-.wt-vote { position: relative; display: flex; height: 56px; margin: 16px 20px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.1); }
-.wt-side { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-left: 3px solid var(--c); color: #f5f5f5; transition: background .2s; }
+.wt-vote { position: relative; display: flex; height: 56px; margin: 16px 20px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.1); transition: background 0.4s; }
+.wt-side { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-left: 3px solid var(--c); color: #f5f5f5; transition: background 0.2s, opacity 0.4s; }
 .wt-side.at-r { flex-direction: row-reverse; padding: 0 16px 0 12px; border-left: 0; border-right: 3px solid var(--c); }
 .wt-side:active:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
 .wt-side-logo { width: 28px; height: 28px; object-fit: contain; }
@@ -54,23 +54,18 @@
 .wt-vote-mid { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .wt-vote-mid span { font-size: 14px; font-weight: 500; line-height: 1.5; color: #9f9f9f; }
 .wt-vote-mid small { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 1.3; font-variant-numeric: tabular-nums; color: #ff4467; }
-/* 고른 뒤 (피그마 '실시간-승부예측'): 고른 팀 칸은 #2a2a2a, 다른 팀 칸은 그대로. 경계 그림은 vote-slant.svg
-   움직임은 고른 팀 칸에만: 바깥쪽 끝에서 차올라요. 아직 안 찬 곳(::before)은 다른 팀 칸과 같은 밝기예요 */
-.wt-vote.done { gap: 90px; background: none; }
-.wt-vote.done .wt-side { flex: 0 0 calc(50% - 45px); padding-right: 0; background: rgba(255, 255, 255, 0.05); }
+/* 고른 뒤 (피그마 '실시간-승부예측'): 바탕은 막대 전체가 한 색이고, 고른 팀 쪽에서만 회색(#2a2a2a)이 비스듬한 모양 그대로 밀려 들어와요.
+   팀을 바꾸면 앞의 회색은 빠져나가고 새로 고른 쪽에서 들어와요. 경계 자리와 기울기는 피그마와 같아요 */
+.wt-vote.done { gap: 90px; background: rgba(255, 255, 255, 0.04); }
+.wt-vote.done .wt-side { flex: 0 0 calc(50% - 45px); padding-right: 0; }
 .wt-vote.done .wt-side.at-r { padding: 0 16px 0 0; }
-.wt-vote.done .wt-side.on { z-index: 1; background: none; }
-.wt-vote.done .wt-side.on em { color: var(--c); }
 .wt-vote.done .wt-side:not(.on) { opacity: 0.7; }
-.wt-fill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(50% + 45px); display: flex; animation: wt-fill 0.9s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
-.wt-fill i { flex: 1; background: #2a2a2a; }
-.wt-fill img { flex: none; margin-left: -1px; }
-.wt-fill.at-r { left: auto; right: 0; transform: scaleX(-1); }
-.wt-vote.done::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: calc(50% + 45px); background: rgba(255, 255, 255, 0.05); animation: wt-rest 0.9s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
-.wt-vote.done.pick-r::before { left: auto; right: 0; transform: scaleX(-1); animation-name: wt-rest-r; }
-@keyframes wt-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes wt-rest { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
-@keyframes wt-rest-r { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
+.wt-vote.done .wt-side.on em { color: var(--c); }
+.wt-side em { animation: wt-in 0.4s both; }
+.wt-fill { --out: -100%; position: absolute; top: 0; bottom: 0; background: #2a2a2a; transform: translateX(var(--out)) skewX(-20.5deg); transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+.wt-fill.at-l { left: -20px; width: calc(50% + 54.5px); border-radius: 0 4px 4px 0; }
+.wt-fill.at-r { --out: 100%; right: -20px; width: calc(50% - 14.5px); border-radius: 4px 0 0 4px; }
+.wt-fill.in { --out: 0%; }
 
 /* 채팅: 닉네임 칸 너비를 고정해서 채팅 글이 모두 같은 왼쪽 선에서 시작해요 (넘치면 …) */
 .wt-livebox > .wt-chat-box { flex: 1; min-height: 20px; margin: 6px 25px 0; overflow: hidden; }

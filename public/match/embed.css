@@ -9,11 +9,11 @@ body { background: #0c0c0c; overflow: hidden; }
 :root[data-fav='none'] { --team: #7246e8; --team-text: #a497f2; }
 :root[data-fav='gen'] { --team: #d4b780; --on-team: #0c0c0c; }
 :root[data-fav='dk'] { --team: #0ec7b5; --on-team: #0c0c0c; }
-/* 경기 결과 막대: 화면에 보이면 앞선 팀의 하얀 막대만 바깥쪽 끝에서 차올라요. 회색 막대는 그대로 (embed.js 가 gauge · go 를 붙여요) */
-.gauge .bar i.top { clip-path: inset(0 100% 0 0); }
-.gauge .bar i.top:last-child { clip-path: inset(0 0 0 100%); }
-.gauge.go .bar i.top { clip-path: inset(0); transition: clip-path 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.gauge.go .stat:nth-of-type(3) .bar i.top { transition-delay: 0.12s; }
-.gauge.go .stat:nth-of-type(4) .bar i.top { transition-delay: 0.24s; }
-.gauge.go .stat:nth-of-type(5) .bar i.top { transition-delay: 0.36s; }
-@media (prefers-reduced-motion: reduce) { .gauge .bar i.top, .gauge .bar i.top:last-child { clip-path: none; transition: none; } }
+/* 경기 결과 막대: 처음에는 회색이 꽉 차 있고, 화면에 보이면 하얀 막대가 수치만큼 밀고 들어와요 (embed.js 가 gauge · go 를 붙여요) */
+.gauge.go .bar i.top { transition: flex-grow 1.2s cubic-bezier(0.5, 0, 0.3, 1); }
+.gauge:not(.go) .bar { gap: 0; }
+.gauge:not(.go) .bar i.top { flex-grow: 0 !important; }
+.gauge.go .stat:nth-of-type(3) .bar i.top { transition-delay: 0.1s; }
+.gauge.go .stat:nth-of-type(4) .bar i.top { transition-delay: 0.2s; }
+.gauge.go .stat:nth-of-type(5) .bar i.top { transition-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) { .gauge.go .bar i.top { transition: none; } }
