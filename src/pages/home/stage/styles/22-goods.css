@@ -92,6 +92,12 @@
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.6));
 }
+.gx-group {
+  top: 34px;
+  height: calc(100% - 59px);
+  width: 90%;
+  transform: translateX(-50%);
+}
 .gx-card svg {
   position: absolute;
   inset: 0;
