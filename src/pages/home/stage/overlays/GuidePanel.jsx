@@ -60,7 +60,7 @@ export default function GuidePanel() {
           ref={prepRef}
           title="직관 준비"
           src={page(`prep/index.html?team=${team}`)}
-          style={{ position: 'absolute', inset: 0 }}
+          style={{ position: 'absolute', inset: '52px 0 0', height: 'calc(100% - 52px)' }}
           hidden={!showPrep}
           onLoad={() => setPrepReady(true)}
         />

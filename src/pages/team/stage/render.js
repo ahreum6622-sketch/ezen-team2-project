@@ -60,7 +60,7 @@ export function render(key, top = 0) {
       product: isGoods(key) ? productOf(key) : null,
       // 뒤에 깔리는 배경 영상의 색을 정하는 팀. 굿즈 상세에는 없음
       heroTeam: isGoods(key) ? null : S.fav === 'NONE' ? S.pv || 'NONE' : S.team,
-      pin: pinOf(key),
+      pin: pinOf(key) && pinOf(key) + 108 - (106 * 430) / document.documentElement.clientWidth, // 탭이 상단바 아래에 붙는 위치
       startAt: top,
     });
   });

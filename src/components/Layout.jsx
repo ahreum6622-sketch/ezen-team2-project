@@ -6,7 +6,7 @@ import FigIcon from './FigIcon.jsx'
 import { notisFor } from '../data/notifications.js'
 import { img } from './Visuals.jsx'
 import PoroChat from './PoroChat.jsx'
-import { useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './layout.css'
 
 const TABS = [
@@ -70,17 +70,46 @@ export function TopIcons() {
   )
 }
 
-// 탭 화면 상단: PENTA 로고 + 알림·마이
-// (title·small 은 예전 화면들이 넘기던 값이라 받아만 두고 쓰지 않아요)
-// eslint-disable-next-line no-unused-vars
-// overlay: 워치처럼 영상 위에 얹을 때 (위에서 아래로 옅어지는 바탕)
-export function TopBar({ title, small, solid, overlay }) {
+// 맨 위 상태 줄 (피그마 '상태바/430 · 다크'): 지금 시간 · 신호 · 와이파이 · 배터리. 온보딩을 뺀 모든 화면에 나와요 (App.jsx)
+const clock = () => { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') }
+export function StatusBar() {
+  const [now, setNow] = useState(clock)
+  useEffect(() => {
+    const id = setInterval(() => setNow(clock()), 1000)
+    return () => clearInterval(id)
+  }, [])
   return (
-    <header className={'topbar-wrap' + (solid ? ' solid' : '') + (overlay ? ' overlay' : '')}>
-      <div className="topbar">
-        <img className="topbar-logo" src={img('penta-logo.svg')} alt="PENTA" />
-        <TopIcons />
-      </div>
+    <div className="statusbar" aria-hidden="true">
+      <span>{now}</span>
+      <img src={img('status/signal.svg')} width="18" height="12" alt="" />
+      <img src={img('status/wifi.svg')} width="16" height="12" alt="" />
+      <img src={img('status/battery.svg')} width="27" height="13" alt="" />
+    </div>
+  )
+}
+
+// 탭 화면 상단바: PENTA 로고 + 알림·마이
+// App.jsx 가 하나만 그려 두고 계속 써요. 그래서 화면이 바뀌어도 로고와 아이콘이 움직이지 않아요.
+// 각 화면은 useTopBar 로 바탕만 바꿔요 → bg: 'solid'(홈을 내렸을 때) 'video'(영상 위) · back: 로고 대신 뒤로가기 · dark: 어두운 아이콘
+export const TopBarContext = createContext(() => {})
+export function useTopBar({ bg = '', dark = false, back = null }) {
+  const setBar = useContext(TopBarContext)
+  const onBack = useRef(null)
+  onBack.current = back
+  const hasBack = !!back
+  useLayoutEffect(() => {
+    setBar({ bg, dark, back: hasBack ? () => onBack.current?.() : null })
+    return () => setBar({})
+  }, [bg, dark, hasBack])
+}
+export function TopBar({ bar }) {
+  const { t } = useApp()
+  return (
+    <header className={'topbar' + (bar.bg ? ' ' + bar.bg : '') + (bar.dark ? ' dark' : '')}>
+      {bar.back
+        ? <button className="topbar-back" onClick={bar.back} aria-label={t('common.back')}><Icon name="back" size={24} /></button>
+        : <img className="topbar-logo" src={img('penta-logo.svg')} alt="PENTA" />}
+      <TopIcons />
     </header>
   )
 }
