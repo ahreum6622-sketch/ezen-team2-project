@@ -1,114 +1,155 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { asset } from '../asset.js';
-import { POG, POG_WEEK } from '../data/pog.js';
-import { useScene } from '../sceneStore.js';
-import { reducedMotion, usePenta } from '../context/PentaContext.jsx';
+import { FLOW_LOGOS, POG, POG_MOTION } from '../data/pog.js';
+import s from './Pog.module.css';
 
-const back = (p) => asset(`images/pog/${p.id}-back.webp`); // 팀 색 배경
-const front = (p) => asset(`images/pog/${p.id}-front.webp`); // 배경을 뺀 선수
-const lit = (p) => asset(`images/pog/${p.id}-lit.webp`); // 같은 사진에 조명을 비춘 것
-const face = (p) => asset(`images/pog/${p.id}-face.webp`); // 정면 사진
-const fresh = (p) => asset(`images/pog/${p.id}-new.webp`); // 새 사진 (포즈)
-const logo = (p) => asset(`images/logos/pog/${p.team}.png`);
+const FRAME = 430; // 피그마 화면 폭
+const SIDE = 20; // 고른 팀 로고가 멈추는 자리(왼쪽 여백)
+const GAP = 36; // 로고 사이 간격
+const ROW = 56; // 로고 줄 높이
 
-// 이번 주 POG. 2.4초마다 다음 선수로 넘어갑니다. 이름을 누르면 그 선수로 바뀌고, 멈추지 않고 같은 간격으로 이어서 넘어갑니다.
-// 네 선수를 모두 그려 두고 투명도만 바꿉니다. 새로 그리지 않아서 넘어갈 때 번쩍이지 않습니다.
+// 로고마다 줄 안에서의 자리를 미리 계산. loop = 한 바퀴 길이
+let loop = 0;
+const LOGOS = FLOW_LOGOS.map(([team, w, h]) => {
+  const x = loop;
+  loop += w + GAP;
+  return { team, x, w, h };
+});
+const startOf = (i) => LOGOS.find((l) => l.team === POG[i].team).x;
+const logo = (name) => asset(`images/logos/pog-flow/${name}.webp`);
+const hasColor = (team) => POG.some((p) => p.team === team);
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// POG. 이름을 누르면 사진, 기록, 팀 로고가 그 선수 것으로 바뀜. 누르기 전에는 일정 시간마다 다음 선수로 넘어감.
 export default function Pog() {
-  const { showToast } = usePenta();
-  const { pog, shine, face: view } = useScene(); // 배경 밝기(%), 선수 조명(%), 사진 종류
   const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState(0); // 이름을 누른 횟수. 누르면 기다리는 시간을 처음부터 다시 셈
-  const [was, setWas] = useState(null); // 바로 전 선수. 새 선수가 다 나타날 때까지 뒤에 남겨 둠
-  const player = POG[index];
+  const [lit, setLit] = useState(POG[0].team); // 색이 켜진 팀 로고. 지나가는 동안은 null(전부 회색)
+  const [picked, setPicked] = useState(false); // 직접 고르면 자동으로 넘기지 않음
+  const [seen, setSeen] = useState(false); // 화면에 보일 때만 움직임
+  const sectionRef = useRef(null);
+  const stripRef = useRef(null);
+  const flow = useRef({ off: 0, glide: null, rest: POG_MOTION.stay });
 
   const show = (i) => {
     if (i === index) return;
-    setWas(index);
+    const f = flow.current;
+    const to = startOf(i);
     setIndex(i);
+    if (reducedMotion()) {
+      f.off = to;
+      stripRef.current.style.transform = `translate3d(${-to}px, 0, 0)`;
+      setLit(POG[i].team);
+      return;
+    }
+    setLit(null);
+    f.glide = { team: POG[i].team, from: f.off, dist: (to - f.off + loop) % loop, t: 0 };
   };
+
   useEffect(() => {
-    if (reducedMotion()) return;
-    const timer = setTimeout(() => show((index + 1) % POG.length), 2400);
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.05 });
+    io.observe(sectionRef.current);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!seen || picked || reducedMotion()) return;
+    const timer = setTimeout(() => show((index + 1) % POG.length), POG_MOTION.next * 1000);
     return () => clearTimeout(timer);
-  }, [index, picked]);
+  }, [index, picked, seen]);
+
+  // 로고 줄: 천천히 흐르다가, 선수가 바뀌면 그 팀 로고가 맨 앞에 올 때까지 빠르게 지나감
+  useEffect(() => {
+    if (!seen || reducedMotion()) return;
+    const f = flow.current;
+    let last = performance.now();
+    let raf = 0;
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
+      last = now;
+      if (f.glide) {
+        const g = f.glide;
+        g.t = Math.min(1, g.t + dt / POG_MOTION.glide);
+        f.off = (g.from + g.dist * (1 - (1 - g.t) ** 4 * (1 + 4 * g.t))) % loop;
+        if (g.t > 0.72 && g.team) {
+          setLit(g.team);
+          g.team = null;
+        }
+        if (g.t === 1) {
+          f.glide = null;
+          f.rest = POG_MOTION.stay;
+        }
+      } else if (f.rest > 0) f.rest -= dt;
+      else f.off = (f.off + (loop / POG_MOTION.loop) * dt) % loop;
+      stripRef.current.style.transform = `translate3d(${-f.off}px, 0, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [seen]);
 
   return (
-    <section className="nx-sec pg" aria-labelledby="nxPogT">
-      <div className="nx-hd">
-        <h2 id="nxPogT">POG</h2>
-        <button className="nx-more" onClick={() => showToast('POG 전체 보기 (시안)')}>
-          더보기
-        </button>
-      </div>
-      <div className="pogn" style={{ '--pc': player.color, '--lit': pog / 100, '--shine': shine / 100 }}>
-        {/* 선수마다 한 장: 아래에서부터 배경 → 팀 색 빛 → 흐르는 팀 이름 → 선수 */}
-        {POG.map((p, i) => {
-          const ghost = Array(12).fill(p.teamName).join(' ');
-          return (
-            <div
-              key={p.id}
-              className={i === index ? 'pslide on' : i === was ? 'pslide was' : 'pslide'}
-              style={{ '--pc': p.color, '--k': p.light }}
-              aria-hidden={i !== index}
-            >
-              <img className="back" src={back(p)} alt="" />
-              <i className="glow" />
-              <div className="ghost" aria-hidden="true">
-                <p>
-                  <span>{ghost}</span>
-                </p>
-                <p>
-                  <span>{ghost}</span>
-                </p>
-              </div>
-              <div className={{ front: 'front face', new: 'front fresh' }[view] ?? 'front'}>
-                {view === 'new' ? (
-                  <img src={fresh(p)} alt={p.name} />
-                ) : view === 'front' ? (
-                  <img src={face(p)} alt={p.name} />
-                ) : (
-                  <>
-                    <img src={front(p)} alt={p.name} />
-                    <img className="lit" src={lit(p)} alt="" />
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        })}
-        <p className="wk">
-          <b>{POG_WEEK}</b>
-          <span>LCK 이번 주 POG</span>
-        </p>
-        <div className="names" role="group" aria-label="이번 주 POG 선수">
-          {POG.map((p, i) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-label={p.name}
-              aria-pressed={i === index}
-              className={i === index ? 'on' : undefined}
-              onClick={() => {
-                setPicked((n) => n + 1);
-                show(i);
-              }}
-            >
-              {p.nick}
-            </button>
-          ))}
-        </div>
-        <div className="ft">
-          <div className="who">
-            <b>
-              <img src={logo(player)} alt="" />
-              {`${player.teamName} · ${player.position}`}
-            </b>
-          </div>
-          <div className="kda">
-            KDA<b>{player.kda}</b>
-          </div>
+    <section className={`nx-sec ${s.pog}`} aria-labelledby="pogTitle" ref={sectionRef}>
+      <h2 className={s.title} id="pogTitle">
+        POG
+      </h2>
+
+      {/* 팀 로고 줄. 선수 뒤로 지나감. 끊기지 않게 같은 줄을 세 번 이어 붙임 */}
+      <div className={s.flow} aria-hidden="true">
+        <div className={s.strip} ref={stripRef}>
+          {[0, 1, 2].map((n) =>
+            LOGOS.map(({ team, x, w, h }) => (
+              <span
+                key={team + n}
+                className={team === lit ? s.lit : undefined}
+                style={{ left: SIDE + x + n * loop, top: (ROW - h) / 2, width: w, height: h }}
+              >
+                <img src={logo(team)} alt="" />
+                {hasColor(team) && <img className={s.color} src={logo(`${team}-on`)} alt="" />}
+              </span>
+            )),
+          )}
         </div>
       </div>
+
+      <div className={s.names} role="group" aria-label="POG 선수">
+        {POG.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-label={p.name}
+            aria-pressed={i === index}
+            className={i === index ? s.on : undefined}
+            onClick={() => {
+              setPicked(true);
+              show(i);
+            }}
+          >
+            {p.nick}
+          </button>
+        ))}
+      </div>
+
+      {/* 네 선수를 모두 그려 두고 고른 선수만 보여 줌. 사진은 오른쪽 끝에 맞춰 화면 폭이 달라도 얼굴이 잘리지 않음 */}
+      {POG.map((p, i) => (
+        <img
+          key={p.id}
+          className={i === index ? `${s.photo} ${s.on}` : s.photo}
+          src={asset(`images/pog/${p.id}-side.webp`)}
+          alt={`${p.name} 옆모습`}
+          aria-hidden={i !== index}
+          draggable="false"
+          style={{ right: FRAME - p.photo.x - p.photo.w, top: p.photo.y, width: p.photo.w, height: p.photo.h }}
+        />
+      ))}
+
+      {POG.map((p, i) => (
+        <div key={p.id} className={i === index ? `${s.info} ${s.on}` : s.info} aria-hidden={i !== index}>
+          <p className={s.position}>{`${p.teamName} · ${p.position}`}</p>
+          <p className={s.kda}>{p.kda}</p>
+        </div>
+      ))}
+
+      <i className={s.fade} />
     </section>
   );
 }
