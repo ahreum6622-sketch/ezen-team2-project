@@ -1,62 +1,70 @@
-// 입덕 테스트: 질문 3개에 답하면 어울리는 팀을 추천해요 (재미용)
-import { useState } from 'react'
+// 입덕 테스트: 챔피언 다섯 명의 질문(quiz 폴더, 팀원 시안)에 답하면 어울리는 팀을 추천해요
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../../store.jsx'
 import { teamById } from '../../data/teams.js'
 import { PageHeader } from '../../components/Layout.jsx'
 import { TeamLogo } from '../../components/Visuals.jsx'
+import QuizTest from './quiz/QuizTest.jsx'
+import { QUESTIONS, pickTeam } from './quiz/quizData.js'
 import './quiz.css'
 
-// 답마다 점수를 받는 팀
-const QUESTIONS = [
-  { id: 'q1', answers: [['a', ['t1', 'gen']], ['b', ['hle', 'dk']], ['c', ['bro', 'dns', 'bfx']]] },
-  { id: 'q2', answers: [['a', ['t1', 'dk']], ['b', ['gen', 'kt']], ['c', ['ns', 'drx']]] },
-  { id: 'q3', answers: [['a', ['t1', 'hle']], ['b', ['gen', 'ns']], ['c', ['kt', 'bfx', 'dk']]] },
-]
+// 질문 화면은 시안 크기(430×932)로 그려져 있어요. 휴대폰 화면에 다 들어오게 비율 그대로 줄여요
+function QuizFit({ children }) {
+  const box = useRef(null)
+  const [style, setStyle] = useState(null)
+  useLayoutEffect(() => {
+    const fit = () => {
+      const { clientWidth: w, clientHeight: h } = box.current
+      const scale = Math.min(w / 430, h / 932)
+      const side = (w - 430 * scale) / 2
+      // --side-gap, --end-gap: 시안 바깥에 남는 자리 (그만두기 화면의 배경 그림을 여기까지 채워요)
+      setStyle({ left: side, transform: `scale(${scale})`, '--side-gap': `${side / scale}px`, '--end-gap': `${h / scale - 932}px` })
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+  return <main className="quiz-fit" ref={box}>{style && <div style={style}>{children}</div>}</main>
+}
 
 export default function Quiz() {
   const { set, t, L, showToast } = useApp()
   const nav = useNavigate()
-  const [step, setStep] = useState(0)
-  const [score, setScore] = useState({})
-  const done = step >= QUESTIONS.length
-  const pick = (teams) => {
-    setScore((s) => {
-      const n = { ...s }
-      teams.forEach((id) => (n[id] = (n[id] || 0) + 1))
-      return n
-    })
-    setStep((x) => x + 1)
+  const [result, setResult] = useState(null) // 다 답하면 어울리는 팀 id
+
+  // 다음 질문 그림을 미리 받아 두기
+  useEffect(() => {
+    QUESTIONS.forEach((q) => [q.image, q.bg].forEach((src) => { new Image().src = src }))
+  }, [])
+
+  if (!result) {
+    return (
+      <QuizFit>
+        <QuizTest
+          onFinish={(answers) => setResult(pickTeam(answers).team)}
+          onExit={() => (history.length > 1 ? nav(-1) : nav('/my'))}
+        />
+      </QuizFit>
+    )
   }
-  const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0]?.[0] || 't1'
-  const team = teamById(best)
+
+  const team = teamById(result)
   return (
-    <main className="qz page-enter top-grad">
+    <main className="quiz-end page-enter top-grad">
       <PageHeader title={t('quiz.title')} round={false} />
-      {!done ? (
-        <section className="qz-body">
-          <p className="qz-step">{step + 1} / {QUESTIONS.length}</p>
-          <h1>{t(`quiz.${QUESTIONS[step].id}`)}</h1>
-          <div className="qz-answers">
-            {QUESTIONS[step].answers.map(([k, teams]) => (
-              <button key={k} onClick={() => pick(teams)}>{t(`quiz.${QUESTIONS[step].id}.${k}`)}</button>
-            ))}
-          </div>
-        </section>
-      ) : (
-        <section className="qz-body result">
-          <p className="qz-step">{t('quiz.result')}</p>
-          <TeamLogo id={team.id} size={110} />
-          <h1>{t('quiz.match', { team: L(team.fullName) })}</h1>
-          <p className="qz-desc">{t('quiz.resultDesc')}</p>
-          <div className="qz-actions">
-            <button className="btn btn-white btn-block" onClick={() => { set({ teamId: team.id, teamTheme: true }); showToast(t('team.picked', { team: L(team.name) }), t('team.pickedSub')); nav('/team') }}>
-              {t('quiz.pick', { team: L(team.name) })}
-            </button>
-            <button className="btn btn-ghost btn-block" onClick={() => { setStep(0); setScore({}) }}>{t('quiz.retry')}</button>
-          </div>
-        </section>
-      )}
+      <section>
+        <p className="quiz-end-label">{t('quiz.result')}</p>
+        <TeamLogo id={team.id} size={110} />
+        <h1>{t('quiz.match', { team: L(team.fullName) })}</h1>
+        <p className="quiz-end-desc">{t('quiz.resultDesc')}</p>
+        <div className="quiz-end-actions">
+          <button className="btn btn-white btn-block" onClick={() => { set({ teamId: team.id, teamTheme: true }); showToast(t('team.picked', { team: L(team.name) }), t('team.pickedSub')); nav('/team') }}>
+            {t('quiz.pick', { team: L(team.name) })}
+          </button>
+          <button className="btn btn-ghost btn-block" onClick={() => setResult(null)}>{t('quiz.retry')}</button>
+        </div>
+      </section>
     </main>
   )
 }
