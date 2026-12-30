@@ -26,6 +26,8 @@ function TrophyStage() {
                 <img id="pbgImg" alt="" />
                 <i className="plight"></i>
               </div>
+              {/* 배경 조명: 트로피 뒤 */}
+              <canvas id="lightBack" className="light-back" aria-hidden="true"></canvas>
               <div className="stand3" id="stand3">
                 <img data-k="1" src={asset('images/stand/stand-01.webp')} alt="" />
                 <img data-k="2" src={asset('images/stand/stand-02.webp')} alt="" />
@@ -108,6 +110,8 @@ function TrophyStage() {
                 </div>
                 <div className="hl l-near" id="hNear"></div>
               </div>
+              {/* 배경 조명: 트로피 앞, 큰 카드 뒤 */}
+              <canvas id="lightFront" className="light-front" aria-hidden="true"></canvas>
               <div className="hft" id="hft"></div>
               <div className="pring pring-front" id="pringFront"></div>
               <div id="tedPad"></div>

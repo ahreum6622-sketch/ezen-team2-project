@@ -1,0 +1,7 @@
+/* 펜타 시안(피그마 '최종' 섹션 : 직관 준비)에 맞춘 상단 모양 */
+@font-face{font-family:Pretendard;font-weight:400;src:url(../../assets/fonts/pretendard-regular.woff2)}
+@font-face{font-family:Pretendard;font-weight:500;src:url(../../assets/fonts/pretendard-medium.woff2)}
+@font-face{font-family:Pretendard;font-weight:600 900;src:url(../../assets/fonts/pretendard-semibold.woff2)}
+html,body,#app{background:#0c0c0c!important;font-family:Pretendard,sans-serif!important}
+#hdr{padding:6px 20px 14px!important;background:#0c0c0c!important}#hdr .b{height:44px;justify-content:center;position:relative;display:flex;align-items:center}#hdr .b>span,#hdr small{display:none!important}#hdr .r{position:absolute;left:-10px;top:0;background:none!important;border:0!important}#hdr .ti{font:600 18px/44px Pretendard!important;letter-spacing:0}
+#hdr .gt{display:flex;width:100%!important;max-width:none!important;margin:6px 0 0!important;padding:0!important;border:0!important;border-radius:4px!important;background:#1c1c1c!important;overflow:hidden}#hdr .gt button{flex:1;padding:0!important;text-align:center!important;justify-content:center;height:44px;border-radius:4px!important;font:500 14px Pretendard!important;color:#9f9f9f;background:none}#hdr .gt button.on{background:#7246e8!important;color:#f5f5f5!important}

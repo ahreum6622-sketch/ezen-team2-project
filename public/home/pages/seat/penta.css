@@ -1,0 +1,39 @@
+/* 펜타 시안(피그마 '최종' 섹션 : 경기 예매)에 맞춘 모양 + 홈 연결용 스타일 */
+@font-face{font-family:Pretendard;font-weight:400;src:url(../../assets/fonts/pretendard-regular.woff2)}
+@font-face{font-family:Pretendard;font-weight:500;src:url(../../assets/fonts/pretendard-medium.woff2)}
+@font-face{font-family:Pretendard;font-weight:600 900;src:url(../../assets/fonts/pretendard-semibold.woff2)}
+@font-face{font-family:Anton;src:url(../../assets/fonts/anton-guide.woff2)}
+:root{--bg:#0c0c0c;--yellow:#a99bff}
+html,body{background:#0c0c0c}#app{height:100%!important;margin:0 auto!important;border-radius:0!important;box-shadow:none!important;background:#0c0c0c}
+#app.home #hdr,#app.flying #hdr,#app.home #sheet,#app.flying #sheet,#app.home #sectionCaption,#app.flying #sectionCaption{opacity:0!important;pointer-events:none}
+#hdr,#sheet,#sectionCaption{transition:opacity .45s}
+#hdr{padding:6px 20px 0}#hdr .round,.pov .round{background:none;border:0;backdrop-filter:none}#hdr .title span,#hdr #demo{display:none}#hdr .hbar{justify-content:center;height:44px;position:relative}#hdr #backBtn{position:absolute;left:-10px;top:0}
+#hdr .title b{font-size:18px;font-weight:600}
+.gtab{width:100%;margin:6px 0 0;padding:0;border:0;border-radius:4px;background:#1c1c1c;overflow:hidden}.gtab button{flex:1;height:44px;font:500 14px Pretendard;border-radius:4px;color:#9f9f9f}.gtab button.on{background:#7246e8;color:#f5f5f5}
+.mt{display:flex;justify-content:space-between;margin-top:20px;font-size:14px;line-height:21px}.mt span+span{color:#9f9f9f}
+#zones{border-radius:4px!important;background:#1c1c1c!important;border:0!important;padding:0!important;margin-top:12px!important}#zones button{border-radius:4px!important;height:44px}#zones button[aria-current=true]{background:#7246e8!important;color:#f5f5f5!important;box-shadow:none!important}
+#cats{position:absolute;left:0;right:0;top:calc(100vh - 112px);margin:0}.cat{border:0;border-radius:4px;background:#1c1c1c;height:40px;color:#f5f5f5;font-weight:500}.cat.on{outline:1px solid #a99bff}#app.inZone #cats{display:none}
+#mapLayer #map{top:140px!important;height:calc(100% - 290px)!important}#app.inZone #mapLayer #map{top:190px!important;height:calc(100% - 330px)!important}
+#mapLayer:after,#app.inZone #mapLayer:before{--x:0}#sectionCaption{background:linear-gradient(transparent,#0c0c0c 43%)}
+#sheet{background:#1c1c1c;border:0;border-radius:16px 16px 0 0;box-shadow:none;padding:20px}
+#app:not(.inZone) #sheet{background:none;justify-content:center;bottom:138px;padding:0;pointer-events:none;text-align:center}#app:not(.inZone) #sheet small,#app:not(.inZone) #sheet .cont{display:none}#app:not(.inZone) #sheet b{font-size:14px;font-weight:400;color:#9f9f9f;letter-spacing:0}
+#sheet b{font-size:20px;font-weight:600}#sheet .cont{height:48px;border-radius:12px;font:500 14px Pretendard}#sheet .cont.on{background:#7246e8;color:#f5f5f5;box-shadow:none}
+.pill,.zoomBtn{border-radius:4px!important;height:40px;background:#0c0c0cb3!important;border:0!important;font-weight:500}.zoomBtn.on{background:#7246e8!important;color:#fff}
+.dock{background:#1c1c1c!important;border:0!important;border-radius:16px 16px 0 0!important}.dock button,.dock select{border-radius:4px!important;border:0!important;background-color:#2d2d2d!important;color:#f5f5f5!important;font-weight:500!important}.dock button.active{background:#7246e8!important}.dock #changeSeat{border-radius:12px!important}
+#app.home #threeLayer canvas,#app.flying #threeLayer canvas{height:100%!important}
+/* 3D → 지도 : .pic 은 위에서 본 3D 장면. 회색 도형 대신 이 장면을 지도 바탕으로 씀 */
+#app.home:not(.landing) #mapLayer{visibility:hidden}
+#mapLayer{z-index:1}#mapLayer #map{overflow:visible}#app:not(.inZone) #mapLayer #map{mask-image:none!important;-webkit-mask-image:none!important}
+#app.photo #arenaMap>path.context,#app.photo #arenaMap>circle.context,#app.photo #arenaMap>rect.context:not(.scrn),#app.photo #arenaMap>text.stg{display:none}
+#app.photo #arenaMap>.scrn{stroke:#5b5c63;stroke-width:1}
+#arenaMap>.gray{opacity:var(--pic,.45)}#arenaMap>.pic:not(.gray){opacity:var(--col,0)}#app.inZone #arenaMap>.pic:not(.gray){opacity:0}#app.inZone #arenaMap>.gray{opacity:.1}
+#app.photo #arenaMap>text{fill-opacity:.95}
+#app.landing #mapLayer{pointer-events:none}#app.landing #arenaMap *,#app.landing #hdr,#app.landing #sheet{transition:none!important}
+#app.landing #arenaMap>text.context,#app.landing #arenaMap>.scrn,#app.landing #arenaMap g text,#app.landing #arenaMap .secHit{opacity:var(--m,0)!important}#app.landing #arenaMap .sr{opacity:var(--s,0)}#app.landing #arenaMap .choice{opacity:0!important}
+#app.landing #hdr,#app.landing #sheet{opacity:var(--m,0)!important}
+#app.home #threeLayer canvas,#app.flying #threeLayer canvas{height:100%!important}
+#app.home #threeLayer .pov,#app.flying #threeLayer .pov{display:none}
+#tint{position:absolute;inset:0;mix-blend-mode:color;pointer-events:none;background:#7246e8}#app:not(.home) #tint{display:none}#app.flying #tint{display:block}
+#veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}#app:not(.flying) #veil{display:none}
+/* 작은 폰(아이폰 SE 등) : 지도가 경기 줄과 겹치지 않게 아래 여백을 줄임 */
+@media (max-height:600px){#cats{display:flex!important;top:calc(100vh - 56px)}#app.inZone #cats{display:none!important}#app:not(.inZone) #mapLayer #map{top:158px!important;height:calc(100% - 262px)!important}#app:not(.inZone) #sheet{bottom:70px}#app.inZone #mapLayer #map{top:150px!important;height:calc(100% - 246px)!important}}

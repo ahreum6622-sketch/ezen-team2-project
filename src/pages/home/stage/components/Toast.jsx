@@ -1,6 +1,6 @@
 import { usePenta } from '../context/PentaContext.jsx';
 
-// 아직 만들지 않은 버튼을 눌렀을 때 잠깐 뜨는 안내
+// 아직 만들지 않은 버튼을 눌렀을 때 잠깐 뜨는 안내. 직관 가이드에서는 아래 버튼을 가리지 않게 화면 가운데에 뜸
 const style = {
   position: 'absolute',
   left: 24,
@@ -19,9 +19,12 @@ const style = {
 };
 
 export default function Toast() {
-  const { toast } = usePenta();
+  const { toast, guide } = usePenta();
   return (
-    <div role="status" style={{ ...style, opacity: toast.show ? 1 : 0 }}>
+    <div
+      role="status"
+      style={{ ...style, bottom: guide ? 'calc(50% - 24px)' : style.bottom, opacity: toast.show ? 1 : 0 }}
+    >
       {toast.text}
     </div>
   );

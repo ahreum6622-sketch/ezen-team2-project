@@ -3,6 +3,7 @@
   position: absolute;
   inset: 0;
   z-index: 55;
+  padding-top: var(--sb);
   background: #0b0b0d;
   color: #f4f4f6;
   display: flex;

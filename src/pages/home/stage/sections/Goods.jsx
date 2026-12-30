@@ -1,61 +1,173 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { asset } from '../asset.js';
 import { GOODS } from '../data/goods.js';
-import { TEAMS } from '../data/teams.js';
-import { usePenta } from '../context/PentaContext.jsx';
+import { reducedMotion, usePenta } from '../context/PentaContext.jsx';
 
-// 굿즈. 아래 이름을 누르면 위 큰 사진이 바뀝니다. LCK(팀 미선택)일 때는 보이지 않습니다.
-export default function Goods() {
-  const { team, showToast } = usePenta();
-  const items = GOODS[team];
-  const [selected, setSelected] = useState(0); // 누른 이름
-  const [shown, setShown] = useState(0); // 사진으로 보이는 상품 (사라졌다가 바뀜)
-  const listRef = useRef(null);
-  if (!items) return null;
+const LAG = 0.26; // 오른쪽 줄(2·4번)이 처져서 출발하는 거리 (카드 높이의 몇 배). 0이면 처음부터 나란함
+const SAG = 0.05; // 물감 경계가 전체로 처지는 깊이
+const WAVE = 0.055; // 물감 경계의 물결 높이. 0이면 매끈한 곡선
+const FILL = 820; // 사진이 덮이는 시간(ms)
+const CLEAR = 560; // 다시 걷히는 시간(ms)
 
-  const choose = (i, e) => {
-    setSelected(i);
-    setTimeout(() => setShown(i), 260);
-    const list = listRef.current,
-      b = e.currentTarget;
-    list.scrollTo({
-      left: b.offsetLeft - list.offsetLeft - (list.clientWidth - b.offsetWidth) / 2,
-      behavior: 'smooth',
+const clamp = (v) => Math.max(0, Math.min(1, v));
+
+// 오른쪽 아래가 이름표 길이만큼 파인 카드 테두리
+function framePath(w, h, label) {
+  const r = 5, n = 21, s = 20, x = w - label - 14;
+  return `M${r} 1H${w - r}Q${w - 1} 1 ${w - 1} ${r}V${h - n - r}Q${w - 1} ${h - n} ${w - r} ${h - n}H${x + 8}C${x - 4} ${h - n} ${x - 6} ${h - n + 6} ${x - 12} ${h - n / 2}S${x - s} ${h - 1} ${x - s - 10} ${h - 1}H${r}Q1 ${h - 1} 1 ${h - r}V${r}Q1 1 ${r} 1Z`;
+}
+
+// 위에서 아래로 물결치며 덮이는 모양 (t: 0 = 안 덮임, 1 = 다 덮임)
+function wavePath(w, h, t, phase) {
+  if (t <= 0) return 'M0 0Z';
+  if (t >= 1) return `M0 0H${w}V${h}H0Z`;
+  const env = Math.pow(Math.sin(Math.PI * t), 0.6);
+  const top = -0.03 * h + t * h * 1.06;
+  let d = `M0 0H${w}`;
+  for (let i = 36; i >= 0; i--) {
+    const u = i / 36;
+    const wave = Math.sin(u * 7.4 + phase + t * 5) * 0.72 + Math.sin(u * 12.5 - phase - t * 7) * 0.28;
+    d += `L${(u * w).toFixed(1)} ${(top + h * env * (SAG * Math.sin(Math.PI * u) + WAVE * wave)).toFixed(1)}`;
+  }
+  return d + 'Z';
+}
+
+function GoodsCard({ item, index, open, gray, onToggle }) {
+  const id = useId();
+  const cardRef = useRef(null);
+  const labelRef = useRef(null);
+  const waveRef = useRef(null);
+  const photoRef = useRef(null);
+  const progress = useRef(0);
+  const [size, setSize] = useState({ w: 0, h: 0, frame: '' });
+
+  const paint = useCallback(() => {
+    const { clientWidth: w, clientHeight: h } = cardRef.current;
+    const t = progress.current;
+    const k = 1.14 - 0.14 * t; // 사진이 살짝 큰 상태에서 제자리로
+    waveRef.current.setAttribute('d', wavePath(w, h, t, index * 1.9));
+    photoRef.current.setAttribute('transform', `translate(${(w / 2) * (1 - k)} ${(h / 2) * (1 - k)}) scale(${k})`);
+  }, [index]);
+
+  // 카드 크기와 이름표 길이에 맞춰 테두리 그리기
+  useLayoutEffect(() => {
+    const fit = () => {
+      const { clientWidth: w, clientHeight: h } = cardRef.current;
+      setSize({ w, h, frame: framePath(w, h, labelRef.current.offsetWidth) });
+      paint();
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(cardRef.current);
+    watch.observe(labelRef.current);
+    return () => watch.disconnect();
+  }, [paint]);
+
+  // 누르면 덮이고, 다시 누르면 걷힘 (움직이는 중에 눌러도 그 자리에서 이어짐)
+  useEffect(() => {
+    const from = progress.current;
+    const to = open ? 1 : 0;
+    if (from === to) return;
+    const time = reducedMotion() ? 1 : (open ? FILL : CLEAR) * Math.max(0.35, Math.abs(to - from));
+    const start = performance.now();
+    let raf = requestAnimationFrame(function step(now) {
+      const p = clamp((now - start) / time);
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      progress.current = from + (to - from) * e;
+      paint();
+      if (p < 1) raf = requestAnimationFrame(step);
     });
-  };
-  const item = items[shown];
+    return () => cancelAnimationFrame(raf);
+  }, [open, paint]);
 
   return (
-    <section className="sy9 sy9-goods pg">
-      <div className="sh shx">
-        <h2>굿즈</h2>
-        <a
-          href="#"
-          className="nx-more"
-          onClick={(e) => {
-            e.preventDefault();
-            showToast('공식몰로 이동 (시안)');
-          }}
-        >
-          {TEAMS[team].short} 공식몰
-        </a>
+    <button
+      ref={cardRef}
+      className={open ? 'gx-card on' : 'gx-card'}
+      aria-pressed={open}
+      aria-label={`${item.name} ${item.price}, 착용 사진 보기`}
+      onClick={onToggle}
+    >
+      <img className={gray ? 'gx-item gray' : 'gx-item'} src={asset(item.image)} alt="" />
+      <svg className={gray ? 'gray' : undefined} aria-hidden="true">
+        <defs>
+          <clipPath id={`${id}f`}>
+            <path d={size.frame} />
+          </clipPath>
+          <clipPath id={`${id}w`}>
+            <path ref={waveRef} d="M0 0Z" />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${id}f)`}>
+          <g clipPath={`url(#${id}w)`}>
+            <image ref={photoRef} href={asset(item.wear)} width={size.w} height={size.h} preserveAspectRatio="xMidYMid slice" />
+          </g>
+        </g>
+      </svg>
+      <svg className="gx-frame" aria-hidden="true">
+        <path d={size.frame} />
+      </svg>
+      {item.tag && <span className="gx-tag">{item.tag}</span>}
+      <span className="gx-label" ref={labelRef}>
+        {item.name}
+        <i>{item.price}</i>
+      </span>
+    </button>
+  );
+}
+
+// 굿즈. 스크롤하면 오른쪽 줄이 따라 올라오고, 카드를 누르면 착용 사진이 물감처럼 덮입니다.
+export default function Goods() {
+  const { team, showToast, scrollRef } = usePenta();
+  const { shop, items, gray } = GOODS[team];
+  const [open, setOpen] = useState(null);
+  const gridRef = useRef(null);
+  const rightRef = useRef(null);
+
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const box = scrollRef.current;
+    const rise = () => {
+      const g = gridRef.current.getBoundingClientRect();
+      const h = box.clientHeight;
+      const p = clamp((h - (g.top - box.getBoundingClientRect().top)) / (h + g.height));
+      const card = rightRef.current.firstChild.offsetHeight;
+      rightRef.current.style.transform = `translate3d(0, ${(LAG * card * (1 - p)).toFixed(2)}px, 0)`;
+    };
+    rise();
+    box.addEventListener('scroll', rise, { passive: true });
+    addEventListener('resize', rise);
+    return () => {
+      box.removeEventListener('scroll', rise);
+      removeEventListener('resize', rise);
+    };
+  }, [scrollRef]);
+
+  const card = (item, i) => (
+    <GoodsCard
+      key={item.id}
+      item={item}
+      index={i}
+      gray={gray}
+      open={open === item.id}
+      onToggle={() => setOpen((now) => (now === item.id ? null : item.id))}
+    />
+  );
+
+  return (
+    <section className="gx pg">
+      <div className="gx-head">
+        <h2>Goods</h2>
+        <button className="gx-more" onClick={() => showToast('공식몰로 이동 (시안)')}>
+          {shop} 공식몰
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 3.5 4.5 4.5L6 12.5" />
+          </svg>
+        </button>
       </div>
-      <div className="show2">
-        <div
-          className={selected === shown ? 'pr' : 'pr out'}
-          style={{ backgroundImage: `url(${asset(item.image)})`, filter: item.filter ?? 'none' }}
-        />
-        <div className="tag">
-          <b>{item.name}</b>
-          <span className="pp">{item.price}</span>
-        </div>
-      </div>
-      <div className="gl3" ref={listRef}>
-        {items.map((g, i) => (
-          <button key={g.tab} className={i === selected ? 'on' : undefined} onClick={(e) => choose(i, e)}>
-            {g.tab}
-          </button>
-        ))}
+      <div className="gx-grid" ref={gridRef}>
+        <div>{items.map((item, i) => i % 2 === 0 && card(item, i))}</div>
+        <div ref={rightRef}>{items.map((item, i) => i % 2 === 1 && card(item, i))}</div>
       </div>
     </section>
   );

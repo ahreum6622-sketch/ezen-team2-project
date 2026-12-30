@@ -1,0 +1,142 @@
+/* ── 직관 가이드 3D (sections/BookingGuide.jsx) ── */
+.g3 {
+  /* 앱 상단바(상태 줄 포함)와 하단바 높이. 예매할 때 그 사이를 꽉 채움 */
+  --bar-top: 106px;
+  --bar-bottom: 70px;
+  position: relative;
+  height: max(600px, calc(100dvh - var(--bar-top) - var(--bar-bottom)));
+  margin-top: 72px;
+  scroll-margin-top: var(--bar-top);
+  overflow: hidden;
+  background: #0c0c0c;
+  color: #f5f5f5;
+  font-family: PentaPre, Pretendard, sans-serif;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  outline: none;
+  container-type: inline-size;
+}
+.g3.open {
+  height: max(480px, calc(100dvh - var(--bar-top) - var(--bar-bottom)));
+}
+.g3.map {
+  cursor: auto;
+}
+.g3-view {
+  position: absolute;
+  inset: 0;
+  background: url(/home/assets/images/guide/lolpark-3d.jpg) center / cover;
+}
+/* 3D가 준비되기 전 대기 사진에도 팀 조명을 입힘 */
+.g3-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--light);
+  mix-blend-mode: color;
+  opacity: 0.74;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.g3.ready .g3-view::after {
+  opacity: 0;
+}
+.g3-view iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.g3.ready iframe {
+  opacity: 1;
+}
+.g3.map iframe {
+  pointer-events: auto;
+}
+.g3-view .g3-prep {
+  z-index: 2;
+  background: #0c0c0c;
+}
+.g3-prep[hidden] {
+  display: none;
+}
+/* 글자가 잘 보이게 위아래를 어둡게 */
+.g3::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0c0c0c, rgba(12, 12, 12, 0.2) 20%, rgba(12, 12, 12, 0) 34%, rgba(12, 12, 12, 0) 58%, rgba(12, 12, 12, 0.6) 80%, rgba(12, 12, 12, 0.9));
+  opacity: 0.89;
+  pointer-events: none;
+}
+.g3-title,
+.g3-info {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  z-index: 1;
+}
+.g3-title,
+.g3-info,
+.g3::after {
+  transition: opacity 0.45s, transform 0.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.g3-title {
+  top: 32px;
+  margin: 0;
+  font: 600 24px/31px PentaPre, Pretendard, sans-serif;
+}
+.g3-info {
+  bottom: 24px;
+}
+.g3.open .g3-title,
+.g3.open .g3-info,
+.g3.open::after {
+  opacity: 0;
+  pointer-events: none;
+}
+.g3.open .g3-info {
+  transform: translateY(40px);
+}
+.g3-place {
+  margin: 0 0 0 -2px;
+  font: 400 min(26cqw, 111.9px) / 1 Anton, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px #f5f5f5;
+}
+.g3-match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 20px;
+  font: 500 16px/24px PentaPre, Pretendard, sans-serif;
+}
+.g3-match span {
+  font-size: 12px;
+  font-weight: 400;
+}
+.g3-book {
+  display: block;
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--btn);
+  color: var(--btn-ink);
+  font: 500 14px PentaPre, Pretendard, sans-serif;
+  cursor: pointer;
+}
+.g3-book:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+/* 맨 아래까지 내렸을 때 가이드가 앱 상단바와 하단바 사이에 딱 맞게 */
+#phone#phone#phone .g3 + .tabpad {
+  height: 70px !important;
+}

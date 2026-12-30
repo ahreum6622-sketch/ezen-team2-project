@@ -26,6 +26,7 @@ body #phone {
   position: absolute;
   inset: 0;
   z-index: 55;
+  padding-top: var(--sb);
   background: #0a0c11;
 }
 #panel iframe {
@@ -33,12 +34,6 @@ body #phone {
   width: 100%;
   height: 100%;
   display: block;
-}
-#phone.below .icons {
-  visibility: hidden;
-}
-#phone.below .status {
-  background: linear-gradient(#000e, #0009, transparent);
 }
 #phone.below .tabbar {
   background: #0b0b0dfc;

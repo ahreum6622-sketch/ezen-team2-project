@@ -1,5 +1,5 @@
-// 3D 트로피. 원본 모델(약 145만 면, 2048px 질감)을 손실 없이 표시합니다.
-// 모델은 assets/model/trophy-full.glb.gz(원본을 무손실로 묶은 것) / trophy-light.glb(가벼운 것)이고, 질감은 trophy-tex-N.webp(무손실)입니다.
+// 3D 트로피. 모델은 public/assets/model에 있습니다.
+// trophy-light.glb(가벼운 것)를 먼저 보여 주고, trophy-full.glb(약 72만 면, 질감 2048px)가 준비되면 바꿉니다.
 import * as THREE from 'three';
 import { asset } from '../asset.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -8,19 +8,11 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 export const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 // 모델과 질감이 있는 폴더 (public/assets/model)
 const MODEL = asset('model/');
-// 큰 파일은 무손실로 묶어(.gz) 두고 여기서 풉니다. 풀면 원본과 1바이트도 다르지 않습니다.
-async function fetchPacked(file) {
-  const r = await fetch(`${MODEL}${file}`);
-  if (!r.ok) throw new Error(`${file}: ${r.status}`);
-  const packed = await r.arrayBuffer();
-  const head = new Uint8Array(packed, 0, 2);
-  if (head[0] !== 0x1f || head[1] !== 0x8b) return packed; // 서버가 이미 풀어서 준 경우
-  if (typeof DecompressionStream === 'function')
-    return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const { gunzipSync } = await import('three/addons/libs/fflate.module.js'); // 예전 브라우저
-  return gunzipSync(new Uint8Array(packed)).buffer;
+export async function fetchModel(name) {
+  const r = await fetch(`${MODEL}${name}.glb`);
+  if (!r.ok) throw new Error(`${name}: ${r.status}`);
+  return r.arrayBuffer();
 }
-export const fetchModel = (name) => fetchPacked(name === 'trophy-full' ? `${name}.glb.gz` : `${name}.glb`);
 
 // 금속에 비치는 조명. Sketchfab 원본 화면의 픽셀에서 거꾸로 계산한 값입니다(trophy-light.json).
 // 구 전체를 rows×cols 칸으로 나눈 부드러운 빛의 세기(RGB)이고, 여기서 펼쳐 환경 조명으로 씁니다.
@@ -67,13 +59,10 @@ export function lightMap({ rows, cols, spread, rgb }, W = 1024) {
 }
 // 미리 계산해 둔 틈새 그늘(trophy-ao.txt, 꼭짓점마다 1바이트)을 재질에 얹습니다.
 const SHADE_MIN = 0.1;
-export function addShade(root, ao) {
-  let at = 0;
+export function addShade(root) {
   root.traverse((m) => {
     if (!m.isMesh) return;
-    const n = m.geometry.attributes.position.count;
-    m.geometry.setAttribute('shade', new THREE.BufferAttribute(ao.slice(at, at + n), 1, true));
-    at += n;
+    m.geometry.setAttribute('shade', m.geometry.attributes._shade); // 모델 안에 함께 저장된 그늘 값
     m.material.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nattribute float shade;varying float vShade;')
@@ -88,7 +77,6 @@ export function addShade(root, ao) {
         );
     };
   });
-  if (at !== ao.length) console.warn('그늘 데이터 개수가 모델과 다릅니다.', at, ao.length);
 }
 
 // 마무리 단계: 원본 뷰어처럼 대비·선명도를 주고 가장자리 색을 아주 약하게 번지게 합니다.
@@ -162,7 +150,7 @@ function steelStand() {
       sh.uniforms.cap = mat.userData.cap;
       sh.uniforms.tone = { value: tone };
       sh.fragmentShader =
-        `varying vec3 localP;varying float upF;uniform vec3 sink,steel;uniform float cap,tone,uAz;uniform vec4 uRim;uniform vec3 uRimB,uTex,uSoft;uniform mat3 normalMatrix;
+        `varying vec3 localP;varying float upF;uniform vec3 sink,steel;uniform float cap,tone,uAz;uniform vec4 uRim;uniform vec3 uRimB,uTex,uSoft,uTopSC,uStC;uniform vec2 uTopS;uniform vec4 uSt;uniform mat3 normalMatrix;
  float sh1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
  float sn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sh1(i),sh1(i+vec2(1.,0.)),f.x),mix(sh1(i+vec2(0.,1.)),sh1(i+vec2(1.,1.)),f.x),f.y);}
  ` +
@@ -196,10 +184,13 @@ function steelStand() {
  float a1=mix(localP.y*270.,lane*230.,top),a2=mix(localP.y*520.+11.,lane*470.+11.,top),l1=mix(along*1.6,ang*1.3,top),l2=mix(along*3.1+7.,ang*2.6+3.,top);
  float grain=(sn(vec2(l1,a1))-.5)*.6*(1.-smoothstep(.7,2.4,fwidth(a1)))+(sn(vec2(l2,a2))-.5)*.4*(1.-smoothstep(.7,2.4,fwidth(a2))),f=fract(-localP.y/.068+.0001);
  float shade=mix(mix(1.06,.62,smoothstep(.25,1.,f)),1.,top);                                    // 옆면은 아래로 갈수록 어두움
- float brush=mix(sn(vec2(along*5.,localP.y*95.)),sn(vec2(ang*3.,lane*60.)),top);
- vec3 lit=outgoingLight*max(0.,1.+(grain*.5+(.44*brush-.22))*uTex.x)*mix(mix(1.,.45,smoothstep(.5,1.,f)),1.,top);
+ // 단상 질감: 트로피(갈아 낸 은)와 다르게, 결 없이 모래처럼 고운 무광 건메탈. 화면에서 점보다 작아지면 사라져 지글거리지 않음
+ vec2 sp=mix(vec2(along,localP.y),localP.xz,top);float sw=length(fwidth(sp));
+ float sand=(sn(sp*150.)-.5)*.62*(1.-smoothstep(.5,1.6,sw*150.))+(sn(sp*310.+9.)-.5)*.7*(1.-smoothstep(.5,1.7,sw*310.));
+ float cloud=sn(sp*9.+4.)*.6+sn(sp*21.)*.4-.5;grain=sand;
+ vec3 lit=outgoingLight*vec3(.95,.98,1.04)*max(0.,1.+(sand*.34+cloud*.14)*uTex.x)*mix(mix(1.,.45,smoothstep(.5,1.,f)),1.,top);
  {float w=0.;for(int i=0;i<2;i++){float c=cos(ang-.3447-radians(uBox[i].x));w+=uBoxI[i].x*(pow(max(c,0.),22.)+.4*pow(max(-c,0.),30.))*step(uBox[i].z,200.)*step(uBox[i].x,uBox[i].x+1.);}
- lit+=diffuseColor.rgb*top*min(w,14.)*.055*uTex.y*(1.+grain*1.1);}   // 둥글게 갈아 낸 금속 윗면에 빛 쪽으로 퍼지는 결
+ lit+=diffuseColor.rgb*top*min(w,14.)*.055*uTex.y*.7*vec3(.95,.98,1.04)*(1.+grain*.7);}   // 둥글게 갈아 낸 금속 윗면에 빛 쪽으로 퍼지는 결
  if(uRim.x>.001&&steel.x>.05){   // 외곽 반사광: 각 단의 바깥 모서리를 따라 맺히는 빛
   float sec=mod(ang+.392699,.785398)-.392699,ti=floor(-localP.y/.068+mix(.002,.5,top)),R=(.407+.119*ti)*.92388,d=mix(fract(-localP.y/.068+.002)*.068,max(0.,R-lane*cos(sec)),top);
   float wa=degrees(ang-.3447),da=abs(mod(wa-uRim.z+540.,360.)-180.),g=exp(-da*da/(uRim.w*uRim.w));
@@ -213,14 +204,29 @@ function steelStand() {
   float ti=floor(-localP.y/.068+mix(.002,.5,top)),k=ti<.5?1.:ti<1.5?uSoft.y:uSoft.z,b=max(lit.r,max(lit.g,lit.b));lit*=mix(mix(1.,k,.45),k,smoothstep(.03,.3,b));}
  outgoingLight=outgoingLight*(1.+grain*.8)*shade*tone;
  outgoingLight+=diffuseColor.rgb*top*pow(max(cos(ang-.95),0.),14.)*.5*(1.+grain*.8);outgoingLight=mix(outgoingLight,lit,uLit);
- outgoingLight*=min(1.,cap/max(max(outgoingLight.r,outgoingLight.g),max(outgoingLight.b,1e-4)));outgoingLight-=sink;
+ outgoingLight*=min(1.,cap/max(max(outgoingLight.r,outgoingLight.g),max(outgoingLight.b,1e-4)));
+ if(uTopS.x>.001&&steel.x>.05){   // 배경 조명이 위에서 닿는 빛: 윗면에 고이고, 트로피에서 멀어질수록 옅어짐. 옆면은 윗부분에만 스침
+  float R=.44*uTopS.y,fr=cos(ang-.3447-radians(uAz)),fall=exp(-lane*lane/(R*R)),front=smoothstep(-.2,1.,fr),foot=smoothstep(.15,.34,lane),k=uTopS.x*fall;
+  // 어두운 금속 그대로: 원래 반사를 키우고, 윗면에는 앞쪽으로 흐르는 옅은 반사만 더함
+  float sheen=top*foot*(.25+.75*pow(max(fr,0.),3.))+(1.-top)*.42*front*pow(1.-f,2.2);
+  outgoingLight=outgoingLight*(1.+1.9*k*mix(front*(1.-.6*f),foot,top))+uTopSC*k*sheen*.085*max(0.,1.+sand*.7+cloud*.5);
+  float rimW=exp(-f*16.)*(1.-top)+top*smoothstep(.022,.0,max(0.,(.407+.119*floor(-localP.y/.068+.5))*.92388-lane*cos(mod(ang+.392699,.785398)-.392699)));
+  outgoingLight+=uTopSC*k*rimW*front*.16;}   // 단마다 모서리에 맺히는 가는 빛
+ if(max(uSt.x,max(uSt.y,uSt.z))>.001&&steel.x>.05){   // 팀 색 반사광: 트로피 뒤의 빛이 단상에 비침. 트로피에서 멀어질수록 옅고, 어두운 금속은 그대로 남음
+  float fr=cos(ang-.3447-radians(uAz)),R=mix(.1,.62,uSt.w),away=max(0.,lane-.17),fall=exp(-away*away/(R*R)),turn=smoothstep(.2,1.,sqrt(max(0.,1.-fr*fr)));
+  float tier=floor(-localP.y/.068+.5),grit=max(0.,1.+sand*.7+cloud*.6);
+  float a=uSt.x*top*fall*smoothstep(.13,.25,lane)*(.55+.45*turn);                       // 윗면: 트로피 둘레에 고임
+  float b=uSt.y*(1.-top)*fall*(.3+.7*turn)*(.35+.65*pow(1.-f,1.4));                     // 옆면: 옆으로 돌아선 면일수록, 위쪽일수록 진함
+  float c=uSt.z*fall*(.45+.55*turn)*(exp(-f*15.)*(1.-top)+top*smoothstep(.02,.0,max(0.,(.407+.119*tier)*.92388-lane*cos(mod(ang+.392699,.785398)-.392699))));
+  outgoingLight=outgoingLight*mix(vec3(1.),uStC*1.2+.05,min((a+b+c)*.85,.88))+uStC*grit*(a*.1+b*.075+c*.17);}
+ outgoingLight-=sink;
  #include <opaque_fragment>`,
           );
     };
     return mat;
   };
-  const body = make(0x534d61, 0.46, 0.72, 1.2, [0.46, 0.17, 1]),
-    lid = make(0x534d61, 0.56, 0.72, 0.18, [0.3, 0.26, 1]),
+  const body = make(0x534d61, 0.46, 0.72, 1.2, [0.34, 0.4, 1]),
+    lid = make(0x534d61, 0.56, 0.72, 0.18, [0.24, 0.48, 1]),
     edge = make(0x534d61, 0.6, 0.72, 0.14, [0.5, 0.2, 0]),
     gap = make(0x08090b, 0.7, 0.3, 0.02, [0.01, 0.6, 0]);
   let cur = tiers[0];
@@ -1655,6 +1661,14 @@ const CUP = {
   uFb: { value: new THREE.Vector4(0, 0, 1, 0) },
   uFz: { value: 0 },
   uFc: { value: new THREE.Vector2(0, 0.31) },
+  uTop: { value: new THREE.Vector4() },
+  uTopP: { value: new THREE.Vector3() },
+  uTopC: { value: new THREE.Vector3(1, 1, 1) },
+  uRf: { value: new THREE.Vector4(0, 0.4, 0, 1) }, // 팀 색 반사광: 컵 세기 · 넓이 · 쪽(-1 왼쪽, 1 오른쪽) · 길이
+  uRfC: { value: new THREE.Vector3(1, 1, 1) },
+  uRfW: { value: new THREE.Vector3(0, 0.78, 0.6) }, // 왕관: 세기 · 아래 경계 · 넓이
+  uRfS: { value: new THREE.Vector2(0, 0.55) }, // 기둥과 받침 세기 · 컵과 기둥이 나뉘는 높이(받침 0, 왕관 끝 1)
+  uRfB: { value: new THREE.Vector2(0, 1) }, // 카메라가 있는 쪽(좌우 각도)
   uLit: { value: 0 },
   uGain: { value: 0.289 },
   uFill: { value: 1 },
@@ -1688,6 +1702,10 @@ const LITENV =
       'return mix(envMapColor.rgb*envMapIntensity,litRoom(reflectVec,roughness),uLit);',
     );
 const STANDLIT = {
+  uTopS: { value: new THREE.Vector2(0, 1) }, // 배경 조명이 단상에 닿는 빛: 세기 · 범위
+  uTopSC: { value: new THREE.Vector3(1, 1, 1) },
+  uSt: { value: new THREE.Vector4(0, 0, 0, 0.5) }, // 단상의 팀 색 반사광: 윗면 · 옆면 · 모서리 · 넓이
+  uStC: { value: new THREE.Vector3(1, 1, 1) },
   uSoft: { value: new THREE.Vector3(0, 1, 1) },
   uTex: { value: new THREE.Vector3(1, 1, 0) },
   uRim: { value: new THREE.Vector4() },
@@ -1855,7 +1873,7 @@ export function patchCup(root, key) {
         .replace(
           '#include <common>',
           `#include <common>
-        uniform float uClip,uClipGlow,uScan,uDiss,uCut;uniform vec4 uGold;uniform vec3 uGoldK;uniform float uGoldY;float gemMask=0.,goldMask=0.;varying vec3 vL;varying float vWy,vS;
+        uniform float uClip,uClipGlow,uScan,uDiss,uCut;uniform vec4 uGold;uniform vec3 uGoldK;uniform float uGoldY;uniform vec4 uTop,uRf;uniform vec3 uTopP,uTopC,uRfC;uniform vec2 uRfB,uRfS;uniform vec3 uRfW;float gemMask=0.,goldMask=0.;varying vec3 vL;varying float vWy,vS;
         float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
         float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
           return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
@@ -1896,7 +1914,33 @@ export function patchCup(root, key) {
         )
         .replace(
           '#include <opaque_fragment>',
-          'outgoingLight*=mix(1.,uGoldK.x,goldMask*uGold.w);if(uGemOn>.5&&gemMask>.01)outgoingLight=mix(outgoingLight,gemColor(vL),gemMask);outgoingLight+=vec3(.2,.42,1.)*edge*1.7;\n#include <opaque_fragment>',
+          `outgoingLight*=mix(1.,uGoldK.x,goldMask*uGold.w);if(uGemOn>.5&&gemMask>.01)outgoingLight=mix(outgoingLight,gemColor(vL),gemMask);
+        if(uTop.x>.001){   // 배경 조명이 왕관 위에서 닿는 빛: 가까울수록 밝고, 아래로 갈수록 사라짐
+          vec3 wp=(uSpin*vec4(vL,1.)).xyz,to=uTopP-wp,l=normalize(to),n=inverseTransformDirection(normal,viewMatrix),e=normalize(cameraPosition-wp);
+          float up=smoothstep(1.-.36*uTop.y,1.,vL.y),k=uTop.x*up/(.55+1.5*dot(to,to))*${key === 'cup-full' ? 'mix(.25,1.,clamp(vShade,0.,1.))' : '1.'};
+          float d=pow(max(dot(n,l)*.6+.4,0.),2.2),r=max(dot(reflect(-e,n),l),0.),g=pow(r,mix(26.,7.,roughnessFactor))+.35*pow(r,3.);
+          vec3 base=mix(vec3(.62),diffuseColor.rgb,.55);
+          // 원래 반사를 살린 채 밝히고(금속 결 유지), 빛을 향한 면에는 반사광을, 모서리 쪽에는 옅은 면빛을 더함
+          outgoingLight=outgoingLight*(1.+1.5*k)+uTopC*k*(1.-.55*gemMask)*(base*g*1.25+diffuseColor.rgb*d*.62*(.45+.55*up));
+        }
+        if(max(max(uRf.x,uRfS.x),uRfW.x)>.001){   // 팀 색 반사광: 뒤쪽 배경 빛이 금속에 비침. 옆으로 돌아선 면과 가장자리일수록 뒤가 비쳐 팀 색이 돌고, 앞면은 은색으로 남음
+          vec3 wp=(uSpin*vec4(vL,1.)).xyz,n=inverseTransformDirection(normal,viewMatrix),e=normalize(cameraPosition-wp),R=reflect(-e,n),bk=vec3(-uRfB.x,0.,-uRfB.y);
+          float wide=uRf.y,soft=roughnessFactor*.5,sx=dot(n,vec3(uRfB.y,0.,-uRfB.x));
+          float s=smoothstep(mix(.7,-1.5,wide)-soft,mix(1.05,.35,wide)+soft*.4,dot(R,bk));                         // 뒤를 향한 정도
+          s*=.6+.9*exp(-(1.-dot(R,normalize(bk+vec3(0.,.55,0.))))*mix(5.,1.6,wide))+.25*max(-R.y,0.);                       // 빛이 맺힌 뒤쪽 위가 가장 밝고, 아래에는 연기 빛이 옅게
+          float sd=mix(1.,smoothstep(-.3,.3,sx*sign(uRf.z)),abs(uRf.z)),top=smoothstep(uRfW.y-.05,uRfW.y+.07,vL.y);  // top: 왕관(뿔과 테두리). 세기를 따로 씀
+          s*=sd*(1.-top)*smoothstep(.86-1.16*uRf.w,1.16-1.16*uRf.w,vL.y);
+          float shade=(1.-.8*gemMask)*${key === 'cup-full' ? 'mix(.3,1.,clamp(vShade,0.,1.))' : '1.'};
+          s*=mix(uRfS.x,uRf.x,smoothstep(uRfS.y-.13,uRfS.y+.13,vL.y))*shade;
+          if(uRfW.x>.001&&top>.001){   // 왕관: 바로 위에 맺힌 빛을 받는 자리라, 가장자리뿐 아니라 위와 앞을 향한 면에도 팀 색이 맺힘
+            vec3 l=normalize(uTopP-wp);float w=uRfW.z,g=pow(max(dot(R,l),0.),mix(9.,2.2,w)),d=smoothstep(mix(.75,-.5,w),1.,dot(n,l)),rim=smoothstep(mix(.35,-.6,w),1.,dot(R,bk));
+            s+=uRfW.x*top*sd*shade*(rim+g*.85+d*w)*mix(.8,1.15,smoothstep(uRfW.y,1.,vL.y));
+          }
+          float hold=min(s*.9,.9);
+          outgoingLight=outgoingLight*mix(vec3(1.),uRfC*1.1+.04,hold)+uRfC*mix(vec3(.8),diffuseColor.rgb,.5)*s*.3;
+        }
+        outgoingLight+=vec3(.2,.42,1.)*edge*1.7;
+#include <opaque_fragment>`,
         );
     };
     m.needsUpdate = true;
@@ -2572,6 +2616,28 @@ export function mountTrophy(
       }
     }
     {
+      const T = window.crownLight,
+        a = rad(pose.az);
+      CUP.uTop.value.set(T?.k ?? 0, T?.r ?? 1, 0, 0);
+      CUP.uRf.value.set(...(T?.g ?? [0, 0.4, 0, 1]));
+      CUP.uRfS.value.set(...(T?.b ?? [0, 0.55]));
+      CUP.uRfW.value.set(...(T?.w ?? [0, 0.78, 0.6]));
+      STANDLIT.uSt.value.set(...(T?.p ?? [0, 0, 0, 0.5]));
+      CUP.uRfB.value.set(Math.sin(a), Math.cos(a));
+      STANDLIT.uTopS.value.set(T?.s?.[0] ?? 0, T?.s?.[1] ?? 1);
+      if (T) {
+        // 트로피 바로 위, 화면 쪽으로 조금 나온 자리. 카메라가 돌아도 화면에서 같은 곳
+        CUP.uRfC.value.set(...T.f.map((c) => 0.06 + 0.94 * c ** 2.2)); // 화면 색 → 빛의 양. 형광처럼 튀지 않게 흰빛을 조금 섞음
+        STANDLIT.uStC.value.copy(CUP.uRfC.value);
+        CUP.uTopC.value.set(...T.c);
+        STANDLIT.uTopSC.value.set(...T.c);
+        CUP.uTopP.value
+          .set(T.x * Math.cos(a) + 0.42 * Math.sin(a), 1.4, 0.42 * Math.cos(a) - T.x * Math.sin(a))
+          .multiplyScalar(pose.size)
+          .add(spin.position);
+      }
+    }
+    {
       const F = window.flowLight,
         S = F?.stand?.(litLand, litSec);
       STANDLIT.uLit.value = S ? S.on * F.k : 0;
@@ -2760,6 +2826,7 @@ export function mountTrophy(
   };
   const intro = (t, land, ht, hlen) => {
     if (!finish) return;
+    fading?.remove(); // 내려가기 시작하면 얹어 둔 이전 모습은 바로 치움
     if (t >= land + 1.3) {
       if (done) return;
       done = true;
@@ -2820,7 +2887,28 @@ export function mountTrophy(
     restMs = 0,
     restN = 0,
     heroAt = -1e9; // restLevel: 떠서 도는 동안의 화질. 0 가장 또렷함 · 1 해상도 낮춤 · 2 가벼운 모델
-  const setRest = (n) => {
+  // 모델이나 해상도를 바꾸면 밝기가 조금 달라지므로, 바꾸기 직전 모습을 위에 얹고 서서히 걷어 냄
+  let fading = null;
+  const crossfade = (change) => {
+    const now = renderer.domElement,
+      old = document.createElement('canvas');
+    draw();
+    old.width = now.width;
+    old.height = now.height;
+    old.getContext('2d').drawImage(now, 0, 0);
+    old.className = now.className;
+    old.style.cssText = now.style.cssText;
+    fading?.remove();
+    fading = old;
+    now.after(old);
+    change();
+    draw();
+    old.animate({ opacity: [1, 0] }, { duration: 1400, easing: 'ease-in-out', fill: 'forwards' }).finished.finally(() =>
+      old.remove(),
+    );
+  };
+  const setRest = (n) => crossfade(() => applyRest(n));
+  const applyRest = (n) => {
     eased = restLevel = n;
     const keep = ratio;
     if (n) ratio = Math.min(keep, 1.6);
@@ -2923,8 +3011,8 @@ export function mountTrophy(
     o.observe(box);
     o.observe(box.parentElement);
   }
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
+  new IntersectionObserver((list) => {
+    visible = list.at(-1).isIntersecting; // 신호가 몰려 오면 마지막 것이 지금 상태
     run();
   }).observe(box);
   document.addEventListener('visibilitychange', run);
@@ -2993,11 +3081,8 @@ export function mountTrophy(
     scene.add(flip);
     mirrorSpin = flip;
     onState('light');
-    const [full, ao] = await Promise.all([
-      load('trophy-full', fullParts),
-      fetchPacked('trophy-ao.bin.gz').then((b) => new Uint8Array(b)),
-    ]);
-    addShade(full, ao);
+    const full = await load('trophy-full', fullParts);
+    addShade(full);
     patchCup(full, 'cup-full');
     await idle(); // 등장 도중에는 바꾸지 않음 (끊김 방지)
     await renderer.compileAsync(full, camera, scene);

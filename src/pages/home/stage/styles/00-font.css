@@ -1,0 +1,16 @@
+/* 규격의 기본 글꼴. 굵기는 400, 500, 600만 씀 */
+@font-face {
+  font-family: Pretendard;
+  font-weight: 400;
+  src: url(/home/assets/fonts/Pretendard-Regular.subset.woff2) format('woff2');
+}
+@font-face {
+  font-family: Pretendard;
+  font-weight: 500;
+  src: url(/home/assets/fonts/Pretendard-Medium.subset.woff2) format('woff2');
+}
+@font-face {
+  font-family: Pretendard;
+  font-weight: 600;
+  src: url(/home/assets/fonts/Pretendard-SemiBold.subset.woff2) format('woff2');
+}

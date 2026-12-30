@@ -5,18 +5,6 @@
 #phone[data-mode='none'] {
   --hdr: #7246e8;
 }
-#phone .ph-top {
-  pointer-events: auto;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--hdr) 62%, #000) 0%,
-    color-mix(in srgb, var(--hdr) 22%, #07060a) 104px,
-    #07060a 104px
-  );
-}
-#phone .ph-top .status {
-  background: none !important;
-}
 #phone .ph-hd {
   height: 56px;
   display: flex;
@@ -31,6 +19,7 @@
   display: block;
 }
 #phone .ph-ic {
+  pointer-events: auto;
   position: relative;
   width: 44px;
   height: 44px;
@@ -45,9 +34,10 @@
   height: 9px;
   border-radius: 50%;
   background: #ffc83a;
-  box-shadow: 0 0 0 2px #1a0d2a;
+  box-shadow: 0 0 0 2px #07060a;
 }
 #phone .ph-live {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -85,9 +75,6 @@
   font-size: 14px;
   font-weight: 700;
   color: color-mix(in srgb, var(--hdr) 45%, #fff);
-}
-#phone.below .icons {
-  visibility: visible;
 }
 /* 하단 메뉴바 */
 #phone .ph-tab {

@@ -258,6 +258,45 @@
   display: grid;
   gap: 2px;
 }
+.txa section[hidden] {
+  display: none;
+}
+.txa h1 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.txa p {
+  margin-top: -12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+}
+.txa nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.txa nav button,
+.txa .txcopy {
+  height: 36px;
+  font-size: 13px;
+}
+.txa nav button[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+/* 화면 맨 위의 시계와 상단바도 끌어서 옮길 수 있음 */
+#phone :is(.ph-time, .ph-logo, .ph-ic) {
+  -webkit-user-drag: none;
+  pointer-events: auto;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#phone .ph-logo {
+  transform-origin: 0 50%;
+}
 .txa h2 {
   display: flex;
   align-items: center;
@@ -390,5 +429,16 @@
   }
   body {
     padding: 0;
+  }
+}
+/* 화면이 낮으면 글자 조절 칸이 잘리지 않게 단계 설명을 접음 */
+@media (min-width: 1181px) and (max-height: 820px) {
+  .side .steps small,
+  .side .note {
+    display: none;
+  }
+  .side .txa {
+    gap: 12px;
+    margin-bottom: 20px;
   }
 }

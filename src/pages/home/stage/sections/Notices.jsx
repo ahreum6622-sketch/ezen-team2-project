@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { HOME_NOTICES } from '../data/notices.js';
 import { usePenta } from '../context/PentaContext.jsx';
 
-// 홈의 공지사항 3개. 누르면 펼쳐지고, 더보기를 누르면 전체 화면(overlays/NoticePage)이 열립니다.
+// 홈의 공지사항 5개. 누르면 펼쳐지고, 더보기를 누르면 전체 화면(overlays/NoticePage)이 열립니다.
 export default function Notices() {
   const { setNoticeOpen } = usePenta();
   const [open, setOpen] = useState(0);

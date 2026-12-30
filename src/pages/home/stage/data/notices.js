@@ -1,4 +1,4 @@
-// 홈에 보이는 공지 3개
+// 홈에 보이는 공지 5개. 12.22 디플러스 기아 입장문은 무거운 소식이라 '더보기'에만 둠
 export const HOME_NOTICES = [
   {
     date: '12.18',
@@ -19,11 +19,25 @@ export const HOME_NOTICES = [
     points: ['올해의 선수: 쵸비 정지훈 (GEN)', '투표 점수: 116점', '함께 발표: 포지션별 올해의 선수 5명'],
   },
   {
+    date: '11.24',
+    title: '리그 오브 레전드 e스포츠 데이터를 활용하세요',
+    body: '공식 경기 데이터를 누구나 신청해서 쓸 수 있게 됐어요.',
+    url: 'https://lolesports.com/ko-KR/news/build-with-official-league-of-legends-esports-data',
+    points: ['대상: 학생, 연구자, 취미 개발자', '첫 데이터: 2026 월드 챔피언십', '실시간 경기: 5분 늦게 제공'],
+  },
+  {
     date: '11.13',
     title: '2027년 이후의 LoL e스포츠',
     body: '2027년 국제 대회가 열리는 곳이 정해졌어요.',
     url: 'https://lolesports.com/ko-KR/news/lol-esports-2027-and-beyond',
     points: ['퍼스트 스탠드: 중국', 'MSI: 스페인 발렌시아', '월즈 결승: 서울아레나'],
+  },
+  {
+    date: '11.11',
+    title: '2026 월드 챔피언십 아티스트 전시회',
+    body: '월즈 팬 페스티벌에서 팬 아트 작가 20명을 만나는 전시예요.',
+    url: 'https://lolesports.com/ko-KR/news/worlds-2026-artist-alley-from-fan-art-to-fan-fest',
+    points: ['기간: 11월 12일부터 14일까지', '장소: 뉴욕 피어 36', '볼거리: 아트 프린트, 코바늘 인형, 수제 키캡'],
   },
 ];
 

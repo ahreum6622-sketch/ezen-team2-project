@@ -1,0 +1,146 @@
+/* ── 굿즈 (sections/Goods.jsx) ── */
+@font-face {
+  font-family: PentaPre;
+  font-weight: 400;
+  src: url(/home/assets/fonts/pretendard-regular.woff2) format('woff2');
+}
+@font-face {
+  font-family: PentaPre;
+  font-weight: 500;
+  src: url(/home/assets/fonts/pretendard-medium.woff2) format('woff2');
+}
+@font-face {
+  font-family: PentaPre;
+  font-weight: 600;
+  src: url(/home/assets/fonts/pretendard-semibold.woff2) format('woff2');
+}
+.gx {
+  --point: #a99bff; /* 가격과 누른 카드 테두리 (라이트팬: 공지사항과 같은 연보라) */
+  position: relative;
+  color: #f5f5f5;
+  font-family: PentaPre, Pretendard, sans-serif;
+  letter-spacing: -0.01em;
+}
+#phone[data-mode='t1'] .gx {
+  --point: #ff5c78;
+}
+#phone[data-mode='gen'] .gx {
+  --point: #d4b780;
+}
+#phone[data-mode='dk'] .gx {
+  --point: #0ec7b5;
+}
+.gx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  margin: 0 20px 12px;
+}
+.gx-head h2 {
+  margin: 0;
+  font: 600 24px/31px PentaPre, Pretendard, sans-serif;
+}
+.gx-more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 12px/16px PentaPre, Pretendard, sans-serif;
+  color: #9f9f9f;
+  cursor: pointer;
+}
+.gx-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0 12px;
+  padding-bottom: 44px;
+}
+.gx-grid > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  will-change: transform;
+}
+.gx-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 200 / 206;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gx-card:focus-visible {
+  outline: 2px solid var(--point);
+  outline-offset: 2px;
+}
+.gx-item {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 64%;
+  height: 64%;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.6));
+}
+.gx-item.gray {
+  filter: grayscale(1) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.6));
+}
+.gx-card svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gx-card svg.gray {
+  filter: grayscale(1);
+}
+.gx-frame path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.26);
+  stroke-width: 1.5;
+  transition: stroke 0.45s;
+}
+.gx-card.on .gx-frame path {
+  stroke: var(--point);
+  stroke-width: 2;
+}
+.gx-label {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  display: flex;
+  gap: 7px;
+  font: 600 12px/16px PentaPre, Pretendard, sans-serif;
+  white-space: nowrap;
+}
+.gx-label i {
+  font-style: normal;
+  color: var(--point);
+}
+.gx-tag {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  font: 500 10px/18px PentaPre, Pretendard, sans-serif;
+  color: #9f9f9f;
+  transition: background 0.3s, color 0.3s;
+}
+.gx-card.on .gx-tag {
+  background: rgba(12, 12, 12, 0.72);
+  color: #f5f5f5;
+}

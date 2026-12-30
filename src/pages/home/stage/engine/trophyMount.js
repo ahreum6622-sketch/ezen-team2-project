@@ -249,7 +249,7 @@ export function startTrophy({ pRender }) {
       window.frontScale = n / 100;
       pRender();
     });
-    control('hpos', 4, updown, (n) => {
+    control('hpos', 9, updown, (n) => {
       window.frontShift = n;
       pRender();
     });

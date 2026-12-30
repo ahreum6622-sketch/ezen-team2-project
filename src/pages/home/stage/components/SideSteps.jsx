@@ -6,7 +6,7 @@ export default function SideSteps({ position }) {
   const on = (yes) => (yes ? 'on' : undefined);
   return (
     <aside className="side" onClickCapture={() => guide && closeGuide()}>
-      <div className="txa gone" id="txa" role="group" aria-label="히어로 글자 조절"></div>
+      <div className="txa" id="txa" role="group" aria-label="글자 위치 조절"></div>
       <ol className="steps" id="steps">
         <li data-p="0">
           <b>01 등장</b>

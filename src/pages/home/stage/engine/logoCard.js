@@ -1,10 +1,10 @@
 // 순위 카드의 입체 로고. 평평한 로고 그림으로 두께와 금속 반사를 계산해 WebGL로 그립니다.
-// createLogoCard(canvas) → { setLogo(team), render(x, y) }
+// createLogoCard(canvas) → { setLogo(team), prepare(teams), render(x, y) }
 // team: { id, color, image(그림 주소), crop: [위, 아래], outline(외곽선을 미리 계산한 그림, 선택) }
 export function createLogoCard(canvas) {
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: true });
   if (!gl) return null;
-  let last = [0.08, -0.09];
+  let last = [0, 0];
   let ready = false,
     uni = {},
     cache = new Map(),
@@ -163,23 +163,42 @@ export function createLogoCard(canvas) {
     }
     return out;
   }
-  // 로고 바꾸기. 준비가 끝나면 true
-  async function setLogo(t, width = 960) {
-    const request = ++token;
-    ready = false;
-    if (canvas.width !== width) {
-      canvas.width = width;
-      canvas.height = Math.round(width * 0.55);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    }
+  // 로고 하나를 계산해 둠. 같은 로고를 두 번 계산하지 않음
+  const load = (t) => {
     if (!cache.has(t.id)) {
       const im = new Image();
       im.src = t.outline || t.image;
-      await im.decode();
-      if (request !== token) return false;
-      cache.set(t.id, t.outline ? bakeSDF(im, t) : bake(im, t));
+      cache.set(
+        t.id,
+        im.decode().then(
+          () => (t.outline ? bakeSDF(im, t) : bake(im, t)),
+          (e) => {
+            cache.delete(t.id);
+            throw e;
+          },
+        ),
+      );
     }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 640, 352, 0, gl.RGBA, gl.UNSIGNED_BYTE, cache.get(t.id));
+    return cache.get(t.id);
+  };
+  // 쉬는 틈에 하나씩 미리 계산
+  let preparing = false;
+  async function prepare(teams) {
+    if (preparing) return;
+    preparing = true;
+    for (const t of teams) {
+      await new Promise((r) =>
+        window.requestIdleCallback ? requestIdleCallback(r, { timeout: 250 }) : setTimeout(r, 30),
+      );
+      await load(t).catch(() => {});
+    }
+  }
+  // 로고 바꾸기. 새 로고가 준비될 때까지 이전 로고가 그대로 보임. 준비가 끝나면 true
+  async function setLogo(t) {
+    const request = ++token;
+    const pixels = await load(t);
+    if (request !== token) return false;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 640, 352, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     gl.uniform3f(uni.color, ...t.color.match(/\w\w/g).map((v) => parseInt(v, 16) / 255));
     ready = true;
     render(...last);
@@ -188,6 +207,7 @@ export function createLogoCard(canvas) {
   setup();
   return {
     setLogo,
+    prepare,
     render: (x, y) => {
       last = [x, y];
       render(x, y);

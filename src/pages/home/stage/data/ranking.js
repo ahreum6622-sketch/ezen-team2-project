@@ -13,7 +13,7 @@ export const RANKING = [
   },
   {
     id: 'HLE',
-    name: '한화생명e스포츠',
+    name: '한화생명',
     win: 19,
     setDiff: 22,
     color: '#FF6B01',
