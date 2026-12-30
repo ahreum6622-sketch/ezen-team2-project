@@ -59,7 +59,7 @@ export default function Quiz() {
         <h1>{t('quiz.match', { team: L(team.fullName) })}</h1>
         <p className="quiz-end-desc">{t('quiz.resultDesc')}</p>
         <div className="quiz-end-actions">
-          <button className="btn btn-white btn-block" onClick={() => { set({ teamId: team.id, teamTheme: true }); showToast(t('team.picked', { team: L(team.name) }), t('team.pickedSub')); nav('/team') }}>
+          <button className="btn btn-white btn-block" onClick={() => { set({ teamId: team.id }); showToast(t('team.picked', { team: L(team.name) }), t('team.pickedSub')); nav('/team') }}>
             {t('quiz.pick', { team: L(team.name) })}
           </button>
           <button className="btn btn-ghost btn-block" onClick={() => setResult(null)}>{t('quiz.retry')}</button>

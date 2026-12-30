@@ -75,7 +75,16 @@
   }
   const hide = (on) => { layer.style.transition = 'none'; layer.classList.toggle('hidden', on); };
   addEventListener('message', (e) => { const m = e.data; if (e.source !== parent || !m || !m.penta) return;
-    if (m.penta === 'open') go(1); if (m.penta === 'close') go(0); if (m.penta === 'view') { view = m.k; on = m.on; } if (m.penta === 'match') { MATCH = new Date(m.date); SIDE = m.title.split(' vs '); sec = -1; const [a, b] = document.querySelectorAll('.mt span'); a.textContent = m.title; b.textContent = m.dateText; } if (m.penta === 'mode') tint.style.background = m.c; });
+    if (m.penta === 'open') go(1); if (m.penta === 'close') go(0); if (m.penta === 'view') { view = m.k; on = m.on; } if (m.penta === 'match') { MATCH = new Date(m.date); SIDE = m.title.split(' vs '); sec = -1; const [a, b] = document.querySelectorAll('.mt span'); a.textContent = m.title; b.textContent = m.dateText; }
+    if (m.penta === 'mode') {
+      tint.style.background = m.c;
+      // 경기장 조명과 실제 버튼 색은 팀에 따라 서로 다르다.
+      if (m.button && m.ink) {
+        app.style.setProperty('--guide-button', m.button);
+        app.style.setProperty('--guide-ink', m.ink);
+      }
+    }
+  });
   const HDPR = Math.min(devicePixelRatio, 1.5); R.setPixelRatio(HDPR); dispatchEvent(new Event('resize'));
   S.go = go; S.step = (q) => { app.classList.add('flying', 'landing'); k = 1; board(); land(0); shot(); hide(true); land(q); }; S.pose = (v) => { k = v; board(); draw(0); }; // 확인용 : 중간 장면 보기
   (function tick(t) {

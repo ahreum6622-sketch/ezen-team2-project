@@ -821,7 +821,8 @@ svg.i {
 }
 .n7 .pp {
   position: relative;
-  height: 452px;
+  /* 원본 폭 852 기준으로 응원봉 위와 배터리 아래에 약 40씩 남긴다. */
+  aspect-ratio: 852 / 952;
   overflow: hidden;
   background: #111;
 }
@@ -1124,9 +1125,6 @@ svg.i {
   height: 1px !important;
   overflow: hidden !important;
   clip-path: inset(50%) !important;
-}
-.n7 .pp {
-  height: 438px;
 }
 /* 좌석 시야 화면과 제목·탭 위치 맞추기 */
 #hdr {

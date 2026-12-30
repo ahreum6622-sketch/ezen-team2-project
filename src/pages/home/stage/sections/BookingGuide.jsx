@@ -11,7 +11,7 @@ const LIGHT = { none: '#7246E8', t1: '#E4002B', dk: '#2A5BFF', gen: '#C9A24B' };
 // phase: home(홈 배경) → fly(카메라 이동 중) → map(좌석 예매 중)
 // 3D 화면이 보내는 신호: penta:ready 준비됨 · penta:map 지도 도착 · penta:home 홈으로 돌아옴 · penta:close 뒤로 · penta:prep / penta:seat 탭 바꾸기
 export default function BookingGuide() {
-  const { team, scrollRef, guideRef } = usePenta();
+  const { team, fav, scrollRef, guideRef } = usePenta();
   const seatRef = useRef(null);
   const prepRef = useRef(null);
   const [load, setLoad] = useState(false); // 가까이 왔을 때 3D를 불러옴
@@ -20,7 +20,7 @@ export default function BookingGuide() {
   const [prep, setPrep] = useState(null); // null(안 엶) · 'on'(보는 중) · 'off'(열어 둔 채 숨김)
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
-  const title = NEXT_MATCH.title[team] ?? NEXT_MATCH.title.default;
+  const title = NEXT_MATCH.title[fav] ?? NEXT_MATCH.title.default;
 
   const send = useCallback((message) => seatRef.current?.contentWindow?.postMessage(message, location.origin), []);
 
@@ -53,7 +53,7 @@ export default function BookingGuide() {
   // 팀 조명과 다음 경기를 3D 화면에 알려 줌
   useEffect(() => {
     if (!ready) return;
-    send({ penta: 'mode', c: LIGHT[team] });
+    send({ penta: 'mode', c: LIGHT[team], button: TEAMS[team].color, ink: TEAMS[team].ink });
     send({ penta: 'match', date: NEXT_MATCH.date, title, dateText: NEXT_MATCH.dateText });
   }, [ready, team, title, send]);
 
@@ -115,7 +115,7 @@ export default function BookingGuide() {
     >
       <div className="g3-view">
         {load && <iframe ref={seatRef} name="home" title="롤파크 3D 좌석 시야" src={page('seat/index.html')} tabIndex={phase === 'map' ? 0 : -1} />}
-        {prep && <iframe ref={prepRef} className="g3-prep" title="직관 준비" src={page(`prep/index.html?team=${team}`)} hidden={prep === 'off'} />}
+        {prep && <iframe ref={prepRef} className="g3-prep" title="직관 준비" src={page(`prep/index.html?team=${team}&fav=${fav}`)} hidden={prep === 'off'} />}
       </div>
       <h2 className="g3-title">Guide</h2>
       <div className="g3-info">

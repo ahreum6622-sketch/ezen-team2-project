@@ -9,7 +9,6 @@ import StageControls from './components/StageControls.jsx';
 import TeamSwitch from './components/TeamSwitch.jsx';
 import TrophyStage from './components/TrophyStage.jsx';
 import Toast from './components/Toast.jsx';
-import LckBand from './sections/LckBand.jsx';
 import Ranking from './sections/Ranking.jsx';
 import Pog from './sections/Pog.jsx';
 import Notices from './sections/Notices.jsx';
@@ -18,7 +17,7 @@ import BookingGuide from './sections/BookingGuide.jsx';
 import NoticePage from './overlays/NoticePage.jsx';
 
 function Screen() {
-  const { team, noticeOpen, scrollRef, rankingRef, guideRef } = usePenta();
+  const { team, fav, noticeOpen, scrollRef, rankingRef, guideRef } = usePenta();
   const position = useScrollPosition(scrollRef, rankingRef, guideRef);
 
   // 화면이 그려진 뒤 3D 홈을 시작
@@ -33,11 +32,11 @@ function Screen() {
     window.__penta?.lights.tune(hero, high);
   }, [v]);
 
-  // 팀을 고르면 배경 조명과 하이라이트 포스터가 그 팀 것으로 바뀜. 고르지 않았으면 LCK
+  // 조명은 테마 설정을 따르고 하이라이트는 응원팀을 따른다.
   useEffect(() => {
     window.__penta?.lights.team(team === 'none' ? null : team);
-    window.__penta?.setHighlights(team);
-  }, [team]);
+    window.__penta?.setHighlights(fav);
+  }, [team, fav]);
 
   // 앱(Home.jsx)에 알리기: 상단바에 바탕을 깔 때와 공지사항이 전체 화면으로 열렸을 때
   useEffect(() => {
@@ -58,13 +57,12 @@ function Screen() {
           {/* 인트로 · 히어로 · 하이라이트 */}
           <TrophyStage />
           <div className="pg pg-rank">
-            <LckBand />
             <Ranking />
           </div>
           <div className="nx">
             <Pog />
             <Notices />
-            <Goods key={team} />
+            <Goods key={fav} />
           </div>
           <BookingGuide />
           <div className="tabpad" />

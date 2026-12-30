@@ -3,23 +3,23 @@
 @font-face{font-family:Pretendard;font-weight:500;src:url(../../assets/fonts/pretendard-medium.woff2)}
 @font-face{font-family:Pretendard;font-weight:600 900;src:url(../../assets/fonts/pretendard-semibold.woff2)}
 @font-face{font-family:Anton;src:url(../../assets/fonts/anton-guide.woff2)}
-:root{--bg:#0c0c0c;--yellow:#a99bff}
+:root{--bg:#0c0c0c;--yellow:#a99bff;--guide-button:#7246e8;--guide-ink:#fff}
 html,body{background:#0c0c0c}#app{height:100%!important;margin:0 auto!important;border-radius:0!important;box-shadow:none!important;background:#0c0c0c}
 #app.home #hdr,#app.flying #hdr,#app.home #sheet,#app.flying #sheet,#app.home #sectionCaption,#app.flying #sectionCaption{opacity:0!important;pointer-events:none}
 #hdr,#sheet,#sectionCaption{transition:opacity .45s}
 #hdr{padding:6px 20px 0}#hdr .round,.pov .round{background:none;border:0;backdrop-filter:none}#hdr .title span,#hdr #demo{display:none}#hdr .hbar{justify-content:center;height:44px;position:relative}#hdr #backBtn{position:absolute;left:-10px;top:0}
 #hdr .title b{font-size:18px;font-weight:600}
-.gtab{width:100%;margin:6px 0 0;padding:0;border:0;border-radius:4px;background:#1c1c1c;overflow:hidden}.gtab button{flex:1;height:44px;font:500 14px Pretendard;border-radius:4px;color:#9f9f9f}.gtab button.on{background:#7246e8;color:#f5f5f5}
-.mt{display:flex;justify-content:space-between;margin-top:20px;font-size:14px;line-height:21px}.mt span+span{color:#9f9f9f}
-#zones{border-radius:4px!important;background:#1c1c1c!important;border:0!important;padding:0!important;margin-top:12px!important}#zones button{border-radius:4px!important;height:44px}#zones button[aria-current=true]{background:#7246e8!important;color:#f5f5f5!important;box-shadow:none!important}
-#cats{position:absolute;left:0;right:0;top:calc(100vh - 112px);margin:0}.cat{border:0;border-radius:4px;background:#1c1c1c;height:40px;color:#f5f5f5;font-weight:500}.cat.on{outline:1px solid #a99bff}#app.inZone #cats{display:none}
+.gtab{width:100%;margin:6px 0 0;padding:0;border:0;border-radius:var(--rule-card-radius);background:#1c1c1c;overflow:hidden}.gtab button{flex:1;height:44px;font:500 var(--rule-chip-text) Pretendard;border-radius:var(--rule-card-radius);color:var(--rule-sub)}.gtab button.on{background:var(--guide-button);color:var(--guide-ink)}
+.mt{display:flex;justify-content:space-between;margin-top:20px;font-size:14px;line-height:21px}.mt span+span{color:var(--rule-sub)}
+#zones{border-radius:var(--rule-card-radius)!important;background:#1c1c1c!important;border:0!important;padding:0!important;margin-top:12px!important}#zones button{border-radius:var(--rule-card-radius)!important;height:44px}#zones button[aria-current=true]{background:var(--guide-button)!important;color:var(--guide-ink)!important;box-shadow:none!important}
+#cats{position:absolute;left:0;right:0;top:calc(100vh - 112px);margin:0}.cat{border:0;border-radius:var(--rule-card-radius);background:#1c1c1c;height:40px;color:#f5f5f5;font-weight:500}.cat.on{outline:1px solid var(--guide-button)}#app.inZone #cats{display:none}
 #mapLayer #map{top:140px!important;height:calc(100% - 290px)!important}#app.inZone #mapLayer #map{top:190px!important;height:calc(100% - 330px)!important}
 #mapLayer:after,#app.inZone #mapLayer:before{--x:0}#sectionCaption{background:linear-gradient(transparent,#0c0c0c 43%)}
 #sheet{background:#1c1c1c;border:0;border-radius:16px 16px 0 0;box-shadow:none;padding:20px}
-#app:not(.inZone) #sheet{background:none;justify-content:center;bottom:138px;padding:0;pointer-events:none;text-align:center}#app:not(.inZone) #sheet small,#app:not(.inZone) #sheet .cont{display:none}#app:not(.inZone) #sheet b{font-size:14px;font-weight:400;color:#9f9f9f;letter-spacing:0}
-#sheet b{font-size:20px;font-weight:600}#sheet .cont{height:var(--rule-btn-height);border-radius:var(--rule-btn-radius);font:500 var(--rule-btn-text) Pretendard}#sheet .cont.on{background:#7246e8;color:#f5f5f5;box-shadow:none}
-.pill,.zoomBtn{border-radius:4px!important;height:40px;background:#0c0c0cb3!important;border:0!important;font-weight:500}.zoomBtn.on{background:#7246e8!important;color:#fff}
-.dock{background:#1c1c1c!important;border:0!important;border-radius:16px 16px 0 0!important}.dock button,.dock select{border-radius:4px!important;border:0!important;background-color:#2d2d2d!important;color:#f5f5f5!important;font-weight:500!important}.dock button.active{background:#7246e8!important}.dock #changeSeat{border-radius:12px!important}
+#app:not(.inZone) #sheet{background:none;justify-content:center;bottom:138px;padding:0;pointer-events:none;text-align:center}#app:not(.inZone) #sheet small,#app:not(.inZone) #sheet .cont{display:none}#app:not(.inZone) #sheet b{font-size:14px;font-weight:400;color:var(--rule-sub);letter-spacing:0}
+#sheet b{font-size:20px;font-weight:600}#sheet .cont{height:var(--rule-btn-height);border-radius:var(--rule-btn-radius);font:500 var(--rule-btn-text) Pretendard}#sheet .cont.on{background:var(--guide-button);color:var(--guide-ink);box-shadow:none}
+.pill,.zoomBtn{border-radius:var(--rule-card-radius)!important;height:40px;background:#0c0c0cb3!important;border:0!important;font-weight:500}.zoomBtn.on{background:var(--guide-button)!important;color:var(--guide-ink)!important}
+.dock{background:#1c1c1c!important;border:0!important;border-radius:16px 16px 0 0!important}.dock button,.dock select{border-radius:var(--rule-card-radius)!important;border:0!important;background-color:#2d2d2d!important;color:#f5f5f5!important;font-weight:500!important}.dock button.active{background:var(--guide-button)!important;color:var(--guide-ink)!important}.dock #changeSeat{border-radius:12px!important}
 #app.home #threeLayer canvas,#app.flying #threeLayer canvas{height:100%!important}
 /* 3D → 지도 : .pic 은 위에서 본 3D 장면. 회색 도형 대신 이 장면을 지도 바탕으로 씀 */
 #app.home:not(.landing) #mapLayer{visibility:hidden}

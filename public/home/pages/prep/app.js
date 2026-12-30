@@ -297,9 +297,10 @@ function mount(id) {
 {
   $('#st').onclick = () => parent.postMessage('penta:seat', '*');
   $('#bk').onclick = () => parent.postMessage('penta:close', '*');
-  document.body.dataset.t = new URLSearchParams(location.search).get('team') || 't1';
+  const query = new URLSearchParams(location.search);
+  document.body.dataset.t = query.get('team') || 't1';
   D.length = 0;
-  const T = document.body.dataset.t;
+  const T = query.get('fav') || document.body.dataset.t;
   const NM = { t1: 'T1', gen: 'GEN', dk: 'DK' },
     me = () => (T === 'none' ? 't1' : T),
     op = () => (me() === 't1' ? 'gen' : 't1'),

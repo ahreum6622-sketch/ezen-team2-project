@@ -8,7 +8,7 @@
 }
 .tabbar-item {
   flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 13px 0; color: #8a90a2; /* 아이콘 위와 글씨 아래 여백이 같아요 */ font-size: 11px; font-weight: 500;
+  padding: 13px 0; color: #8a90a2; /* 아이콘 위와 글씨 아래 여백이 같아요 */ font-size: var(--rule-min); font-weight: 500;
 }
 .tabbar-item.on { color: var(--tab-on); }
 .tabbar-icon { position: relative; width: 24px; height: 24px; }
@@ -50,10 +50,10 @@
 .topbar a, .topbar button { pointer-events: auto; }
 /* 바탕만 서서히 바뀌어요 */
 .topbar::before, .topbar::after { content: ''; position: absolute; left: 0; right: 0; z-index: -1; opacity: 0; transition: opacity 0.25s; }
-.topbar::before { top: calc(var(--status-h) * -1); bottom: 0; background: linear-gradient(180deg, var(--top) 0%, #07060a 66px); }
+.topbar::before { top: calc(var(--status-h) * -1); bottom: 0; background: #07060a; }
 .topbar::after { top: 0; bottom: -14px; background: linear-gradient(180deg, #151517 0%, rgba(21, 21, 23, 0) 100%); }
 .topbar.solid::before, .topbar.video::after { opacity: 1; }
-.topbar-logo { width: 66px; height: auto; }
+.topbar-logo { width: 78px; height: auto; }
 .topbar-back { width: 36px; height: 36px; margin-left: -8px; display: grid; place-items: center; color: #fff; }
 .topbar.dark .topbar-back, .topbar.dark .top-icon { color: #0c0c0c; } /* 밝은 상품 사진 위 */
 .top-icons { display: flex; gap: 4px; }
