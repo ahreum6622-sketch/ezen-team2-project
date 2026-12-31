@@ -20,6 +20,10 @@ function photos(team, prices) {
     const doll = item.id === 'jacket' && (team === 't1' || team === 'dk');
     return {
       ...item,
+      team,
+      key: team + '-' + item.id,
+      name: doll ? 'Plush Doll' : item.name,
+      tag: doll ? undefined : item.tag,
       photoLabel: doll ? '인형 사진 보기' : item.photoLabel,
       groupPhoto: doll && team === 't1',
       hideTagOnOpen: doll,
@@ -31,10 +35,32 @@ function photos(team, prices) {
   });
 }
 
+// 새 목록을 열 때 한 번만 섞어, 상품 상세를 보고 돌아와도 순서가 유지된다.
+export function shuffled(items) {
+  const list = [...items];
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+export function featuredGoods(fav, keys) {
+  if (GOODS[fav]) return GOODS[fav].items;
+  if (keys?.length === 4) {
+    const saved = keys.map((key) => HOME_ITEMS.find((item) => item.key === key));
+    if (saved.every(Boolean)) return saved;
+  }
+  const groups = Object.values(GOODS).map(({ items }) => shuffled(items));
+  const picks = groups.map((items) => items.pop());
+  return shuffled([...picks, shuffled(groups.flat())[0]]);
+}
+
 const t1 = { shop: 'T1', items: photos('t1', { jersey: 129000, 'light-stick': 75000, scarf: 36000, jacket: 199000 }) };
 export const GOODS = {
-  none: t1,
+
   t1,
   gen: { shop: 'GEN', items: photos('gen', { jersey: 99000, 'light-stick': 55000, plush: 34000, jacket: 189000 }) },
   dk: { shop: 'DK', items: photos('dk', { jersey: 129000, 'black-jersey': 129000, 'white-jacket': 179000, jacket: 179000 }) },
 };
+export const HOME_ITEMS = Object.values(GOODS).flatMap((group) => group.items);

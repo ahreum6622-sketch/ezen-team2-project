@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { DICT } from '../../../../i18n/index.js';
 import { asset } from '../asset.js';
-import { GOODS } from '../data/goods.js';
+import { featuredGoods } from '../data/goods.js';
 import { reducedMotion, usePenta } from '../context/PentaContext.jsx';
 
+const query = new URLSearchParams(location.search);
+const dict = DICT[query.get('lang')] || DICT.ko;
+const spotKey = 'penta-home-goods';
 const LAG = 0.26; // 오른쪽 줄(2·4번)이 처져서 출발하는 거리 (카드 높이의 몇 배). 0이면 처음부터 나란함
 const SAG = 0.05; // 물감 경계가 전체로 처지는 깊이
 const WAVE = 0.055; // 물감 경계의 물결 높이. 0이면 매끈한 곡선
@@ -66,7 +70,7 @@ function GoodsCard({ item, index, open, onToggle }) {
     return () => watch.disconnect();
   }, [paint]);
 
-  // 누르면 덮이고, 다시 누르면 걷힘 (움직이는 중에 눌러도 그 자리에서 이어짐)
+  // 처음 누르면 사진이 덮이고 다른 상품을 고르면 다시 걷힌다.
   useEffect(() => {
     const from = progress.current;
     const to = open ? 1 : 0;
@@ -88,7 +92,7 @@ function GoodsCard({ item, index, open, onToggle }) {
       ref={cardRef}
       className={open ? 'gx-card on' : 'gx-card'}
       aria-pressed={open}
-      aria-label={`${item.name} ${item.price}, ${item.photoLabel ?? '착용 사진 보기'}`}
+      aria-label={`${item.name} ${item.price}, ${open ? dict['detail.more'] : item.photoLabel ?? '착용 사진 보기'}`}
       onClick={onToggle}
     >
       <img className={item.groupPhoto ? 'gx-item gx-group' : 'gx-item'} src={asset(item.image)} alt="" />
@@ -133,11 +137,33 @@ function GoodsCard({ item, index, open, onToggle }) {
 
 // 굿즈. 스크롤하면 오른쪽 줄이 따라 올라오고, 카드를 누르면 착용 사진이 물감처럼 덮입니다.
 export default function Goods() {
-  const { fav, showToast, scrollRef } = usePenta();
-  const { shop, items } = GOODS[fav];
+  const { fav, scrollRef } = usePenta();
+  // 뒤로 가기로 같은 홈에 돌아오면 보고 있던 상품과 위치를 복원한다.
+  const entry = query.get('entry');
+  const [spot] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(spotKey));
+      if (entry && saved?.entry === entry && saved.fav === fav) return saved;
+    } catch {}
+    return null;
+  });
+  const [items] = useState(() => featuredGoods(fav, spot?.keys));
+  const openGoods = (item) => {
+    try {
+      sessionStorage.setItem(spotKey, JSON.stringify({
+        entry, fav, keys: items.map((g) => g.key), top: scrollRef.current.scrollTop,
+      }));
+    } catch {}
+    parent.postMessage({ type: 'penta-home', action: 'goods', item }, location.origin);
+  };
   const [open, setOpen] = useState(null);
   const gridRef = useRef(null);
   const rightRef = useRef(null);
+
+  useEffect(() => {
+    if (spot) scrollRef.current.scrollTop = spot.top;
+    try { sessionStorage.removeItem(spotKey); } catch {}
+  }, [spot, scrollRef]);
 
   useEffect(() => {
     if (reducedMotion()) return;
@@ -160,11 +186,11 @@ export default function Goods() {
 
   const card = (item, i) => (
     <GoodsCard
-      key={item.id}
+      key={item.key}
       item={item}
       index={i}
-      open={open === item.id}
-      onToggle={() => setOpen((now) => (now === item.id ? null : item.id))}
+      open={open === item.key}
+      onToggle={() => open === item.key ? openGoods(item.key) : setOpen(item.key)}
     />
   );
 
@@ -172,8 +198,8 @@ export default function Goods() {
     <section className="gx pg">
       <div className="gx-head">
         <h2>Goods</h2>
-        <button className="gx-more" onClick={() => showToast('공식몰로 이동 (시안)')}>
-          {shop} 공식몰
+        <button className="gx-more" onClick={() => openGoods()}>
+          {dict['match.seeAll']}
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m6 3.5 4.5 4.5L6 12.5" />
           </svg>

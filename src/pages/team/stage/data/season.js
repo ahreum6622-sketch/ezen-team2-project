@@ -1,6 +1,6 @@
 // 2026 시즌 기록을 화면에 쓰기 좋은 모양으로. 원본은 public/db.json의 rs
 import { RS } from '../state.js';
-import { DONE27, NEXT27, PAST26 } from './matches.js';
+import { DONE27, NEXT27, pastId } from './matches.js';
 import { D, TEAMS, TEAM_ORDER, teamCode } from './teams.js';
 
 /* LCK 순위표 */
@@ -26,9 +26,7 @@ export const transfersOf = (team) =>
     .slice(0, 5)
     .map(([date, pos, name, from, to, io]) => ({ date, who: `${pos} · ${name}`, move: `${from} → ${to}`, io }));
 
-const pastId = (team, date) => (PAST26.find((m) => m[0] === date && m.slice(1, 3).includes(team)) || [])[3] || '';
-
-/* 최근 5경기: 2027 LCK컵 그룹배틀 다음에 2026 시즌 */
+/* 최근 경기: 2027 LCK컵 그룹배틀 다음에 2026 시즌 */
 export function recentMatches(team) {
   const cup = DONE27.filter((m) => m[1] === team || m[2] === team).map(([date, a, b, x, y, id]) => {
     const home = a === team;
@@ -46,7 +44,7 @@ export function recentMatches(team) {
     const id = pastId(team, date);
     return {
       date, opponent, event: event || '2026 LCK', w: +w, l: +l,
-      go: id ? 'mopen:' + id : 'app:/match?series=' + team + '-' + date,
+      go: id ? 'mopen:' + id : 'app:/match?seg=schedule',
     };
   });
   return [...cup, ...season].slice(0, 5).map((m) => ({ ...m, code: teamCode(m.opponent), win: m.w > m.l }));

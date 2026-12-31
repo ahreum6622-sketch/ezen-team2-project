@@ -71,7 +71,7 @@
 
 /* 스위치 */
 .switch { position: relative; width: 46px; height: 24px; flex: none; border-radius: 12px; background: #595959; transition: background 0.2s; }
-.switch span { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.switch span { position: absolute; inset: 0 auto 0 0; width: 24px; background: radial-gradient(circle at center, #fff 9.5px, transparent 10.5px); transition: transform 0.2s; }
 .switch.on { background: var(--point); }
 .switch.on span { transform: translateX(22px); }
 

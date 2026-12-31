@@ -1,6 +1,8 @@
 import { G, S } from '../state.js';
 import { rosterOf } from './players.js';
-import { TEAMS } from './teams.js';
+import { TEAMS, TEAM_ORDER } from './teams.js';
+import { HOME_ITEMS, shuffled } from '../../../home/stage/data/goods.js';
+import { asset } from '../../../home/stage/asset.js';
 
 // 시안용 판매 상태 (실제 재고와 무관): 네 번째는 언제나 발매 예정 상품
 const STATUS = ['sale', 'sale', 'soldout', 'upcoming', 'sale'];
@@ -109,6 +111,37 @@ export function teamGoods(team = S.team) {
     return st === 'upcoming' ? { ...g, n: next.n, p: next.p, date: next.date, st } : { ...g, st };
   });
 }
+// 홈과 팀 탭의 진열 순서가 다르므로 일치하는 상품에만 기존 상세 정보를 붙인다.
+const homeSlots = {
+  't1-jersey': 0, 't1-light-stick': 1, 't1-scarf': 2,
+  'gen-jersey': 0, 'gen-light-stick': 2, 'gen-jacket': 1,
+  'dk-jersey': 0, 'dk-white-jacket': 1,
+};
+
+export function homeGoods(key) {
+  const item = HOME_ITEMS.find((g) => g.key === key);
+  if (!item) return null;
+  const team = item.team.toUpperCase();
+  const match = teamGoods(team)[homeSlots[key]];
+  return {
+    team,
+    n: match?.n || TEAMS[team].store + ' ' + item.name,
+    p: item.price,
+    src: asset(item.image),
+    st: match?.st || 'sale',
+  };
+}
+
+// LCK 기본 화면은 팀별 상품을 섞어 한 번씩만 보여 준다.
+export function leagueGoods() {
+  const items = TEAM_ORDER.flatMap((team) => teamGoods(team).slice(0, 4).map((g) => ({ ...g, team })));
+  for (const item of HOME_ITEMS) {
+    if (!Object.hasOwn(homeSlots, item.key)) items.push(homeGoods(item.key));
+  }
+  const unique = new Map(items.map((g) => [g.team + ':' + g.n, g]));
+  return shuffled([...unique.values()]);
+}
+
 /* 12-28 코멘트 '각 굿즈마다 상세페이지 공식 사이트에서 가져와서 넣어줘': 각 팀 공식 스토어 상품 페이지에 적힌 값(2026.12.28 확인). r = 항목, t = 실측표(첫 줄은 열 이름), u = 상품 페이지 */
 export const GI_W = {
   dk: '찬물에 단독 세탁, 그늘에 뉘어 건조. 섬유유연제·표백제·건조기 금지',
