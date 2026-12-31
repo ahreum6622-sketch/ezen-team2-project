@@ -51,6 +51,11 @@ section { gap: var(--rule-title-gap); }
 .plist li:last-child { height: var(--rule-row-2); }
 /* 카드: 모서리 · 안쪽 여백 (로고 자리는 그대로) */
 .poster, .teampoints span, .mcard, .statcard, .lineup, .recent, .sets li, .pogcard { border-radius: var(--rule-card-radius); }
+/* 종료 경기 POG 배경 로고만 선수별 인라인 좌표 대신 시안의 팀별 좌표를 사용한다. */
+.detail.result .pogcard > img[src$="/wm-t1.webp"]  { left: 6px !important; top: 42px !important; width: 213px !important; height: 84px !important; }
+.detail.result .pogcard > img[src$="/wm-hle.webp"] { left: 4px !important; top: 50px !important; width: 195px !important; height: 73px !important; }
+.detail.result .pogcard > img[src$="/wm-dk.webp"]  { left: 12px !important; top: 65px !important; width: 177px !important; height: 58px !important; }
+.detail.result .pogcard > img[src$="/wm-gen.webp"] { left: 28px !important; top: 25px !important; width: 162px !important; height: 137px !important; }
 .poster, .mcard, .statcard { padding: var(--rule-card-pad); }
 .lineup { padding: var(--rule-card-pad) var(--rule-card-pad) 6px; }
 .statcard .slogos { padding: 0 47px; }
