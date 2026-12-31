@@ -5,6 +5,18 @@ body { background: #0c0c0c; overflow: hidden; }
 .stage.full .appheader { height: calc(54px / var(--z, 1)); }
 .stage.full .sectiontabs { top: calc(54px / var(--z, 1)); }
 .appheader > * { visibility: hidden; }
+/* 상단바와 승리 배경이 만나는 지점부터 사진이 서서히 드러나게 한다. */
+.scroll:has(.detail.result) .appheader::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 36px;
+  background: linear-gradient(#0c0c0c, #0c0c0c00);
+  pointer-events: none;
+}
+.detail.result .winhero .bg {
+  mask-image: linear-gradient(transparent 35px, #000 145px);
+}
 /* 응원팀 색 (팀 색 위 글자: 젠지·DK 는 어둡게) */
 :root[data-fav='none'] { --team: #7246e8; --team-text: #a497f2; }
 :root[data-fav='gen'] { --team: #d4b780; --on-team: #0c0c0c; }

@@ -7,8 +7,6 @@ export const ui = {
   page: createRef(),
   fixed: createRef(),
   productInfo: createRef(),
-  foldImage: createRef(),
-  foldMore: createRef(),
 };
 /* 화면에서 줄어든 비율(폰 폭 430 기준) */
 export const phoneScale = () => ui.phone.current.getBoundingClientRect().width / 430 || 1;

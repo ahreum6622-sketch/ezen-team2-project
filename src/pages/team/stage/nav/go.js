@@ -91,9 +91,7 @@ export function go(t, ev, el) {
   }
   // 경기 → 앱의 경기 탭에서 그 경기 상세
   if (t.startsWith('mopen:')) {
-    const id = t.split(':')[1];
-    if (id) tellApp({ to: '/match?open=' + id });
-    else toast('이 경기의 상세 기록은 준비 중이에요');
+    tellApp({ to: '/match?open=' + encodeURIComponent(t.slice(6)) });
     return;
   }
   if (t.startsWith('alert:')) {

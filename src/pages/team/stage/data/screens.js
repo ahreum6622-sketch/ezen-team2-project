@@ -43,4 +43,9 @@ export const isGoods = (key) => ['gd', 'gde', 'gds', 'gdu'].includes(key);
 export const isPlayer = (key) => ['pp', 'pr', 'pg', 'pc'].includes(key);
 export const isTeamTab = (key) => ['tr', 'ti', 'tg'].includes(key);
 /* 섹션 탭이 상단바에 붙기 시작하는 스크롤 위치. 탭이 없는 화면은 null */
-export const pinOf = (key) => (isPlayer(key) ? 402 : key === 'tr' || key === 'ti' ? 260 : null);
+export function pinOf(key, scale) {
+  const tabsTop = isPlayer(key) ? 510 : key === 'tr' || key === 'ti' ? 368 : null;
+  if (tabsTop === null) return null;
+  const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--team-header-height'));
+  return Math.ceil(tabsTop - header / scale);
+}

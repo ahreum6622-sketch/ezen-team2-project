@@ -48,20 +48,16 @@ export function TabBar() {
   )
 }
 
-// 알림 안 읽음 점 색: 팀 모드마다 달라요 (T1은 피그마 확정칸 노랑, 나머지는 임시로 정한 색)
-const BELL_DOT = { t1: '#ffd54f', gen: '#d4b780', dk: '#0ec7b5' }
-
 // 알림·마이 아이콘 (모든 탭 화면 오른쪽 위)
 export function TopIcons() {
   const { t, state } = useApp()
   const unread = notisFor(state.teamId).some((n) => n.when === 'today' && !state.readNoti[n.id])
   const themed = state.teamId && state.teamTheme
-  const dotColor = themed ? (BELL_DOT[state.teamId] || 'var(--point)') : '#ae90ff' // 라이트팬 모드는 연보라
   return (
     <div className="top-icons">
       <Link to="/notifications" className="top-icon" aria-label={t('noti.title')}>
         <Icon name="bell" />
-        {unread && <span className="top-icon-dot" style={{ background: dotColor }} />}
+        {unread && <span className="top-icon-dot" style={themed ? { background: 'var(--point)' } : undefined} />}
       </Link>
       <Link to="/my" className="top-icon" aria-label={t('my.title')}>
         <Icon name="user" />

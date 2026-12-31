@@ -37,7 +37,6 @@ const phoneStore = createStore({
   pastPhoto: false, // 굿즈 상세에서 상품 사진을 지나감
   pinned: false, // 섹션 탭이 상단에 붙음
   photo: 0, // 발매 예정 상품 사진 번호
-  fold: false, // 따라오는 '접기' 버튼이 보임
   scale: 1,
   height: 932, // 줄이기 전의 화면 높이
 });
