@@ -19,6 +19,9 @@ let last = '';
 export const tellApp = (message) =>
   parent !== window && parent.postMessage({ type: 'penta-stage', ...message }, location.origin);
 
+/* 뒤로 갈 곳이 없는 첫 화면인지. 테마 미리보기 중에는 뒤로 가면 테마 카드로 돌아감 */
+const atRoot = () => isHome(G.cur) && !S.look;
+
 export function setFav(id, theme = query.get('theme')) {
   S.themeOff = theme === 'none';
   const k = String(id || '').toUpperCase();
@@ -33,7 +36,7 @@ export function tellView() {
   const { pastPhoto, photo } = getPhone();
   // 밝은 상품 사진 위에서는 상단바 아이콘을 어둡게. 발매 예정 첫 장은 어두운 무대라 밝게
   const dark = !!product && !pastPhoto && (product.status !== 'upcoming' || photo > 0);
-  const view = { root: isHome(G.cur), dark };
+  const view = { root: atRoot(), dark };
   const text = JSON.stringify(view);
   if (text === last) return;
   last = text;
@@ -43,9 +46,15 @@ export function tellView() {
 /* 다른 화면(경기·알림 등)에 갔다가 뒤로 오면 보던 자리에서 이어지게 기억 */
 export function saveSpot() {
   if (!ready) return;
-  const { team, fav, pi, tv, backTeam, pFrom, gFrom, exit } = S;
+  const { team, fav, pi, tv, backTeam, pFrom, gFrom, exit, look } = S;
   const goods = S.goods ? teamGoods().findIndex((g) => g.n === S.goods.n) : -1;
-  const spot = { key: G.cur, y: scrollTop(), root: isHome(G.cur), goods, S: { team, fav, pi, tv, backTeam, pFrom, gFrom, exit } };
+  const spot = {
+    key: G.cur,
+    y: scrollTop(),
+    root: atRoot(),
+    goods,
+    S: { team, fav, pi, tv, backTeam, pFrom, gFrom, exit, look },
+  };
   try {
     sessionStorage.setItem(SPOT, JSON.stringify(spot));
   } catch (e) {}

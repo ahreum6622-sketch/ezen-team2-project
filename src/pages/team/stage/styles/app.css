@@ -64,7 +64,7 @@
 } /* 내보낸 이미지에 구워진 1px 스트로크·모서리를 잘라냄 */
 .ncd .nclb {
   position: absolute;
-  right: 4px;
+  right: 10px;
   top: 265px;
   padding: 10px;
   border: 0;
@@ -76,6 +76,22 @@
   letter-spacing: -0.32px;
   color: rgb(245, 245, 245);
   white-space: nowrap;
+}
+/* 피그마 카드의 1px 테두리(흰색 12%) */
+.ncd::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rule-card-radius);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+/* 옆 카드의 아래 글씨는 숨김 */
+.ncd .nclb {
+  transition: opacity 0.2s;
+}
+.ncf:not(.lit) .nclb {
+  opacity: 0;
 }
 .ncd .nclb:focus-visible {
   outline: 2px solid #fff;
@@ -93,21 +109,21 @@
   inset: 0;
 }
 .ncd .ncst {
-  background: #fff;
-  clip-path: polygon(0 270px, 100% 240px, 100% 253px, 0 283px);
-}
+  background: var(--line);
+  clip-path: polygon(0 288px, 100% 258px, 100% 262.5px, 0 292.5px);
+} /* 선수 카드와 같은 4px 선: 팀 색 + 검정 50% */
 .ncfront .cx {
-  clip-path: polygon(0 0, 100% 0, 100% 246px, 0 276px);
+  clip-path: polygon(0 0, 100% 0, 100% 260px, 0 290px);
 }
 .cbg {
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 246px, 0 276px);
+  clip-path: polygon(0 0, 100% 0, 100% 260px, 0 290px);
 }
 .ncd .ncdk {
   background: #141824;
-  clip-path: polygon(0 280px, 100% 250px, 100% 100%, 0 100%);
-} /* 선수 카드 band와 같은 좌표(Figma Vector 220×40 · 220×60) */ /* 카드 하단 띠(Figma Vector 2개)를 CSS로 */
+  clip-path: polygon(0 292px, 100% 262px, 100% 100%, 0 100%);
+} /* 선수 카드의 남색 띠와 같은 자리 */
 .ncd.back .ncsl {
   position: absolute;
   left: 4px;
@@ -136,16 +152,16 @@
 .ncf.on {
   transform: rotateY(180deg);
 }
-.ncf > .ncd {
+.ncface {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-.ncf > .ncd.back {
+.ncface.back {
   transform: rotateY(180deg);
 }
-.ncf:not(.on) > .ncd.back,
+.ncf:not(.on) > .ncface.back,
 .ncf.on > .ncfront {
   pointer-events: none;
 }
@@ -164,14 +180,14 @@
   width: 6px;
   height: 6px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.2);
   transition:
     width 0.3s,
     background 0.3s;
 }
 .ncdots i.on {
   width: 18px;
-  background: #f5f5f5;
+  background: #6f6f6f;
 }
 
 .ncd.back .ncsl.rs {
@@ -549,7 +565,7 @@ svg.pen.go path {
   display: block;
 }
 .srec-fill {
-  stroke: var(--tc);
+  stroke: var(--chart);
 }
 .srec-gauge strong {
   position: absolute;
@@ -597,7 +613,7 @@ svg.pen.go path {
   display: block;
   height: 16px;
   border-radius: 8px;
-  background: var(--tc);
+  background: var(--chart);
 }
 /* 화면을 열면 멈칫하지 않고 바로 차오르기 시작해 일정하게 가다가 끝에서 부드럽게 멈춤(1.6초). 셋이 거의 같이 움직이고, 색은 투명에서 스며들듯 나타남. 숫자와 순위는 처음부터 보임 */
 @media (prefers-reduced-motion: no-preference) {
@@ -1050,7 +1066,7 @@ svg.pen.go path {
 }
 .cfn {
   position: absolute;
-  left: 16px;
+  left: 20px;
   top: 12px;
   font:
     600 30px/39px Pretendard,
@@ -1188,15 +1204,12 @@ main {
   height: 350px;
 }
 .track {
-  display: flex;
-  gap: 4.6px;
+  position: relative;
   overflow-x: auto;
   overflow-y: hidden;
   height: 350px;
-  padding: 20px 105px;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  align-items: center;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -1208,10 +1221,25 @@ main {
   scroll-snap-type: none;
   cursor: grabbing;
 }
-.ci {
-  flex: 0 0 220px;
-  height: 310px;
+/* 스크롤 길이와 멈추는 자리. 카드는 이 위를 옮겨 다님 */
+.rail {
+  position: relative;
+  height: 1px;
+  pointer-events: none;
+}
+.rail i {
+  position: absolute;
+  top: 0;
+  width: 220px;
+  height: 1px;
   scroll-snap-align: center;
+}
+.ci {
+  position: absolute;
+  left: 105px;
+  top: 20px;
+  width: 220px;
+  height: 310px;
   perspective: 1100px;
   transition: filter 0.2s;
   will-change: transform;
@@ -1260,12 +1288,7 @@ main {
     0 0 14px rgba(228, 0, 43, 0.6);
   transform: rotate(-6deg);
 }
-.ncdots.dark i {
-  background: rgba(12, 12, 12, 0.3);
-}
-.ncdots.dark i.on {
-  background: rgba(12, 12, 12, 0.5);
-}
+/* 카드 넘김 표시 (Figma pager 2297:37641): 지금 #6F6F6F 18×6, 나머지 흰색 20% 6×6, 간격 6 */
 .dots {
   position: absolute;
   left: 182px;
@@ -1278,14 +1301,14 @@ main {
   width: 6px;
   height: 6px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.2);
   transition:
     width 0.3s,
     background 0.3s;
 }
 .dots i.on {
   width: 18px;
-  background: #f5f5f5;
+  background: #6f6f6f;
 }
 ::view-transition {
   pointer-events: none;
@@ -1615,10 +1638,10 @@ main::before {
   outline: 2px solid #a99bff;
   outline-offset: 2px;
 }
-.ncf > .ncd {
+.ncf > .ncface {
   transition: visibility 0s 0.35s;
 }
-.ncf:not(.on) > .ncd.back,
+.ncf:not(.on) > .ncface.back,
 .ncf.on > .ncfront {
   visibility: hidden;
 }
@@ -1685,11 +1708,23 @@ main::before {
 .tr27.pick b,
 .tr27.pick span {
   opacity: 0.5;
-  transition: opacity 0.42s cubic-bezier(0.22, 0.8, 0.24, 1);
+  transition-property: opacity, color;
+  transition-duration: 0.42s;
+  transition-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.tr27.pick {
+  height: 84px;
+}
+.tr27.pick span {
+  font-size: 14px;
+  line-height: 20px;
 }
 .tr27.pick .on b,
 .tr27.pick .on span {
   opacity: 1;
+}
+.tr27.pick .on b {
+  color: #f5f5f5;
 }
 @media (prefers-reduced-motion: reduce) {
   .tr27.pick b,

@@ -1,4 +1,4 @@
-// 팀 커리어의 월즈 · MSI · LCK 우승 횟수. 아래에 보이는 트로피의 칸만 진하고, 누르면 그 트로피로 넘어감
+// 팀 커리어의 월즈 · MSI · LCK 우승 횟수. 아래에 보이는 트로피의 칸만 밝은 흰색(Text/Main). 누르면 그 트로피로 넘어감
 import { TRO } from '../data/trophies.js';
 import { useTrophy } from '../store.js';
 

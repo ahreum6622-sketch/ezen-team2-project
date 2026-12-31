@@ -1,6 +1,5 @@
 import { transfersOf } from '../data/season.js';
 import { Section } from './Section.jsx';
-import { toastGo } from './press.js';
 
 /* 이 팀의 이적 */
 export function Transfers({ team }) {
@@ -13,7 +12,7 @@ export function Transfers({ team }) {
     );
   }
   return (
-    <Section title="이 팀의 이적" more={toastGo('이적 전체 기록은 준비 중이에요')}>
+    <Section title="이 팀의 이적">
       <div className="tf27">
         {rows.map((r) => (
           <div key={r.date + r.who}>

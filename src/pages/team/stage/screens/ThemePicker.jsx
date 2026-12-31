@@ -2,13 +2,14 @@
 import { NextMatch } from '../components/NextMatch.jsx';
 import { Standings } from '../components/Standings.jsx';
 import { TeamGoods } from '../components/GoodsCards.jsx';
+import { HeroLogo } from '../components/TeamLogo.jsx';
 import { ThemeCards } from '../components/ThemeCards.jsx';
 
 export function ThemePicker({ screen }) {
   const { team } = screen;
   return (
     <div className="screen theme-picker">
-      <img className="lck-logo" src="a/lck_logo.png" alt="LCK" />
+      <HeroLogo team="LCK" />
       <ThemeCards />
       <div className="sections">
         <NextMatch team={team} />

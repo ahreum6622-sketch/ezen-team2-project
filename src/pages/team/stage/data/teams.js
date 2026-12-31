@@ -8,6 +8,7 @@ export const TEAMS = {
     store: 'T1',
     logo: 't1',
     col: '#E4002B',
+    light: '#FF1A24', // 빛으로 쓰는 색. 밝혀도 분홍이나 주황으로 보이지 않게
     gk: 'T1',
     pf: 'T1',
     url: 'https://www.t1.gg',

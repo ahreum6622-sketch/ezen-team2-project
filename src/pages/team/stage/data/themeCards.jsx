@@ -8,17 +8,15 @@ export const NCARDS = [
     go: 'app:/my/quiz',
     alt: 'LCK · 뒤집으면 Find Your Team',
   },
-  { lb: '테마 선택', team: 'T1', slogan: 'We are T1', alt: 'T1 · 테마 선택' },
-  { lb: '테마 선택', team: 'GEN', slogan: 'Tiger Nation', alt: 'Gen.G · 테마 선택' },
-  { lb: '테마 선택', team: 'DK', slogan: 'Built to Defy', alt: 'DK · 테마 선택' },
+  { lb: '미리보기', team: 'T1', slogan: 'We are T1', alt: 'T1 · 테마 카드' },
+  { lb: '미리보기', team: 'GEN', slogan: 'Tiger Nation', alt: 'Gen.G · 테마 카드' },
+  { lb: '미리보기', team: 'DK', slogan: 'Built to Defy', alt: 'DK · 테마 카드' },
 ];
-/* 네 장 × 7벌. 가운데 벌에서 시작하고, 멈추면 가운데 벌로 조용히 되돌려서 끝없이 넘어감 */
-export const NOFF = 12;
-export const NLOOP = Array.from({ length: 28 }, (_, s) => (s - NOFF + 28) % 4);
-/* 옆 카드의 밝기를 줄이는 정도 (선수 카드도 같이 씀) */
+/* 옆 카드를 덮는 검정의 진하기: 선수 카드 · 테마 카드 */
 export const SIDE = 0.5;
-/* 앞면 그림: 첫 장은 LCK, 나머지는 팀 로고가 돋은 릴리프 */
-export const cfImg = (i) => (i ? `a/card_r${i}.webp` : 'a/card_l2.webp');
+export const THEME_SIDE = 0.55;
+/* 앞면 그림: 피그마 카드(2518:42987) 그대로. 바탕 검정 30% · 로고 안쪽 20% */
+export const cfImg = (i) => `a/card_e${i}.webp`;
 export const cfName = (i) => <b className="cfn">{['LCK', 'T1', 'Gen.G', 'DK'][i]}</b>;
 
 /* 카드를 넘기는 동안 앞뒤 카드의 두 색을 넘긴 만큼 섞음(배경 영상 · 버튼 · 순위 승률 · 알림 점).

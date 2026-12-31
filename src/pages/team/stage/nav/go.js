@@ -36,12 +36,29 @@ export function openTeam(team) {
   S.tv = 1;
   nav('tv');
 }
+/* 미리보기: 응원 팀은 그대로 두고 팀 탭을 그 팀 테마로 보여 줌. 팀 메인에서 뒤로 가면 테마 카드로 돌아옴 */
+function startLook(team) {
+  S.look = team;
+  S.backTeam = S.fl = null;
+  render('tm');
+  toast(`${TEAMS[team].ko} 테마를 미리 보는 중이에요`);
+}
+function endLook() {
+  S.look = S.goods = S.backTeam = null;
+  S.team = 'T1';
+  S.pi = 2;
+  render('tm');
+}
 export function go(t, ev, el) {
   if (t === 'back') {
     const p = parentOf(G.cur);
     if (p === 'exit') {
       S.exit = 0;
       tellApp({ exit: 1 });
+      return;
+    }
+    if (!p && S.look) {
+      themeFade(endLook);
       return;
     }
     if (!p) {
@@ -68,16 +85,8 @@ export function go(t, ev, el) {
     toast(t.slice(6));
     return;
   }
-  if (t.startsWith('fav:')) {
-    themeFade(() => {
-      S.team = S.fav = t.slice(4);
-      S.backTeam = null;
-      S.nc = 0;
-      S.fl = null;
-      render('tm');
-      tellApp({ fav: S.fav.toLowerCase() });
-      toast(TEAMS[S.team].ko + ' 테마로 바꿨어요');
-    });
+  if (t.startsWith('look:')) {
+    themeFade(() => startLook(t.slice(5)));
     return;
   }
   // 경기 → 앱의 경기 탭에서 그 경기 상세

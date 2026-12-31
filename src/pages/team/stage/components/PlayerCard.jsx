@@ -1,17 +1,19 @@
 // 팀 메인의 선수 카드 한 장(220×310). 색은 응원 팀이 아니라 그 선수의 팀 색
 import { memo } from 'react';
 import { TEAMS } from '../data/teams.js';
+import { lightOf, lineOf } from '../lib/color.js';
 import { penSig } from '../state.js';
+import { CardLight } from './CardLight.jsx';
 import { HandName, MarkerText } from './Handwriting.jsx';
 import { PlayerPhoto } from './PlayerPhoto.jsx';
 import { MoreIcon } from './icons.jsx';
 
-/* 카드 아래의 흰 띠와 남색 띠 */
+/* 카드 아래의 팀 색 선(4px)과 남색 띠 */
 const Band = () => (
   <>
-    <i className="card-white" />
-    <svg className="card-navy" width="220" height="60" viewBox="0 0 220 60" aria-hidden="true">
-      <path d="M0 30L220 0V60H0V30Z" fill="#141824" />
+    <i className="card-line" />
+    <svg className="card-navy" width="220" height="48" viewBox="0 0 220 48" aria-hidden="true">
+      <path d="M0 30L220 0V48H0V30Z" fill="#141824" />
     </svg>
   </>
 );
@@ -19,9 +21,10 @@ const Band = () => (
 function Front({ player }) {
   return (
     <div className="player-card">
-      <i className="cbg" style={{ '--color': TEAMS[player.team].col }} />
+      <img className="cbg" src={`a/card_bg_${player.team.toLowerCase()}.webp`} alt="" />
+      <i className="card-shade" />
       <b className="card-name">{player.up}</b>
-      <PlayerPhoto file={player.file} width={304} className="card-photo" />
+      <PlayerPhoto file={player.file} width={340} className="card-photo" />
       <Band />
       <span className="card-pos">{player.pos}</span>
     </div>
@@ -50,14 +53,24 @@ function Back({ player, writing }) {
   );
 }
 
-export const PlayerCard = memo(function PlayerCard({ player, flipped }) {
+/* lit: 가운데에 온 카드 */
+export const PlayerCard = memo(function PlayerCard({ player, flipped, lit }) {
+  const team = TEAMS[player.team];
+  const cls = ['cf', flipped && 'on', lit && 'lit'];
   return (
-    <div className={flipped ? 'cf on' : 'cf'}>
+    <div
+      className={cls.filter(Boolean).join(' ')}
+      style={{ '--color': team.col, '--light': lightOf(team), '--line': lineOf(team) }}
+    >
       <div className="face">
-        <Front player={player} />
+        <CardLight>
+          <Front player={player} />
+        </CardLight>
       </div>
       <div className="face back">
-        <Back player={player} writing={flipped} />
+        <CardLight>
+          <Back player={player} writing={flipped} />
+        </CardLight>
       </div>
     </div>
   );
