@@ -7,18 +7,75 @@ import { phoneScale } from '../ui.js';
 import { NextArrow, PrevArrow } from './icons.jsx';
 import { press } from './press.js';
 
+/* 별 모양 반짝임의 색: 가운데는 희고 끝으로 갈수록 노을빛·푸른빛이 옅게 갈라짐 */
+const GlintInk = () => (
+  <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+    <radialGradient id="glint-ray">
+      <stop offset="0" stopColor="#fff" />
+      <stop offset="0.22" stopColor="#fffaf0" stopOpacity="0.85" />
+      <stop offset="0.5" stopColor="#ffe9c8" stopOpacity="0.45" />
+      <stop offset="0.74" stopColor="#b9d3ff" stopOpacity="0.24" />
+      <stop offset="1" stopColor="#8fb4ff" stopOpacity="0" />
+    </radialGradient>
+    <radialGradient id="glint-core">
+      <stop offset="0" stopColor="#fff" />
+      <stop offset="0.25" stopColor="#fff" stopOpacity="0.6" />
+      <stop offset="1" stopColor="#dfe9ff" stopOpacity="0" />
+    </radialGradient>
+  </svg>
+);
+/* 트로피의 밝은 점들이 차례로 한 번씩 반짝임 (12-30 확정값: 세기 30 · 크기 50 · 빠르기 50).
+   월즈·MSI는 금속이 밝아서 48로 올려야 LCK만큼 보임 (data/trophies.js의 shine) */
+const GLINT = { opacity: 0.3, width: 105, cycle: 11 }; // 진하기 · 가장 큰 별의 폭(px) · 모든 점이 한 번씩 반짝이는 시간(초)
+function Glints({ points, shine }) {
+  const { opacity, width, cycle } = { ...GLINT, ...shine };
+  return (
+    <div className="glints" style={{ opacity, '--cycle': `${cycle}s` }}>
+      {points.map(([x, y, size], i) => {
+        const wide = size * width;
+        return (
+          <svg
+            key={i}
+            viewBox="-50 -50 100 100"
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+              width: wide,
+              height: wide,
+              margin: -wide / 2,
+              animationDelay: `${(cycle * i) / points.length - 0.5}s`,
+            }}
+          >
+            <g transform="rotate(17)">
+              <ellipse rx="36" ry="1.5" fill="url(#glint-ray)" />
+              <ellipse rx="1.5" ry="50" fill="url(#glint-ray)" />
+            </g>
+            <circle r="14" fill="url(#glint-core)" />
+          </svg>
+        );
+      })}
+    </div>
+  );
+}
+
 /* 뒤에 흐린 대회 이름, 트로피 하나, 우승 연도 */
 function Cup({ team, index }) {
-  const { key, word, src, w, h, top } = TRO[index];
+  const { key, word, src, w, h, top, glints, shine } = TRO[index];
   const years = titlesOf(team)[key];
   return (
     <>
       <span className="tro-word">{word}</span>
-      <img
-        src={src}
-        alt=""
+      <div
+        className="tro-cup"
         style={{ left: (430 - w) / 2, top, width: w, height: h, opacity: years.length ? undefined : 0.35 }}
-      />
+      >
+        <img src={src} alt="" />
+        {/* 금속에 비친 빛줄기. 트로피 모양으로 오려서 그 위로만 지나감 */}
+        <div className="tro-light" style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }}>
+          <i />
+        </div>
+        {years.length ? <Glints points={glints} shine={shine} /> : null}
+      </div>
       <p className="tro-years">
         {years.length ? fmtYears(years).map((y) => <span key={y}>{y}</span>) : '아직 우승 기록이 없어요'}
       </p>
@@ -89,6 +146,7 @@ export function TrophyStage({ team }) {
       onPointerUp={release}
       onPointerCancel={release}
     >
+      <GlintInk />
       {leaving.map((o) => (
         <div
           key={o.turn}

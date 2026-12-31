@@ -1,7 +1,7 @@
 // 굿즈 상세: 사진 → 이름·가격 → 사이즈·마킹 → 상품 상세 정보 → 배송 정보 → 아래에 붙는 버튼
 //   gd 판매 중 · gde 배송 정보를 펼친 판매 중 · gds 품절 · gdu 발매 예정
 import { BuyButton, OptionPicker } from '../components/GoodsOptions.jsx';
-import { PhotoDots, PhotoSwiper } from '../components/PhotoSwiper.jsx';
+import { PhotoSwiper } from '../components/PhotoSwiper.jsx';
 import { ProductInfo } from '../components/ProductInfo.jsx';
 import { Shipping } from '../components/Shipping.jsx';
 import { AlarmIcon, FoldIcon } from '../components/icons.jsx';
@@ -51,17 +51,14 @@ function UpcomingPhoto({ team, name }) {
   const photo = UPCOMING[team].timg;
   if (photo.startsWith('up/')) return <Teaser team={team} />;
   return (
-    <>
-      <PhotoSwiper name={name}>
-        <div>
-          <Teaser team={team} />
-        </div>
-        <div className="light">
-          <img src={photo} alt={name} />
-        </div>
-      </PhotoSwiper>
-      <PhotoDots />
-    </>
+    <PhotoSwiper name={name}>
+      <div>
+        <Teaser team={team} />
+      </div>
+      <div className="light">
+        <img src={photo} alt={name} />
+      </div>
+    </PhotoSwiper>
   );
 }
 function ProductPhoto({ product, team }) {
@@ -76,11 +73,6 @@ function ProductPhoto({ product, team }) {
     <div className="product-photo light">
       <img src={product.src} alt={product.n} />
       {product.status === 'soldout' ? <b className="sold-out">SOLD OUT</b> : null}
-      <div className="still-dots" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <i key={i} />
-        ))}
-      </div>
     </div>
   );
 }

@@ -2,11 +2,11 @@
 //   팀 미선택에서 테마 카드를 넘기면 네 색 영상을 겹쳐 놓고 넘긴 만큼 섞음(영상의 움직임이 같아서 색만 바뀜)
 import { useLayoutEffect, useRef, useState } from 'react';
 import { TEAMS } from '../data/teams.js';
-import { NCARDS, NLOOP, PVC, PVK, PVT } from '../data/themeCards.jsx';
+import { NCARDS, PVC, PVK, PVT } from '../data/themeCards.jsx';
 import { RM } from '../lib/dom.js';
 import { ui } from '../ui.js';
 
-const fileOf = (k) => `a/${k === 'NONE' ? 'none' : TEAMS[k].logo}_hero_bg`;
+const fileOf = (k) => `a/${k === 'NONE' ? 'none' : TEAMS[k].logo}_hero`;
 const videos = {}; // 팀 → <video> ref
 const playing = new Map(); // 재생 중인 팀 → 진하기
 let mix = null; // 색 섞는 중의 상태 { now: 지금 비율, to: 목표 비율, raf }
@@ -63,15 +63,14 @@ function paint() {
 /* 카드 위치(소수). 5.3이면 5번 카드 색 70% + 6번 카드 색 30%가 목표. 실제 색은 목표를 0.2초쯤 늦게 따라가며 번지듯 바뀜 */
 export function mixTheme(position) {
   if (!mix) return;
-  const low = Math.max(0, Math.min(NLOOP.length - 1, Math.floor(position)));
-  const high = Math.min(NLOOP.length - 1, low + 1);
+  const low = Math.max(0, Math.floor(position));
   let f = position - low;
   f = f < 0.004 ? 0 : f > 0.996 ? 1 : f;
   f = f * f * (3 - 2 * f);
   mix.to = PVK.map(() => 0);
-  const at = (i) => PVK.indexOf(NCARDS[NLOOP[i]].team || 'NONE');
+  const at = (i) => PVK.indexOf(NCARDS[i % NCARDS.length].team || 'NONE');
   mix.to[at(low)] += 1 - f;
-  mix.to[at(high)] += f;
+  mix.to[at(low + 1)] += f;
   if (!mix.now) {
     mix.now = mix.to.slice();
     paint();

@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { tellView } from '../bridge.js';
 import { RM } from '../lib/dom.js';
 import { S } from '../state.js';
-import { setPhone, usePhone } from '../store.js';
+import { setPhone } from '../store.js';
 import { phoneScale } from '../ui.js';
 
 const WIDTH = 430;
@@ -58,16 +58,6 @@ export function PhotoSwiper({ name, children }) {
       onPointerCancel={release}
     >
       {children}
-    </div>
-  );
-}
-/* 사진 아래 점 두 개. 밝은 상품 사진에서는 어둡게 */
-export function PhotoDots() {
-  const photo = usePhone((p) => p.photo);
-  return (
-    <div className={photo ? 'ncdots photo-dots dark' : 'ncdots photo-dots'}>
-      <i className={photo ? '' : 'on'} />
-      <i className={photo ? 'on' : ''} />
     </div>
   );
 }

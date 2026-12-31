@@ -283,19 +283,21 @@ section > .btn {
   height: 286px;
   background: linear-gradient(180deg, rgba(12, 12, 12, 0) 0, rgba(12, 12, 12, 0.85) 75px, #0c0c0c 125px);
 }
-.hero-logo,
-.lck-logo {
+/* 상단바(108)와 카드 사이. 로고의 가운데는 (215, 199) */
+.hero-logo {
   position: absolute;
-  object-fit: contain;
+  left: 0;
+  right: 0;
+  top: 116px;
+  height: 166px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
-.hero-logo.white {
-  filter: brightness(0) invert(1);
-}
-.lck-logo {
-  left: 158.6px;
-  top: 159px;
-  width: 112.7px;
-  height: 80px;
+.hero-logo canvas {
+  transition: opacity 0.2s;
+  filter: drop-shadow(0 9px 6px rgba(0, 0, 0, 0.73))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--team) 13%, transparent));
 }
 
 /* ---- 섹션 탭: 스크롤하면 상단바(108) 아래에 붙음 ---- */
@@ -371,10 +373,86 @@ section > .btn {
 .face.back .player-card {
   background: #0c0c0c;
 }
+/* 카드 테두리를 도는 빛(한 바퀴 3초. 홈 하이라이트 카드는 2.6초). 색은 그 팀 색(--light)
+   테두리 모양으로 뚫은 틀(mask) 안에서 원뿔 그라데이션이 돎. 도는 것은 transform이라 화면을 다시 칠하지 않음 */
+.card-ring,
+.card-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.card-ring {
+  --band: 1px;
+  --rest: color-mix(in srgb, var(--light) 28%, transparent);
+  --side: color-mix(in srgb, var(--light) 80%, #fff);
+  --arc:
+    var(--rest) 0deg 236deg, var(--side) 268deg, color-mix(in srgb, var(--light) 20%, #fff) 286deg, var(--side) 304deg,
+    var(--rest) 330deg;
+  inset: calc(-1 * var(--band));
+  padding: var(--band);
+  border-radius: calc(var(--rule-card-radius) + var(--band));
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.6s;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.card-ring::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 420px;
+  height: 420px;
+  margin: -210px;
+  background: conic-gradient(var(--arc));
+}
+.card-glow {
+  filter: blur(8px);
+  opacity: 0.9; /* 번지는 빛의 세기 */
+}
+.card-glow .card-ring {
+  --band: 6px;
+  --arc: transparent 0deg 216deg, var(--light) 262deg 306deg, transparent 344deg;
+}
+.lit .card-ring {
+  opacity: 1;
+}
+.lit .card-ring::before {
+  animation: card-orbit 3s linear infinite;
+}
+@keyframes card-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit .card-ring::before {
+    animation: none;
+  }
+}
+/* 팀 미선택 테마 카드와 같은 바탕(피그마 2518:42987, 검정 30%)에 팀 색을 입힌 그림 */
 .player-card .cbg {
+  width: 100%;
+  height: 100%;
+  background: var(--color);
+}
+/* 사진 뒤의 은은한 어두움: 얼굴과 어깨 둘레를 감싸서 배경에 붙어 보이게. 이름과 카드 가장자리는 밝게 남김 */
+.card-shade {
+  position: absolute;
+  inset: 0;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.35) 100%),
-    var(--color);
+    radial-gradient(
+      ellipse 128px 138px at 50% 48%,
+      rgba(0, 0, 0, 0.26) 28%,
+      rgba(0, 0, 0, 0.19) 50%,
+      rgba(0, 0, 0, 0.09) 72%,
+      rgba(0, 0, 0, 0.025) 89%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.21) 90%);
+  clip-path: polygon(0 0, 100% 0, 100% 260px, 0 290px);
 }
 .card-name {
   position: absolute;
@@ -386,26 +464,28 @@ section > .btn {
     Pretendard,
     sans-serif;
   letter-spacing: 0;
+  color: #f5f5f5;
 }
-/* 사진은 흰 사선까지만 보임 */
+/* 사진은 사선까지만 보임 */
 .card-photo {
-  left: -42px;
-  top: 45.5px;
-  clip-path: polygon(-60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) 186.59px, -60px 244.41px);
+  left: -60px;
+  top: 31.5px;
+  clip-path: polygon(-60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) 212.14px, -60px 274.86px);
 }
-.card-white {
+/* 팀 색에 검정 50%를 더한 4px 선(색은 lib/color.js lineOf). 남색 띠의 위쪽 변에 붙음 */
+.card-line {
   position: absolute;
   left: 0;
-  top: 240px;
+  top: 258px;
   width: 220px;
-  height: 46px;
-  background: #fff;
-  clip-path: polygon(0 30px, 100% 0, 100% 13px, 0 43px);
+  height: 34.5px;
+  background: var(--line);
+  clip-path: polygon(0 30px, 100% 0, 100% 4.5px, 0 34.5px);
 }
 .card-navy {
   position: absolute;
   left: 0;
-  top: 250px;
+  top: 262px;
 }
 .card-pos {
   position: absolute;
@@ -423,7 +503,7 @@ section > .btn {
   font-weight: 600;
   line-height: normal;
   letter-spacing: 0;
-  color: #6f6f6f;
+  color: #f5f5f5;
 }
 .card-more {
   position: absolute;
@@ -474,9 +554,80 @@ section > .btn {
   inset: 0;
   pointer-events: none;
 }
-.tro-set img {
+.tro-cup {
   position: absolute;
+  isolation: isolate;
+}
+.tro-cup img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+}
+/* 트로피에 비친 빛: 위 3D 로고의 빛처럼 천천히 좌우로 오감. 어두운 틈은 그대로 두고 금속만 밝아지게 섞음 */
+.tro-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mix-blend-mode: overlay;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.tro-light i {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    108deg,
+    transparent 22%,
+    rgba(255, 255, 255, 0.08) 32%,
+    rgba(255, 255, 255, 0.3) 42%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.3) 58%,
+    rgba(255, 255, 255, 0.08) 68%,
+    transparent 78%
+  );
+  animation: trophy-light 8s ease-in-out infinite alternate;
+}
+/* 트로피의 별 반짝임 */
+.glints {
+  position: absolute;
+  inset: 0;
+}
+.glints svg {
+  position: absolute;
+  overflow: visible;
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: trophy-glint var(--cycle) ease-in-out infinite;
+}
+@keyframes trophy-glint {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-7deg);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(7deg);
+  }
+}
+@keyframes trophy-light {
+  from {
+    transform: translateX(-34%);
+  }
+  to {
+    transform: translateX(30%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tro-light i,
+  .glints svg {
+    animation: none;
+  }
 }
 .tro-word {
   position: absolute;
@@ -791,30 +942,6 @@ section > .btn {
   font-weight: 600;
   line-height: 39px;
 }
-.still-dots,
-.photo-dots {
-  position: absolute;
-  top: 404px;
-}
-.still-dots {
-  left: 182px;
-  display: flex;
-  gap: 6px;
-}
-.still-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(12, 12, 12, 0.3);
-}
-.still-dots i:first-child {
-  width: 18px;
-  background: rgba(12, 12, 12, 0.5);
-}
-.photo-dots {
-  left: 200px;
-  width: 30px;
-}
 .photo-swiper {
   position: absolute;
   inset: 0;
@@ -950,6 +1077,23 @@ section > .btn {
   width: 430px;
   height: 510px;
   overflow: hidden;
+}
+/* 사진 뒤의 그림자: 머리 뒤를 넓게 눌러 배경 영상을 가라앉히고, 몸 윤곽을 따라 한 겹 더 */
+.player-hero-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 250px 270px at 211px 300px,
+    rgba(6, 6, 8, 0.82) 0,
+    rgba(6, 6, 8, 0.76) 35%,
+    rgba(6, 6, 8, 0.45) 62%,
+    rgba(6, 6, 8, 0.14) 85%,
+    rgba(6, 6, 8, 0) 100%
+  );
+}
+.player-hero-photo img {
+  filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.6));
 }
 .player-hero::before {
   content: '';

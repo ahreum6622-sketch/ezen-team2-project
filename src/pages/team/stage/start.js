@@ -1,5 +1,6 @@
 // 처음 열 때: 데이터 받기 → 앱이 알려준 응원팀·화면으로 첫 화면 그리기
 import { query, readSpot, setFav, startBridge } from './bridge.js';
+import { loadAllLogos } from './lib/logo3d.js';
 import { loadList, preTeam } from './lib/preload.js';
 import { goodsKey, teamGoods } from './data/goods.js';
 import { isScreen } from './data/screens.js';
@@ -45,7 +46,7 @@ export async function start() {
   if (document.fonts) await document.fonts.ready.catch(() => {});
   render(first, spot ? spot.y : 0);
   startBridge();
-  // 한가할 때 다음 화면 이미지를 미리 준비
+  // 한가할 때 다음 화면 이미지와 3D 로고를 미리 준비
   idle(
     () =>
       load('pre.json')
@@ -56,4 +57,5 @@ export async function start() {
         .catch(() => {}),
     500,
   );
+  idle(loadAllLogos, 800);
 }
