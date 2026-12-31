@@ -6,7 +6,7 @@ import { NCARDS, ncId } from './data/themeCards.jsx';
 import { firstTrophy } from './data/trophies.js';
 import { preTeam } from './lib/preload.js';
 import { FV, G, S, isLive, mine } from './state.js';
-import { setOptions, setScreen, setTrophy } from './store.js';
+import { getPhone, setOptions, setScreen, setTrophy } from './store.js';
 import { tellView } from './bridge.js';
 import { applyTheme } from './theme.js';
 import { scrollTop } from './ui.js';
@@ -60,7 +60,7 @@ export function render(key, top = 0) {
       product: isGoods(key) ? productOf(key) : null,
       // 뒤에 깔리는 배경 영상의 색을 정하는 팀. 굿즈 상세에는 없음
       heroTeam: isGoods(key) ? null : FV(),
-      pin: pinOf(key) && pinOf(key) + 108 - (106 * 430) / document.documentElement.clientWidth, // 탭이 상단바 아래에 붙는 위치
+      pin: pinOf(key, getPhone().scale),
       startAt: top,
     });
   });

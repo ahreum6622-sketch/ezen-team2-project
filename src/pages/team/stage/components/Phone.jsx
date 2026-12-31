@@ -4,11 +4,9 @@ import { isGoods, isHome } from '../data/screens.js';
 import { usePhoneInput } from '../hooks/usePhoneInput.js';
 import { viewOf } from '../screens/index.js';
 import { syncScroll } from '../scrollSync.js';
-import { S } from '../state.js';
 import { usePhone, useScreen } from '../store.js';
 import { ui } from '../ui.js';
 import { HeroBackground } from './HeroBackground.jsx';
-import { FollowingFold } from './ProductInfo.jsx';
 import { Toast } from './Toast.jsx';
 
 function PageContent({ screen }) {
@@ -19,18 +17,6 @@ function PageContent({ screen }) {
     syncScroll();
   }, []);
   return <View screen={screen} />;
-}
-
-function FixedContent({ screen }) {
-  const following = usePhone((p) => p.fold);
-  const { product } = screen;
-  const longImage = product && S.gx === product.n && S.gi === product.n && product.info && product.info.im;
-  return (
-    <>
-      <div className="fixtop" aria-hidden="true" />
-      {longImage ? <FollowingFold on={following} /> : null}
-    </>
-  );
 }
 
 /* 화면이 바뀔 때마다 내용은 새로 만들고(카드·글씨가 이전 상태를 끌고 오지 않게) 배경 영상은 이어서 씀 */
@@ -51,7 +37,7 @@ function Page() {
         </div>
       </div>
       <div className="layer" id="fixed" ref={ui.fixed}>
-        {screen ? <FixedContent key={screen.n} screen={screen} /> : null}
+        {screen ? <div className="fixtop" aria-hidden="true" /> : null}
       </div>
     </>
   );

@@ -903,7 +903,9 @@ section > .btn {
 
 /* ---- 굿즈 상세 ---- */
 .goods-detail {
-  padding: 52px 0 109px;
+  display: flex;
+  flex-direction: column;
+  min-height: inherit;
 }
 .goods-detail .sections {
   gap: 40px;
@@ -1055,14 +1057,24 @@ section > .btn {
   padding-top: 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
-/* 하단바 위 16에 붙어 있다가 화면 끝에서 제자리에 놓임 */
-.sticky-button {
+/* 구매는 본문 끝에, 이미지 접기와 알림은 스크롤 중에도 하단바(68px) 위 40px에 배치 */
+.goods-action {
+  margin-top: auto;
+  padding: 24px 20px calc((68px + 40px + env(safe-area-inset-bottom, 0px)) / var(--z, 1));
+}
+.goods-action.sticky-button {
   position: sticky;
-  bottom: 85px;
+  bottom: 0;
   z-index: 3;
-  height: 88px;
-  padding: 24px 20px 0;
-  background: linear-gradient(rgba(12, 12, 12, 0), #0c0c0c 24px);
+  background: linear-gradient(transparent, #0c0c0c 24px);
+}
+.goods-action:has(> .image-fold-button) {
+  background: transparent;
+  pointer-events: none;
+}
+.goods-action > .image-fold-button {
+  background: #1f1f1f;
+  pointer-events: auto;
 }
 
 /* ---- 선수 상세 ---- */

@@ -1,27 +1,17 @@
 // 굿즈 상세 > 상품 상세 정보: 공식 스토어에서 확인한 값(data/goods.js의 GINFO)
 import { GI_PRE, UPCOMING } from '../data/goods.js';
 import { rich } from '../lib/jsx.jsx';
-import { ui } from '../ui.js';
 import { ThinDownIcon, ThinNextIcon, ThinUpIcon } from './icons.jsx';
 import { press } from './press.js';
 
 const SCALE = 430 / 1000; // 원본 폭 1000 → 화면 폭 430
 
-const FoldLabel = () => (
+export const FoldLabel = () => (
   <>
     상세 이미지 접기
     <ThinUpIcon />
   </>
 );
-/* 상세 이미지를 보는 동안 하단바 위에 따라오는 '접기' 버튼 */
-export function FollowingFold({ on }) {
-  return (
-    <div className={on ? 'gif29 on' : 'gif29'} {...press('gi')} tabIndex={on ? 0 : -1}>
-      <FoldLabel />
-    </div>
-  );
-}
-
 /* 이어 붙인 상세 이미지. 접혀 있으면 윗부분만 */
 function DetailImages({ name, images: [id, heights], full }) {
   const parts = [];
@@ -35,7 +25,6 @@ function DetailImages({ name, images: [id, heights], full }) {
   return (
     <>
       <div
-        ref={ui.foldImage}
         className={full ? 'im' : 'im sm'}
         style={{ height: full ? Math.round(end * SCALE) : GI_PRE }}
       >
@@ -52,16 +41,10 @@ function DetailImages({ name, images: [id, heights], full }) {
           ) : null,
         )}
       </div>
-      <div ref={ui.foldMore} className="mo" {...press('gi')}>
-        {full ? (
-          <FoldLabel />
-        ) : (
-          <>
-            상세 이미지 더보기
-            <ThinDownIcon />
-          </>
-        )}
-      </div>
+      {!full && <div className="mo" {...press('gi')}>
+        상세 이미지 더보기
+        <ThinDownIcon />
+      </div>}
     </>
   );
 }

@@ -281,3 +281,10 @@ export const RK29 = {
   DRX: ['s_drx', 18, 18, '키움 DRX'],
   DNS: ['c_dns', 13, 24, 'DN 수퍼스'],
 };
+
+/* 상대 팀 이름(기록에 적힌 줄임말) → 팀 코드 */
+const ALIAS = { 한진: 'BRO', 브리온: 'BRO', 농심: 'NS', BNK: 'BFX', DN: 'DNS', 디플러스: 'DK', 피어엑스: 'BFX' };
+export const teamCode = (name) =>
+  TEAMS[name]
+    ? name
+    : ALIAS[name] || TEAM_ORDER.find((k) => [TEAMS[k].ko, TEAMS[k].code, TEAMS[k].store].includes(name));

@@ -2,7 +2,7 @@
 //   gd 판매 중 · gde 배송 정보를 펼친 판매 중 · gds 품절 · gdu 발매 예정
 import { BuyButton, OptionPicker } from '../components/GoodsOptions.jsx';
 import { PhotoSwiper } from '../components/PhotoSwiper.jsx';
-import { ProductInfo } from '../components/ProductInfo.jsx';
+import { FoldLabel, ProductInfo } from '../components/ProductInfo.jsx';
 import { Shipping } from '../components/Shipping.jsx';
 import { AlarmIcon, FoldIcon } from '../components/icons.jsx';
 import { press } from '../components/press.js';
@@ -108,6 +108,7 @@ export function GoodsDetail({ screen }) {
   const { key, team, product } = screen;
   const sale = product.status === 'sale';
   const infoOpen = S.gx === product.n;
+  const full = infoOpen && S.gi === product.n && !!product.info?.im;
   const shipOpen = sale ? key === 'gde' : S.gs === product.n;
   return (
     <div className="screen goods-detail">
@@ -124,7 +125,7 @@ export function GoodsDetail({ screen }) {
         <div>
           <section ref={ui.productInfo} className="fold">
             <FoldTitle title="상품 상세 정보" open={infoOpen} go="gx" />
-            {infoOpen ? <ProductInfo product={product} team={team} full={S.gi === product.n} /> : null}
+            {infoOpen ? <ProductInfo product={product} team={team} full={full} /> : null}
           </section>
           <section className="fold">
             <FoldTitle title="배송 정보" open={shipOpen} go={sale ? (shipOpen ? 'gd' : 'gde') : 'gs'} />
@@ -132,8 +133,14 @@ export function GoodsDetail({ screen }) {
           </section>
         </div>
       </div>
-      <div className="sticky-button">
-        {sale ? <BuyButton product={product} /> : <AlertButton product={product} team={team} />}
+      <div className={full || !sale ? 'goods-action sticky-button' : 'goods-action'}>
+        {full ? (
+          <div className="btn image-fold-button" {...press('gi')}><FoldLabel /></div>
+        ) : sale ? (
+          <BuyButton product={product} />
+        ) : (
+          <AlertButton product={product} team={team} />
+        )}
       </div>
     </div>
   );
