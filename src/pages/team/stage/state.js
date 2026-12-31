@@ -25,6 +25,7 @@ export const mine = () => (S.fav === 'NONE' ? S.look || 'NONE' : S.fav);
 /* 지금 화면의 색을 정하는 팀. 팀 메인은 응원 팀(미선택이면 미리 보는 팀이나 기본 테마), 나머지는 보고 있는 팀
    마이페이지에서 팀 테마를 껐으면(themeOff) 어디서나 기본색 */
 export const FV = () => {
+  if (G.cur === 'tg' && S.exit === 'tg' && S.leagueGoods) return 'NONE';
   if (S.themeOff && S.fav !== 'NONE') return 'NONE';
   if (G.cur && !isHome(G.cur)) return S.team;
   return mine() === 'NONE' && S.pv ? S.pv : mine();

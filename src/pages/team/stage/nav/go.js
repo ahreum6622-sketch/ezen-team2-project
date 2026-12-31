@@ -17,6 +17,7 @@ export function nav(key, restore) {
   render(key, restore && SCR[key] != null ? SCR[key] : 0);
 }
 export function parentOf(k) {
+  if (S.exit === 'tg' && isGoods(k)) return 'tg';
   if (S.exit) return 'exit';
   if (isHome(k)) return null;
   if (isTeamTab(k)) return S.tv ? 'tv' : 'tm';
@@ -137,7 +138,10 @@ export function go(t, ev, el) {
     return;
   }
   if (t.startsWith('g:')) {
-    const g = teamGoods()[+t.slice(2)];
+    const mixed = G.cur === 'tg' && S.exit === 'tg' && S.leagueGoods;
+    const g = (mixed || teamGoods())[+t.slice(2)];
+    if (!g) return;
+    if (mixed) S.team = g.team;
     if (!isGoods(G.cur)) S.gFrom = G.cur === 'tmb' ? 'tm' : G.cur;
     S.goods = g;
     nav(goodsKey(g));

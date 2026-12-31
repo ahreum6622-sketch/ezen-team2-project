@@ -40,7 +40,7 @@ export function PlayerMatches({ player }) {
   const matches = recentMatches(team);
   const wins = matches.filter((m) => m.win).length;
   return (
-    <Section title={matches.length === 5 ? '최근 5경기' : '최근 경기'}>
+    <Section title="최근 경기">
       <div className="rc27">
         <div className="hd">
           <SmallLogo team={team} />

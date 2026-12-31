@@ -2,7 +2,7 @@
 import { query, readSpot, setFav, startBridge } from './bridge.js';
 import { loadAllLogos } from './lib/logo3d.js';
 import { loadList, preTeam } from './lib/preload.js';
-import { goodsKey, teamGoods } from './data/goods.js';
+import { goodsKey, homeGoods, leagueGoods, teamGoods } from './data/goods.js';
 import { isScreen } from './data/screens.js';
 import { TEAMS } from './data/teams.js';
 import { idle } from './lib/dom.js';
@@ -25,13 +25,24 @@ export async function start() {
 
   setFav(query.get('fav'));
   const spot = readSpot();
-  // 알림에서 바로 연 상세(key)는 뒤로 가면 알림으로 돌아감
-  if (!spot && query.get('key')) {
+  // 홈에서 연 상품 목록은 응원팀을 유지하고, 알림은 지정한 T1 상세를 연다.
+  let first = spot ? spot.key : isScreen(query.get('key')) ? query.get('key') : 'tm';
+  if (!spot && first === 'tg') {
+    const item = homeGoods(query.get('item'));
+    if (item) {
+      S.team = item.team;
+      S.goods = item;
+      S.exit = 1;
+      first = goodsKey(item);
+    } else {
+      S.exit = 'tg';
+      if (S.fav === 'NONE') S.leagueGoods = leagueGoods();
+    }
+  } else if (!spot && query.get('key')) {
     S.exit = 1;
     S.team = 'T1'; // 굿즈 알림은 T1 상품
     S.goods = teamGoods().find((g) => goodsKey(g) === query.get('key')) || null;
   }
-  let first = spot ? spot.key : isScreen(query.get('key')) ? query.get('key') : 'tm';
   // 경기 순위에서 넘어온 팀은 응원팀과 별도로 표시한다.
   const team = query.get('team')?.toUpperCase();
   if (!spot && Object.hasOwn(TEAMS, team)) {

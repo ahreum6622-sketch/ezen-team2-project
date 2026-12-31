@@ -96,7 +96,7 @@ function SizeTable({ table: [columns, ...rows] }) {
 export function ProductInfo({ product, team, full }) {
   const { info, store, url, n } = product;
   if (!info) {
-    const { date } = UPCOMING[team];
+    const date = product.status === 'upcoming' && UPCOMING[team].date;
     return (
       <div className="gi28">
         <Rows rows={[...(date ? [['발매일', date]] : []), ['판매', store]]} />

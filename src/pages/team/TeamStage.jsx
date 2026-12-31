@@ -9,14 +9,15 @@ const GOODS = { '/goods/t1-jersey-2027': 'gdu', '/goods/t1-keyring': 'gds' }
 function target({ pathname, search }) {
   if (GOODS[pathname]) return { key: GOODS[pathname], deep: true }
   const params = new URLSearchParams(search)
+  if (pathname === '/team/goods') return { key: 'tg', item: params.get('item') || '', deep: true }
   const team = params.get('team')
   return team ? { team, player: params.get('player') || '', deep: true } : {}
 }
 
 export default function TeamStage() {
   const { t } = useApp()
-  const { search } = useLocation()
+  const { pathname, search } = useLocation()
   // 순위에서 연 팀/선수와 일반 팀 탭 사이를 오갈 때만 프레임을 새로 연다.
-  const entry = new URLSearchParams(search).has('team') ? search : 'team'
+  const entry = pathname === '/team/goods' || new URLSearchParams(search).has('team') ? pathname + search : 'team'
   return <StageFrame key={entry} page="team-stage.html" title={t('tab.team')} target={target} />
 }
