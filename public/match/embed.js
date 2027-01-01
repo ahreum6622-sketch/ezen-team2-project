@@ -43,6 +43,30 @@
     P.to('/watch?tab=highlight')
   }, true)
 
+  // 순위의 응원팀 선수 줄: 컴퓨터에서는 마우스로 끌어서 옆으로 넘겨요 (휴대폰은 그냥 밀면 돼요)
+  let drag = null
+  let dragged = false
+  document.addEventListener('pointerdown', (e) => {
+    const row = e.pointerType === 'mouse' && e.target.closest('.teampoints')
+    dragged = false
+    drag = row ? { row, x: e.clientX, left: row.scrollLeft } : null
+  })
+  addEventListener('pointermove', (e) => {
+    if (!drag || !e.buttons) return
+    const dx = e.clientX - drag.x
+    if (Math.abs(dx) > 4) { dragged = true; drag.row.classList.add('drag') }
+    if (dragged) drag.row.scrollLeft = drag.left - dx / (drag.row.getBoundingClientRect().width / drag.row.offsetWidth)
+  })
+  addEventListener('pointerup', () => { drag?.row.classList.remove('drag'); drag = null })
+  // 끌고 나서 손을 뗀 것은 누른 것으로 치지 않아요
+  document.addEventListener('click', (e) => { if (dragged && e.target.closest('.teampoints')) e.stopPropagation(); dragged = false }, true)
+
+  // 팀 순위의 득실: 플러스는 빼고 숫자만, 마이너스는 그대로 (팀 탭의 LCK 순위와 같게)
+  new MutationObserver(() => document.querySelectorAll('.teamrank td:nth-child(6)').forEach((td) => {
+    const text = td.firstChild
+    if (text?.data?.startsWith('+')) text.data = text.data.slice(1)
+  })).observe(document.documentElement, { childList: true, subtree: true })
+
   // 경기 결과 막대: 마지막 줄까지 화면에 보이면 차오르기 시작해요 (모양은 embed.css 의 gauge)
   const seen = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return

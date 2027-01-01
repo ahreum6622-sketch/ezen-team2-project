@@ -4,6 +4,7 @@ import { Standings } from '../components/Standings.jsx';
 import { TeamGoods } from '../components/GoodsCards.jsx';
 import { HeroLogo } from '../components/TeamLogo.jsx';
 import { ThemeCards } from '../components/ThemeCards.jsx';
+import '../styles/team-main.css';
 
 export function ThemePicker({ screen }) {
   const { team } = screen;
@@ -14,7 +15,7 @@ export function ThemePicker({ screen }) {
       <div className="sections">
         <NextMatch team={team} />
         <Standings />
-        <TeamGoods team={team} />
+        <TeamGoods team={team} arrow />
       </div>
     </div>
   );

@@ -1,12 +1,13 @@
 // 굿즈 카드: 팀 메인의 가로 줄(GoodsRow)과 굿즈 메인의 두 줄 타일(GoodsTile)
 import { UPCOMING, teamGoods } from '../data/goods.js';
 import { Section } from './Section.jsx';
+import { NextArrow } from './icons.jsx';
 import { press } from './press.js';
 
 const BACK = ['#fff', '#f7f5f6']; // 사진 뒤 바탕: 자리마다 번갈아
 const cover = (src) => src.startsWith('up/'); // 어두운 티저 그림은 꽉 채움
 
-function GoodsRow({ goods, index }) {
+function GoodsRow({ goods, index, arrow }) {
   const { thumb } = goods;
   return (
     <div className="goods-row" {...press('g:' + index)}>
@@ -25,18 +26,19 @@ function GoodsRow({ goods, index }) {
         <b>{goods.n}</b>
         <span>{goods.p}</span>
       </p>
+      {arrow ? <NextArrow /> : null}
     </div>
   );
 }
-/* 팀 메인 맨 아래의 굿즈 두 개 */
-export function TeamGoods({ team }) {
+/* 맨 아래의 굿즈 두 개. arrow: 줄 오른쪽 화살표(팀 메인 · 미선택) */
+export function TeamGoods({ team, arrow }) {
   return (
     <Section title="팀 굿즈" more="tg">
       <div className="goods-rows">
         {teamGoods(team)
           .slice(0, 2)
           .map((goods, i) => (
-            <GoodsRow key={i} goods={goods} index={i} />
+            <GoodsRow key={i} goods={goods} index={i} arrow={arrow} />
           ))}
       </div>
     </Section>

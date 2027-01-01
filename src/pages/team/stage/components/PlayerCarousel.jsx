@@ -33,7 +33,7 @@ export function PlayerCarousel({ team, startFlipped }) {
   };
   return (
     <>
-      <div className="car" id="car" style={{ top: 282 }}>
+      <div className="car" id="car" style={{ top: 222 }}>
         <div
           {...car.props}
           id="track"
@@ -52,7 +52,7 @@ export function PlayerCarousel({ team, startFlipped }) {
           ))}
         </div>
       </div>
-      <div className="dots" id="dots" style={{ top: 636 }}>
+      <div className="dots" id="dots" style={{ top: 572 }}>
         {players.map((p) => (
           <i key={p.nick} className={p.i === car.current ? 'on' : ''} />
         ))}

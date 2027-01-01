@@ -6,7 +6,7 @@
 .onb-fit button { letter-spacing: inherit; }
 
 /* ── 공통: 상단바 · 진행 바 · 제목 · 하단 버튼 ── */
-.onb, .onb-splash { --point: #7246e8; --ok: #27ae36; --bad: #ff5a6a; color: #f5f5f5; background: #0c0c0c; letter-spacing: -.02em; }
+.onb, .onb-splash { --point: #7246e8; --bad: #ff5a6a; color: #f5f5f5; background: #0c0c0c; letter-spacing: -.02em; }
 .onb { height: 100%; display: flex; flex-direction: column; padding: var(--status, 0px) 20px 34px; font-size: 14px; line-height: 1.5; }
 .onb:has(.onb-led) { overflow-y: auto; } /* 아주 낮은 화면에서는 다음 버튼까지 스크롤 */
 .onb-head { flex: none; height: 56px; display: flex; align-items: center; justify-content: space-between; }
@@ -44,35 +44,36 @@
 @keyframes onb-up { from { opacity: 0; transform: translateY(16px); } }
 
 /* ── ② 언어 · 지역 ── */
-.onb-led { height: 130px; margin-top: 24px; background: radial-gradient(55% 70% at 50% 50%, #7246e82e, transparent 75%); }
+.onb-led { height: 130px; margin-top: var(--rule-title-gap); background: radial-gradient(55% 70% at 50% 50%, #7246e82e, transparent 75%); }
 .onb-led canvas { display: block; width: 100%; height: 100%; }
-.onb-langs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 48px; margin-top: 16px; padding: 3px; border: 1px solid #ffffff1f; border-radius: 4px; background: #ffffff14; }
+.onb-langs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 44px; margin-top: 16px; padding: 2px; border: 1px solid #ffffff1f; border-radius: 4px; background: #ffffff14; }
 .onb-langs button { border-radius: 2px; font-weight: 500; color: #9f9f9f; transition: background-color .2s, color .2s; }
 .onb-langs [aria-selected='true'] { background: var(--point); color: #f5f5f5; }
-.onb-step h2 { margin: 24px 0 0; font-size: 16px; font-weight: 500; line-height: 24px; color: #9f9f9f; }
-.onb-regions { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 12px; }
-.onb-regions button { height: 48px; padding: 0 15px; display: flex; align-items: center; gap: 8px; border: 1px solid #ffffff1f; border-radius: 4px; background: #ffffff14; font-weight: 500; transition: border-color .2s; animation: onb-in .35s both; }
-.onb-regions .on { border-color: var(--point); }
+.onb-step h2 { margin: 24px 0 0; font-size: var(--rule-min); font-weight: 400; line-height: 16px; color: var(--rule-sub); }
+.onb-regions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
+.onb-regions button { height: var(--rule-row); padding: 0 var(--rule-card-pad); display: flex; align-items: center; gap: 16px; border: 1px solid #ffffff1f; border-radius: var(--rule-card-radius); background: #ffffff14; font-size: 16px; font-weight: 500; transition: border-color .2s, background-color .2s, box-shadow .2s; animation: onb-in .35s both; }
+.onb-regions .on { border-color: var(--point); box-shadow: inset 0 0 0 1px var(--point); background: color-mix(in srgb, var(--point) 24%, #0c0c0c); }
 .onb-regions img { width: 28px; height: 21px; border-radius: 4px; object-fit: cover; }
-.onb-regions small { font-size: 12px; font-weight: 400; color: #9f9f9f; }
+.onb-regions small { margin-left: auto; font-size: var(--rule-min); font-weight: 400; color: var(--rule-sub); }
 
 /* ── ③ 닉네임 ── */
 .onb-field { position: relative; margin-top: 40px; }
-.onb-field input { display: block; width: 100%; height: 48px; padding: 0 56px 0 15px; border: 1px solid #ffffff1f; border-radius: 4px; outline: none; background: #ffffff14; font-size: 16px; letter-spacing: inherit; transition: border-color .2s; }
+.onb-field input { display: block; width: 100%; height: 48px; padding: 0 88px 0 15px; border: 1px solid #ffffff1f; border-radius: 4px; outline: none; background: #ffffff14; font-size: 16px; letter-spacing: inherit; transition: border-color .2s, box-shadow .2s; }
 .onb-field input::placeholder { color: #9f9f9f; opacity: 1; }
 .onb-field input:focus { border-color: #ffffff59; }
-.onb-field input.ok { border-color: var(--ok); }
+.onb-field input.ok { border-color: var(--point); box-shadow: inset 0 0 0 1px var(--point); }
 .onb-field input.bad { border-color: var(--bad); }
+.onb-count { position: absolute; right: 53px; top: 0; font-size: var(--rule-min); line-height: 48px; color: var(--rule-sub); pointer-events: none; }
 .onb-field button { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: grid; place-items: center; }
 .onb-field .roll img { animation: onb-roll .4s; }
 @keyframes onb-roll { from { transform: rotate(-360deg); } }
-.onb-msg { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: #9f9f9f; }
-.onb-msg.ok { color: var(--ok); }
+.onb-msg { margin: 12px 0 0; font-size: 12px; line-height: 16px; color: #9f9f9f; }
+.onb-msg.ok { color: var(--point); }
 .onb-msg.bad, .onb-msg.taken { color: var(--bad); }
-.onb-rules { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #9f9f9f; }
-.onb-rules li { height: 24px; display: flex; align-items: center; gap: 8px; }
+.onb-rules { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; font-size: var(--rule-min); color: var(--rule-sub); }
+.onb-rules li { height: 20px; display: flex; align-items: center; gap: 4px; }
 .onb-rules svg { transition: color .2s; }
-.onb-rules .on svg { color: var(--ok); }
+.onb-rules .on svg { color: var(--point); }
 
 /* ── ④ 응원팀: 천은 캔버스가 그리고, 봉 끝은 그 위에 얹는다 ── */
 .onb-hall { position: relative; height: 369px; margin: 40px -20px 0; }
