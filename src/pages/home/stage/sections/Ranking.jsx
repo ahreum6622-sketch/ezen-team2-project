@@ -28,7 +28,7 @@ export default function Ranking() {
   const { fav: team, guide, scrollRef, rankingRef, scrollToSection } = usePenta();
   const [index, setIndex] = useState(TEAMS[team].rank); // -1이면 LCK 로고
   const [open, setOpen] = useState(false);
-  const [noWebGL, setNoWebGL] = useState(false); // 입체 로고를 그릴 수 없는 기기에서만 평평한 로고
+  const [noWebGL, setNoWebGL] = useState(false); // 입체 로고를 그릴 수 없는 기기이거나 그래픽이 잠시 끊겼을 때만 평평한 로고
   const [logoReady, setLogoReady] = useState(false); // 첫 로고가 그려졌는지. 그 뒤로는 새 로고가 준비될 때까지 이전 로고를 그대로 둠
   const stageRef = useRef(null);
   const cardRef = useRef(null);
@@ -45,7 +45,13 @@ export default function Ranking() {
 
   // 카드 로고 그리기
   useEffect(() => {
-    logoRef.current ??= createLogoCard(canvasRef.current);
+    logoRef.current ??= createLogoCard(canvasRef.current, {
+      onLost: () => setNoWebGL(true),
+      onBack: () => {
+        setNoWebGL(false);
+        setLogoReady(true);
+      },
+    });
     if (!logoRef.current) setNoWebGL(true);
     const target = selected ? { ...selected, image: logoOf(selected) } : LCK;
     logoRef.current?.setLogo(target).then((ok) => {
@@ -147,7 +153,7 @@ export default function Ranking() {
               className={css.logo}
               width="960"
               height="528"
-              style={{ opacity: logoReady ? 1 : 0, transition: 'opacity .2s' }}
+              style={{ opacity: logoReady && !noWebGL ? 1 : 0, transition: 'opacity .2s' }}
             />
             <div className={selected ? css.score : `${css.score} ${css.noRank}`}>
               <strong className={css.holo}>{selected ? index + 1 : <span aria-hidden="true">0</span>}</strong>
