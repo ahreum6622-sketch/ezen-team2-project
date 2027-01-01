@@ -8,23 +8,23 @@ import { TitleCounts } from '../components/TitleCounts.jsx';
 import { Transfers } from '../components/Transfers.jsx';
 import { TrophyStage } from '../components/TrophyStage.jsx';
 import { titlesOf } from '../data/trophies.js';
+import '../styles/team-main.css';
 
 export function TeamMain({ screen }) {
   const { team, key } = screen;
-  const titles = titlesOf(team);
-  const won = Object.values(titles).some((years) => years.length);
   return (
     <div className="screen team-main">
       <HeroLogo team={team} />
       <PlayerCarousel team={team} startFlipped={key === 'tmb'} />
       <div className="sections">
         <div>
-          {/* 우승이 한 번도 없는 팀은 0이 세 개 늘어서지 않게 숫자 줄을 뺌 */}
-          <Section title="팀 커리어">{won ? <TitleCounts titles={titles} /> : null}</Section>
-          <TrophyStage team={team} />
+          <Section title="팀 커리어">
+            <TitleCounts titles={titlesOf(team)} />
+          </Section>
+          <TrophyStage team={team} zoom={1.653} />
         </div>
         <Transfers team={team} />
-        <TeamGoods team={team} />
+        <TeamGoods team={team} arrow />
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ export const TRO = [
     key: 'lck',
     word: 'LCK',
     src: 'a/tro_lck_refl2.webp',
+    big: 'a/tro_lck_big.webp', // 크게 보일 때 쓰는 선명한 그림 (2배)
     w: 143.5,
     h: 226,
     top: 63.5,
@@ -23,6 +24,7 @@ export const TRO = [
     key: 'worlds',
     word: 'WORLDS',
     src: 'a/tro_worlds_refl3.webp',
+    big: 'a/tro_worlds_big.webp', // 크게 보일 때 쓰는 선명한 그림 (2배)
     w: 150,
     h: 259,
     top: 30,
@@ -41,6 +43,7 @@ export const TRO = [
     key: 'msi',
     word: 'MSI',
     src: 'a/tro_msi_refl2.webp',
+    big: 'a/tro_msi_big.webp', // 크게 보일 때 쓰는 선명한 그림 (2배)
     w: 109,
     h: 242,
     top: 49.5,

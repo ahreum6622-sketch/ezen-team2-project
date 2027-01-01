@@ -59,12 +59,15 @@ function Glints({ points, shine }) {
 }
 
 /* 뒤에 흐린 대회 이름, 트로피 하나, 우승 연도 */
-function Cup({ team, index }) {
-  const { key, word, src, w, h, top, glints, shine } = TRO[index];
+const TOP = 30; // 월즈 트로피의 윗자리. 키워도 이 자리는 그대로이고 세 트로피의 바닥도 계속 같음
+function Cup({ team, index, zoom }) {
+  const { key, word, glints, shine, big, ...at } = TRO[index];
+  const src = zoom > 1 ? big : at.src;
+  const [w, h, top] = [at.w * zoom, at.h * zoom, TOP + (at.top - TOP) * zoom];
   const years = titlesOf(team)[key];
   return (
     <>
-      <span className="tro-word">{word}</span>
+      <span className={`tro-word ${key}`}>{word}</span>
       <div
         className="tro-cup"
         style={{ left: (430 - w) / 2, top, width: w, height: h, opacity: years.length ? undefined : 0.35 }}
@@ -83,7 +86,8 @@ function Cup({ team, index }) {
   );
 }
 
-export function TrophyStage({ team }) {
+/* zoom: 트로피 크기(배). 팀 메인은 1.653 (월즈 폭 248) */
+export function TrophyStage({ team, zoom = 1 }) {
   const now = useTrophy();
   const [seen, setSeen] = useState(now);
   const [leaving, setLeaving] = useState([]);
@@ -158,7 +162,7 @@ export function TrophyStage({ team }) {
           }}
           onAnimationEnd={() => setLeaving((list) => list.filter((x) => x !== o))}
         >
-          <Cup team={team} index={o.index} />
+          <Cup team={team} index={o.index} zoom={zoom} />
         </div>
       ))}
       <div
@@ -170,7 +174,7 @@ export function TrophyStage({ team }) {
           opacity: shift ? Math.max(0.2, 1 - Math.abs(shift) / 200) : undefined,
         }}
       >
-        <Cup team={team} index={now.index} />
+        <Cup team={team} index={now.index} zoom={zoom} />
       </div>
       <span className="tro-arrow prev tap" {...press('tro:-1', '이전 트로피')}>
         <PrevArrow />

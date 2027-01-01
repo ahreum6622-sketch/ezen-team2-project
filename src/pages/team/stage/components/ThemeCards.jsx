@@ -99,7 +99,7 @@ export function ThemeCards() {
   };
   return (
     <>
-      <div className="car" style={{ top: 282 }}>
+      <div className="car" style={{ top: 222 }}>
         <div {...car.props} id="ncTrack" onClick={onClick}>
           {car.rail}
           {car.pool.map(({ n, card, on, near }) => (
