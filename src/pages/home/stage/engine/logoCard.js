@@ -18,7 +18,7 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
   function setup() {
     const vs = 'attribute vec2 xy;varying vec2 uv;void main(){uv=xy;gl_Position=vec4(xy,0.,1.);}';
     const fs = `precision highp float;
- varying vec2 uv;uniform sampler2D logo;uniform vec3 color;uniform vec2 turn;uniform float shift;
+ varying vec2 uv;uniform sampler2D logo;uniform vec3 color;uniform vec2 turn;uniform float shift;uniform float dot1;uniform float many;uniform float soft;
  float field(vec2 p){return (texture2D(logo,p/vec2(640.,-352.)+.5).r*255.-128.)*.1;}
  float sdf(vec3 p){
   float d=field(p.xy);
@@ -29,15 +29,14 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
  vec3 spin(vec3 p){p.xz=rot(turn.x)*p.xz;p.yz=rot(turn.y)*p.yz;return p;}
  vec3 unspin(vec3 p){p.yz=rot(-turn.y)*p.yz;p.xz=rot(-turn.x)*p.xz;return p;}
  float band(float x,float k){return exp(-x*x*k);}
- void main(){
-  vec2 v=uv*vec2(320.,176.);
+ vec4 look(vec2 v){
   vec3 ray=spin(vec3(0.,0.,-1.));
   vec3 p=spin(vec3(v,158.));
   p+=ray*((29.-p.z)/ray.z);float f=99.;
   vec3 near=p;float gap=99.;
   for(int i=0;i<52;i++){f=sdf(p);if(f<gap){gap=f;near=p;}if(f<.24||p.z< -26.)break;p+=ray*max(.20,f*.86);}
-  float cover=1.-smoothstep(.24,.95,gap);
-  if(cover<.01)discard;
+  float cover=1.-smoothstep(.24,.24+max(.7,dot1),gap);
+  if(cover<.01)return vec4(0.);
   p=near;
   vec2 e=vec2(2.4,0.);
   vec3 n=normalize(vec3(sdf(p+e.xyy)-sdf(p-e.xyy),sdf(p+e.yxy)-sdf(p-e.yxy),sdf(p+e.yyx)-sdf(p-e.yyx)));
@@ -58,8 +57,17 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
   c+=vec3( .85,.95,1.)*band(R.y-.69+.13*R.x,135.)*.39;
   c+=gold*band(R.y+.64,170.)*.24;
   c+=pow(max(0.,dot(R,normalize(vec3(-.34,.31,.89)))),125.)*.32;
-  c+=edge*(.045+ir*.24);c*=.52+.48*smoothstep(0.,.48,n.z);c+=vec3(.33,.45,.54)*band(n.z-.68,220.);c*=1.-.29*band(n.z-.39,85.);
-  gl_FragColor=vec4(c,cover);
+  c+=edge*(.045+ir*.24);c*=.52+.48*smoothstep(0.,.48,n.z);float line=1.-.75*soft;c+=vec3(.33,.45,.54)*band(n.z-.68,220.)*line;c*=1.-.29*band(n.z-.39,85.)*line;
+  return vec4(clamp(c,0.,1.)*cover,cover);
+ }
+ void main(){
+  vec2 v=uv*vec2(320.,176.);vec4 sum=vec4(0.);
+  for(int i=0;i<16;i++){
+   float n=float(i);if(n>=many*many)break;
+   sum+=look(v+(vec2(mod(n,many),floor(n/many))+.5-many*.5)*dot1*(1.+soft)/many);
+  }
+  if(sum.a<.01)discard;
+  gl_FragColor=vec4(sum.rgb/sum.a,sum.a/(many*many));
  }`;
     let prog = gl.createProgram();
     for (const [type, src] of [
@@ -80,7 +88,7 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
     const attr = gl.getAttribLocation(prog, 'xy');
     gl.enableVertexAttribArray(attr);
     gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
-    for (let k of ['turn', 'color', 'shift']) uni[k] = gl.getUniformLocation(prog, k);
+    for (let k of ['turn', 'color', 'shift', 'dot1', 'many', 'soft']) uni[k] = gl.getUniformLocation(prog, k);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     for (let k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
     for (let k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
@@ -168,6 +176,17 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
           from(i, i - k * W - k, x, y);
           from(i, i - k * W + k, x, y);
         }
+    // 로고 바깥의 검은색이 테두리에 섞이지 않게, 가장자리 색을 가까운 안쪽 색으로 채움
+    const src = pixels.slice();
+    for (let i = 0; i < N; i++) {
+      if (alpha[i] > 250 || best[i] >= FAR) continue;
+      const x = i % W,
+        y = (i - x) / W,
+        d = alpha[i] < 128 ? best[i] : -best[i],
+        k = Math.abs(d) > 0.01 ? (d + 2) / d : 1,
+        o = Math.round(y + (ny[i] - y) * k) * W + Math.round(x + (nx[i] - x) * k);
+      if (alpha[o] > 250) for (let j = 0; j < 3; j++) pixels[i * 4 + j] = src[o * 4 + j];
+    }
     for (let i = 0; i < N; i++) if (alpha[i] >= 128) best[i] = -best[i];
     return pack(best, pixels);
   }
@@ -193,6 +212,19 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
       out[a + 3] = pixels[a + 2];
     }
     return out;
+  }
+  // 화면에 보이는 크기의 2배로 그림. 너무 크게 그려서 확 줄이면 테두리가 점선처럼 깨져 보임
+  function fit() {
+    const seen = canvas.clientWidth * (window.devicePixelRatio || 1),
+      w = seen ? Math.min(960, Math.ceil((seen * 2) / 20) * 20) : 960;
+    if (canvas.width !== w) {
+      canvas.width = w;
+      canvas.height = w * 0.55;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(uni.dot1, 640 / canvas.width);
+    gl.uniform1f(uni.soft, seen ? clamp01((640 / seen - 1) / 1.6) : 0); // 화면이 성길수록 가는 선을 부드럽게. 한화처럼 완만한 곡선에서 선이 꼬여 보이지 않게
+    gl.uniform1f(uni.many, canvas.width <= 640 ? 2 : 1); // 한 칸을 나눠 계산해 평균 냄. 가는 반짝임 선이 끊겨 보이지 않게
   }
   function render(x, y) {
     if (!ready || gl.isContextLost()) return;
@@ -254,6 +286,7 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     gl.uniform3f(uni.color, ...t.color.match(/\w\w/g).map((v) => parseInt(v, 16) / 255));
     ready = true;
+    fit();
     render(...last);
     return true;
   }
@@ -270,6 +303,11 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
       return;
     }
     if (now) setLogo(now).then((ok) => ok && onBack?.(), () => {});
+  });
+  window.addEventListener('resize', () => {
+    if (!ready || gl.isContextLost()) return;
+    fit();
+    render(...last);
   });
   try {
     setup();
