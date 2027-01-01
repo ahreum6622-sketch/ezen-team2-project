@@ -4,7 +4,6 @@ export default {
     'onb.riot': "Riot으로 계속하기",
     'onb.langTitle': "사용할 언어를 선택해 주세요",
     'onb.nickTitle': "닉네임을 입력해 주세요",
-    'onb.rule2': "한글 · 영문 · 숫자만",
     'onb.teamTitle': "응원할 팀을 선택해 주세요",
     'onb.cheerStart': "{team} 응원 시작하기",
     'onb.noTeam': "아직 응원하는 팀이 없어요",

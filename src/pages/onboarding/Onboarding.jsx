@@ -54,7 +54,7 @@ function Progress({ n }) {
 function Rule({ ok, children }) {
   return (
     <li className={ok ? 'on' : ''}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12L10 17L20 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12L10 17L20 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       {children}
     </li>
   )
@@ -210,8 +210,8 @@ function Steps() {
           <h2>{t('set.region')}</h2>
           <div className="onb-regions" key={state.lang}>
             {regions.map((c, i) => (
-              <button key={c.id} lang={c.id === 'hk' || c.id === 'tw' ? 'zh-Hant' : undefined} className={regions.length > 1 && region === c.id ? 'on' : ''} aria-pressed={region === c.id} style={{ animationDelay: i * 60 + 'ms' }} onClick={() => setRegion(c.id)}>
-                <img src={`images/flags/${c.id}.svg`} alt="" /><small>{c.code}</small>{c.native}
+              <button key={c.id} lang={c.id === 'hk' || c.id === 'tw' ? 'zh-Hant' : undefined} className={region === c.id ? 'on' : ''} aria-pressed={region === c.id} style={{ animationDelay: i * 60 + 'ms' }} onClick={() => setRegion(c.id)}>
+                <img src={`images/flags/${c.id}.svg`} alt="" /><span>{c.native}</span><small>{c.code}</small>
               </button>
             ))}
           </div>
@@ -233,6 +233,7 @@ function Steps() {
               onFocus={stopTyping}
               onChange={(e) => { stopTyping(); setNick(e.target.value) }}
             />
+            <span className="onb-count" aria-hidden="true">{nick.length}/12</span>
             <button className={rolling ? 'roll' : ''} onClick={roll} aria-label={t('onb.dice')}><img src={dice} alt="" /></button>
           </div>
           <div role="status">{msg && <p className={'onb-msg ' + check}>{msg}</p>}</div>
