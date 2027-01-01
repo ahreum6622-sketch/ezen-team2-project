@@ -18,17 +18,11 @@
   zoom: 0.665;
 }
 
-/* 묶음 사이 */
+/* 묶음 사이: 공통 규칙 72 */
 .screen:is(.team-main, .theme-picker) .sections {
-  gap: 0;
+  gap: var(--rule-gap);
   padding-top: 40px;
   padding-bottom: 139px;
-}
-.screen:is(.team-main, .theme-picker) .sections > :nth-child(2) {
-  margin-top: 118px;
-}
-.screen:is(.team-main, .theme-picker) .sections > :nth-child(3) {
-  margin-top: 108px;
 }
 
 .screen.theme-picker .theme-dots {
