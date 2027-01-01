@@ -1,13 +1,12 @@
-// 마이 메인 (피그마 '수정 프레임(마이/알림/와치)' 08 마이)
+// 마이 메인 (피그마 Page 3 '마이 수정' 섹션)
 // 프로필(연필 버튼 → 프로필 수정 시트) · 응원팀(내 응원팀 · 입덕테스트 · 팀 테마) · 설정(환경설정) · 고객지원(고객센터 · 약관 및 정책) · 앱 버전
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../../store.jsx'
 import { teamById } from '../../data/teams.js'
 import { SubHeader, Switch } from '../../components/Layout.jsx'
-import { TeamLogo, img } from '../../components/Visuals.jsx'
 import FigIcon from '../../components/FigIcon.jsx'
-import ProfileSheet, { Avatar } from './ProfileSheet.jsx'
+import ProfileSheet, { Avatar, TeamLogo3D } from './ProfileSheet.jsx'
 import './my.css'
 
 // 닉네임은 사용자가 정한 이름이라 언어가 바뀌어도 그대로예요 (아직 없으면 시안 예시 이름)
@@ -44,7 +43,7 @@ export default function My() {
           <b className="my-nick">{nick}</b>
           {team ? (
             <span className="my-cheer">
-              {team.id === 't1' ? <img src={img('logos/t1-white.png')} alt={team.abbr} className="my-cheer-t1" /> : <TeamLogo id={team.id} size={18} />}
+              <TeamLogo3D id={team.id} />
               {t('my.cheeringNow')}
             </span>
           ) : (

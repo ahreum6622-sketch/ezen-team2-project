@@ -1,28 +1,40 @@
-/* 마이 메인 (피그마 '수정 프레임(마이/알림/와치)' 08 마이) */
+/* 마이 메인 (피그마 Page 3 '마이 수정' 섹션) */
 .my { position: relative; min-height: 100dvh; background: #0c0c0c; overflow: hidden; }
-.my-profile { display: flex; align-items: center; gap: 29px; padding: 25px var(--side) 0; letter-spacing: -0.02em; color: #f5f5f5; }
-.my-avatar { position: relative; width: 76px; height: 76px; flex: none; }
+.my-profile { display: flex; align-items: center; gap: 24px; height: 98px; margin: 25px var(--side) 0; padding: 0 20px; border-radius: var(--rule-card-radius); background: rgba(255, 255, 255, 0.08); letter-spacing: -0.02em; color: #f5f5f5; }
+.my-avatar { position: relative; width: 60px; height: 60px; flex: none; }
 .my-avatar > .pf-av, .my-avatar > .pf-av-img { width: 100%; height: 100%; }
-.my-edit { position: absolute; left: 52px; top: 50px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.12); background: var(--point); color: var(--on-point); display: grid; place-items: center; }
-.my-nick { display: block; font-size: 24px; font-weight: 600; line-height: 1.3; }
+.my-edit { position: absolute; left: 41px; top: 39.5px; width: 27px; height: 27px; border-radius: 50%; border: 2.4px solid rgba(255, 255, 255, 0.12); background: var(--point); color: var(--on-point); display: grid; place-items: center; }
+.my-edit::after { content: ''; position: absolute; inset: -9px; } /* 버튼이 작아져서 눌리는 자리만 넓혀요 */
+.my-edit > span { transform: scale(0.79); } /* 연필 15 → 11.84 */
+.my-profile > div { flex: 1; min-width: 0; }
+.my-nick { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; font-weight: 600; line-height: 1.3; }
 .my-cheer { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.5; }
-.my-cheer-t1 { width: 24px; height: auto; }
+.my-cheer .logo-3d, .my-cheer .team-logo { margin: 0 -2px 0 4px; } /* 로고를 오른쪽으로 4px, 글자와는 6px 간격 */
+.my-cheer .logo-3d { width: 24px; height: auto; flex: none; }
+.my-cheer .logo-3d-gen { width: 18px; }
+/* 섹션 사이 간격: 마이 메인만 35 (하위 화면과 알림은 --rule-gap-list 그대로) */
+.my .my-body { padding-top: 25px; gap: 35px; }
 .my-body .set-row-txt b { font-size: 16px; }
-.my-version { display: flex; justify-content: space-between; margin-top: -24px; padding-right: 6px; font-size: 12px; line-height: 1.3; color: #9f9f9f; }
+.my-version { display: flex; justify-content: space-between; margin-top: -19px; padding-right: 6px; font-size: 12px; line-height: 1.3; color: #9f9f9f; }
 
 /* 프로필 사진 (기본 · 포로 · 팀 로고 · 앨범 사진) */
 .pf-av-img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .pf-av { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+/* 기본 프로필: 동그라미(머리) + 타원(어깨). 크기가 전부 % 라서 어떤 크기에서도 선명해요 */
+.pf-av-basic { position: relative; background: #d9d9d9; }
+.pf-av-basic::before, .pf-av-basic::after { content: ''; position: absolute; left: 50%; border-radius: 50%; background: #8f8f8f; transform: translateX(-50%); }
+.pf-av-basic::before { top: 20%; width: 34%; height: 34%; }
+.pf-av-basic::after { top: 61%; width: 72%; height: 50%; }
 .pf-av-poro { background: #262628; }
 .pf-av-poro img { width: 83%; height: 83%; object-fit: contain; }
 .pf-av-team { background: rgba(255, 255, 255, 0.08); }
-.pf-av-team .team-logo { width: 52% !important; height: 52% !important; }
-.pf-av-t1 { width: 60%; height: auto; }
+.pf-av-team .logo-3d { width: 60%; height: auto; }
+.pf-av-team .logo-3d-gen { width: 50%; }
 
 /* 프로필 수정 시트 */
 .pf-wrap { position: fixed; inset: 0; left: 50%; width: min(100vw, var(--app-width, 430px)); transform: translateX(-50%); z-index: 600; }
 .pf-dim { position: absolute; inset: 0; width: 100%; background: rgba(0, 0, 0, 0.6); animation: pf-fade .22s; }
-.pf-sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px var(--side) calc(20px + env(safe-area-inset-bottom)); border-radius: 12px 12px 0 0; background: #141416; border-top: 1px solid rgba(255, 255, 255, 0.12); letter-spacing: -0.02em; color: #f5f5f5; animation: pf-up .26s cubic-bezier(.2, .8, .2, 1); }
+.pf-sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px var(--side) calc(22px + env(safe-area-inset-bottom)); border-radius: 12px 12px 0 0; background: #141416; border-top: 1px solid rgba(255, 255, 255, 0.12); letter-spacing: -0.02em; color: #f5f5f5; animation: pf-up .26s cubic-bezier(.2, .8, .2, 1); }
 .pf-wrap.out .pf-dim { animation: pf-fade .22s reverse forwards; }
 .pf-wrap.out .pf-sheet { animation: pf-up .22s reverse forwards; }
 @keyframes pf-up { from { transform: translateY(100%); } }
@@ -40,7 +52,7 @@
 .pf-album { width: 54px; height: 54px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); color: #9f9f9f; }
 .pf-album-in { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .pf-album-in small { font-size: 10px; line-height: 1.3; }
-.pf-input { display: flex; align-items: center; height: 48px; padding: 0 16px; border-radius: var(--rule-card-radius); border: 1px solid rgba(255, 255, 255, 0.2); background: #0c0c0c; }
+.pf-input { display: flex; align-items: center; height: 50px; padding: 0 16px 0 18px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: #0c0c0c; }
 .pf-input:focus-within { border-color: var(--point); }
 .pf-input.bad { border-color: #e2012d; }
 .pf-input input { flex: 1; min-width: 0; height: 100%; font-size: 16px; letter-spacing: -0.02em; color: #f5f5f5; background: none; border: 0; outline: 0; }
@@ -48,5 +60,5 @@
 .pf-msg { height: 18px; margin: 6px 2px; font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9f9f9f; } /* 확인할 게 있을 때만 글이 보여요 (자리는 늘 같아요) */
 .pf-msg.bad, .pf-msg.short, .pf-msg.taken { color: #ff5a6e; }
 .pf-msg.ok { color: #2fd27a; } /* 온보딩 닉네임과 같은 초록 */
-.pf-save { width: 100%; height: var(--rule-btn-height); border-radius: var(--rule-btn-radius); background: var(--point); font-size: var(--rule-btn-text); font-weight: 500; color: var(--on-point); }
+.pf-save { width: 100%; height: 56px; border-radius: var(--rule-btn-radius); background: var(--point); font-size: 14px; font-weight: 500; color: var(--on-point); }
 .pf-save:disabled { background: rgba(255, 255, 255, 0.08); font-weight: 400; color: #9f9f9f; }

@@ -1,11 +1,13 @@
-/* 포로 챗 시트 (피그마 'PENTA · 챗봇 고도화') — 시안의 보라색 자리를 전부 응원팀 색으로 (라이트팬이면 펜타 보라) */
+/* 포로 챗 시트 (피그마 'PENTA · 챗봇 고도화')
+   바탕(포로 말풍선·카드·입력창·버튼)은 회색, 응원팀 색은 내 말풍선·보내기 버튼·프사 테두리·현재 단계 점에만 (라이트팬이면 펜타 보라) */
 .pc-dim { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-end; background: rgba(8, 6, 17, 0.62); animation: pcFade 0.2s; }
-.pc { --pc-acc: var(--point); --pc-bub: color-mix(in srgb, var(--point) 16%, #141218); --pc-card: color-mix(in srgb, var(--point) 10%, #141218); --pc-line: color-mix(in srgb, var(--point) 28%, #1a181f); --pc-soft: color-mix(in srgb, var(--point) 16%, #c8c8cc); --pc-link: color-mix(in srgb, var(--point) 55%, #fff); position: relative; width: 100%; max-width: var(--app-width); height: calc(100% - 53px); display: flex; flex-direction: column; border-radius: 31px 31px 0 0; background: #0c0c0c; animation: pcUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); color: #f7f4ff; }
-.pc { transition: translate 220ms ease-out; }
+.pc { --pc-acc: var(--point); --pc-bub: #1d1d20; --pc-card: #151517; --pc-line: #2c2c30; --pc-soft: #a2a2a8; --pc-link: #f5f5f5; position: relative; width: 100%; max-width: var(--app-width); height: calc(100% - 53px); display: flex; flex-direction: column; border-radius: 31px 31px 0 0; background: #0c0c0c; animation: pcUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); color: #f7f4ff; }
+.pc { transition: translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pc-dim { transition: background 260ms; }
 .pc-drag { position: relative; flex: none; display: flow-root; touch-action: none; user-select: none; cursor: grab; }
 .pc-drag:active { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) {
-  .pc { animation: none; transition: none; }
+  .pc, .pc-dim { animation: none; transition: none; }
 }
 .pc-grab { position: absolute; top: 11px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 2px; background: color-mix(in srgb, var(--point) 35%, #555); }
 .pc-head { display: flex; align-items: center; gap: 12px; margin: 36px 22px 0; padding-bottom: 16px; border-bottom: 1px solid var(--pc-line); }
@@ -29,7 +31,7 @@
 .pc-me { align-self: flex-end; max-width: 80%; padding: 10px 15px; border-radius: 11px; background: var(--pc-acc); color: var(--on-point); font-size: 14.3px; font-weight: 500; line-height: 1.6; }
 .pc-poro { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; max-width: 287px; }
 .pc-bubble { padding: 13px 15px; border-radius: 11px; background: var(--pc-bub); font-size: 14.3px; font-weight: 500; line-height: 1.46; }
-.pc-link { display: inline; padding: 0; font: inherit; color: var(--pc-link); text-decoration: underline; text-underline-offset: 2px; }
+.pc-link { display: inline; padding: 0; font: inherit; color: var(--pc-txt); text-decoration: underline; text-underline-offset: 2px; }
 .pc-acts { display: flex; flex-wrap: wrap; gap: 9px; }
 .pc-acts button { display: flex; align-items: center; gap: 4px; padding: 10px 15px; border-radius: 47px; background: var(--pc-bub); font-size: var(--rule-min); font-weight: 600; color: var(--pc-link); }
 .pc-play { width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
@@ -45,8 +47,8 @@
 .pc-tl ol::before { content: ''; position: absolute; left: 6px; top: 18px; bottom: 18px; width: 1px; background: var(--pc-line); }
 .pc-tl li button { position: relative; display: flex; align-items: flex-start; gap: 13px; width: 100%; padding-top: 9px; text-align: left; }
 .pc-tl-dot { width: 13px; height: 13px; flex: none; margin-top: 4px; border-radius: 50%; border: 1.5px solid var(--pc-soft); background: var(--pc-card); }
-.pc-tl li.done .pc-tl-dot { border: 0; background: color-mix(in srgb, var(--point) 35%, #555); }
-.pc-tl li.cur .pc-tl-dot { border: 0; background: var(--pc-link); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pc-link) 20%, transparent), 0 0 12px color-mix(in srgb, var(--pc-link) 60%, transparent); }
+.pc-tl li.done .pc-tl-dot { border: 0; background: #55555a; }
+.pc-tl li.cur .pc-tl-dot { border: 0; background: var(--point); box-shadow: 0 0 0 4px color-mix(in srgb, var(--point) 25%, transparent); }
 .pc-tl li span:last-child { display: flex; flex-direction: column; gap: 3px; }
 .pc-tl b { font-size: 13.2px; font-weight: 500; line-height: 1.3; color: #f7f4ff; }
 .pc-tl li.done b { color: var(--pc-soft); }
@@ -62,12 +64,8 @@
 @keyframes pcFade { from { opacity: 0; } }
 @keyframes pcDot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 
-/* 팀 모드: 포로 챗 버튼들과 프사 테두리는 응원팀 색 (말풍선·배경은 펜타 보라 그대로) */
-.pc-chips button { border-color: color-mix(in srgb, var(--point) 40%, #14121c); background: color-mix(in srgb, var(--point) 16%, #14121c); }
-.pc-acts button { background: color-mix(in srgb, var(--point) 20%, #14121c); color: color-mix(in srgb, var(--point) 50%, #fff); }
+/* 보내기 버튼은 응원팀 색 */
 .pc-input button { background: var(--point); color: var(--on-point); }
-.pc-lang { border-color: color-mix(in srgb, var(--point) 40%, #14121c); background: color-mix(in srgb, var(--point) 20%, #14121c); color: color-mix(in srgb, var(--point) 50%, #fff); }
-.pc-hello small { color: color-mix(in srgb, var(--point) 55%, #fff); }
 
 .pc-avatar { background: var(--point); }
 .pc-avatar .pc-poro-pic { width: 34px; height: auto; margin-top: 1px; }
@@ -85,3 +83,7 @@
 .pc-hello .pc-wink .pc-poro-pic { display: block; margin: 0; }
 .pc-wink .pc-wink-anim { position: absolute; left: 0; top: 0; opacity: 0; }
 .pc-wink .pc-wink-anim.on { opacity: 1; }
+
+/* 글자에 쓰는 팀 색: '이런 걸 많이 물어봐요', 질문 속 핵심 단어, 답변 속 밑줄 단어(.pc-link) (색은 PoroChat.jsx 의 TEXT_COLOR) */
+.pc-hello small, .pc-chips em { color: var(--pc-txt); }
+.pc-chips em { font-style: normal; }

@@ -1,9 +1,9 @@
 /* 앱 안에서 쓸 때: 상단바·하단바는 앱 공통 부품을 쓰므로 숨기고 자리만 남겨요. --z 는 화면 폭 / 430 */
 body { background: #0c0c0c; overflow: hidden; }
 .statusbar, .bottombar { display: none !important; }
-/* 상단바 54 */
-.stage.full .appheader { height: calc(54px / var(--z, 1)); }
-.stage.full .sectiontabs { top: calc(54px / var(--z, 1)); }
+/* 상단바 70 (src/styles/global.css 의 --top-h 와 같게) */
+.stage.full .appheader { height: calc(70px / var(--z, 1)); }
+.stage.full .sectiontabs { top: calc(70px / var(--z, 1)); }
 .appheader > * { visibility: hidden; }
 /* 상단바와 승리 배경이 만나는 지점부터 사진이 서서히 드러나게 한다. */
 .detail.result .winhero .bg {

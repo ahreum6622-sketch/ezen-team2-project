@@ -12,12 +12,13 @@ import './layout.css'
 const TABS = [
   { to: '/home', icon: 'home', key: 'tab.home' },
   { to: '/team', icon: 'team', key: 'tab.team' },
-  { to: '/watch', icon: 'watch', key: 'tab.watch' },
+  { to: '/watch', icon: 'watch', key: 'tab.watch', dot: true },
   { to: '/match', icon: 'match', key: 'tab.match' },
 ]
 
 // 하단 메뉴바 (피그마 '하단바 섹션'): 홈 · 팀 · [포로 챗 P 버튼] · 워치 · 경기
 // 고른 탭은 아이콘 속까지 채워지고, 색은 응원팀에 따라 바뀌어요 (팀이 없으면 보라색. 그림: public/images/tabbar/)
+// dot: 아이콘 오른쪽 위 빨간 '안 읽음' 점. 응원팀과 상관없이 늘 빨간색이에요
 export function TabBar() {
   const { t } = useApp()
   const [chat, setChat] = useState(false)
@@ -26,6 +27,7 @@ export function TabBar() {
       <span className="tabbar-icon">
         <img src={img(`tabbar/${tab.icon}.svg`)} width="24" height="24" alt="" />
         <i style={{ '--ic': `url("${new URL(img(`tabbar/${tab.icon}-on.svg`), document.baseURI).href}")` }} />
+        {tab.dot && <b className="tabbar-dot" />}
       </span>
       <span className="tabbar-label">{t(tab.key)}</span>
     </NavLink>
@@ -52,15 +54,13 @@ export function TabBar() {
 export function TopIcons() {
   const { t, state } = useApp()
   const unread = notisFor(state.teamId).some((n) => n.when === 'today' && !state.readNoti[n.id])
-  const themed = state.teamId && state.teamTheme
   return (
     <div className="top-icons">
       <Link to="/notifications" className="top-icon" aria-label={t('noti.title')}>
-        <Icon name="bell" />
-        {unread && <span className="top-icon-dot" style={themed ? { background: 'var(--point)' } : undefined} />}
+        <Icon name={unread ? 'bellDot' : 'bell'} stroke={1.6} />
       </Link>
       <Link to="/my" className="top-icon" aria-label={t('my.title')}>
-        <Icon name="user" />
+        <Icon name="user" stroke={1.6} />
       </Link>
     </div>
   )
@@ -110,7 +110,7 @@ export function PageHeader({ title, share, right, round = true }) {
   return (
     <header className="pagehead">
       <button className={'pagehead-btn' + (round ? ' round' : '')} onClick={() => (history.length > 1 ? nav(-1) : nav('/home'))} aria-label={t('common.back')}>
-        <Icon name="back" size={22} />
+        <Icon name="back" size={24} />
       </button>
       <h1 className="pagehead-title">{title}</h1>
       {share ? (

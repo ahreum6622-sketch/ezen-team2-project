@@ -11,9 +11,14 @@ import { useTopBar } from '../../components/Layout.jsx'
 import { img } from '../../components/Visuals.jsx'
 import Icon from '../../components/Icon.jsx'
 import FigIcon from '../../components/FigIcon.jsx'
+import YouTubeVideo from './YouTubeVideo.jsx'
 import './watch.css'
 
 const TABS = [['live', 'watch.tab.cheer'], ['hl', 'watch.tab.highlight'], ['ct', 'watch.tab.original']]
+
+// 하이라이트·자체 콘텐츠는 이만큼 지난 곳부터 재생해요 (인트로 대신 바로 장면이 나오게. 피그마 재생바 길이와 같아요)
+const VOD_FROM = 0.595
+const clock = (s) => { const n = Math.floor(s), h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, p = (v) => String(v).padStart(2, '0'); return (h ? h + ':' + p(m) : p(m)) + ':' + p(n % 60) }
 
 // 채팅 아이콘 (말풍선 안에 줄 두 개)
 const ChatBox = () => (
@@ -24,8 +29,9 @@ const ChatBox = () => (
 )
 
 // 실시간 응원 라이브 영상: 자동재생 · 계속 반복 · 가운데 버튼으로 멈춤/재생 · 음소거 버튼으로 소리
-function LiveVideo({ paused, muted, timeRef }) {
+function LiveVideo({ paused, muted, timeRef, fade }) {
   const v = useRef(null)
+  const [first] = useState(!timeRef.current) // 이어서 볼 때는 첫 장면 그림이 잠깐 끼어들지 않게 빼요
   const synced = useRef(false) // 저장해 둔 위치로 옮긴 뒤부터만 위치를 기록 (처음 0초가 덮어쓰지 않게)
   useEffect(() => { const el = v.current; if (el && timeRef.current) el.currentTime = timeRef.current }, [])
   useEffect(() => {
@@ -38,7 +44,7 @@ function LiveVideo({ paused, muted, timeRef }) {
     }
   }, [paused])
   return (
-    <video ref={v} className="wt-poster live" src={img('../videos/watch-live.mp4')} poster={img('watch/live-video.webp')}
+    <video ref={v} className={'wt-poster live' + (fade ? ' fade' : '')} src={img('../videos/watch-live.mp4')} poster={first ? img('watch/live-video.webp') : undefined}
       autoPlay={!paused} muted={muted} loop playsInline preload="auto" onLoadedMetadata={(e) => { if (timeRef.current) e.currentTarget.currentTime = timeRef.current; synced.current = true }}
       onTimeUpdate={(e) => { const el = e.currentTarget; if (!paused && synced.current && el.isConnected) timeRef.current = el.currentTime }} />
   )
@@ -98,7 +104,7 @@ function ChatInput({ msg, setMsg, onSubmit, small }) {
   )
 }
 
-// tint: 승부예측을 한 뒤에는 닉네임이 응원팀 색으로 보여요
+// tint: 승부예측을 한 뒤에는 닉네임이 응원팀 색으로 보이고, crown 이 있는 사람은 앞에 왕관이 붙어요
 function ChatRow({ m, L, t, tint }) {
   return m.bot ? (
     <li className={'bot' + (m.key || m.ev ? ' long' : '')}>
@@ -106,7 +112,7 @@ function ChatRow({ m, L, t, tint }) {
       <span>{m.key ? t(m.key, { ...m.vars, event: m.ev ? L(m.ev) : '' }) : L(m.text)}</span>
     </li>
   ) : (
-    <li className={m.me ? 'me' : ''}><b style={tint && m.team ? { color: teamById(m.team).color } : undefined}>{m.user}</b><span>{m.text}</span></li>
+    <li className={m.me ? 'me' : ''}><b style={tint && m.team ? { color: teamById(m.team).color } : undefined}>{tint && m.crown && <FigIcon name="crown" />}<span className="wt-nick">{m.user}</span></b><span>{m.text}</span></li>
   )
 }
 
@@ -134,12 +140,28 @@ function ChatList({ chat, L, t, tint }) {
   )
 }
 
+// 라이브에서 다른 탭으로 갈 때, 보고 있던 장면을 그대로 찍어 새 화면 밑에 깔아요 (못 찍으면 null)
+const liveFrame = () => {
+  try {
+    const v = document.querySelector('.wt-player video'), c = document.createElement('canvas')
+    if (!v?.videoWidth || v.readyState < 2) return null
+    c.width = 960; c.height = Math.round((960 * v.videoHeight) / v.videoWidth)
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height)
+    return c.toDataURL('image/jpeg', 0.85)
+  } catch { return null }
+}
+
 export default function Watch() {
   const { state, t, L } = useApp()
   useTopBar({ bg: 'video' })
   const [params] = useSearchParams()
   const [tab, setTab] = useState(() => params.get('tab') === 'highlight' ? 'hl' : 'live')
-  const [playing, setPlaying] = useState({ hl: HIGHLIGHTS[0].id, ct: ORIGINALS[0].id })
+  // 탭을 옮길 때: 누른 탭 쪽에서 내용이 밀려 들어와요 (오른쪽 탭이면 오른쪽에서, 처음 열 때는 움직임 없음)
+  const [dir, setDir] = useState('')
+  const tabNo = TABS.findIndex(([k]) => k === tab)
+  const goTab = (k, i) => { if (k === tab) return; if (isLive) shown.current.now = liveFrame() || shown.current.now; setDir(i > tabNo ? ' from-r' : ' from-l'); setMove(null); setStarted(null); setPaused(k !== 'live'); setTab(k) }
+  const [move, setMove] = useState(null) // 회색 배경이 출발하는 자리 (전에 고른 영상까지의 거리와 높이 비율)
+  const [playing, setPlaying] = useState({}) // 탭마다 고른 영상 (안 골랐으면 목록의 첫 영상)
   const [paused, setPaused] = useState(tab !== 'live')
   const [muted, setMuted] = useState(true) // 휴대폰·브라우저는 소리 켠 채 자동재생을 막아서, 음소거로 시작해요
   // 영상 위 버튼들: 재생 중이면 숨기고(영상도 밝게), 화면을 누르면 2.5초 동안 보였다가 다시 사라져요. 멈춤 상태면 계속 보여요
@@ -179,16 +201,41 @@ export default function Watch() {
   const home = teamById(LIVE.home), away = teamById(LIVE.away)
 
   // 지금 위에 보이는 영상
-  const list = tab === 'hl' ? HIGHLIGHTS : ORIGINALS
-  const cur = tab === 'live' ? null : list.find((v) => v.id === playing[tab])
+  const lists = tab === 'hl' ? HIGHLIGHTS : ORIGINALS
+  const list = lists[state.teamId] || lists.none // 응원팀에 따라 목록이 달라요
+  const cur = tab === 'live' ? null : list.find((v) => v.id === playing[tab]) || list[0]
   const title = cur ? L(cur.title) : L(LIVE.title)
   const meta = cur ? L(cur.meta) : L(LIVE.meta)
   const poster = cur ? img(cur.big || cur.img) : img(LIVE.poster)
   const isLive = tab === 'live'
-  const md = (d) => new Intl.DateTimeFormat({ ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', vi: 'vi-VN' }[state.lang], { month: 'long', day: 'numeric' }).format(new Date(d + 'T12:00'))
+  // 하이라이트·자체 콘텐츠 재생: 영상마다 보던 위치를 기억해요
+  const [seen, setSeen] = useState({})
+  const [started, setStarted] = useState(null) // 재생을 한 번이라도 누른 영상 (그때부터 유튜브를 불러와요)
+  const [failed, setFailed] = useState({}) // 유튜브가 막힌 영상. 그 영상만 썸네일로 보여주고 다른 영상은 그대로 재생해요
+  const noYt = !!cur && !!failed[cur.id] // 이때는 썸네일이 천천히 움직이고 시간만 흘러요
+  const pos = cur ? seen[cur.id] ?? cur.len * VOD_FROM : 0
+  const setPos = (sec) => setSeen((s) => ({ ...s, [cur.id]: sec }))
+  const endVod = () => { setPaused(true); setStarted(null); setPos(0) }
+  useEffect(() => { if (cur && !paused) setStarted(cur.id) }, [cur?.id, paused])
+  useEffect(() => {
+    if (!noYt || !cur || paused) return
+    const id = setInterval(() => setSeen((s) => ({ ...s, [cur.id]: Math.min(cur.len, (s[cur.id] ?? cur.len * VOD_FROM) + 0.25) })), 250)
+    return () => clearInterval(id)
+  }, [noYt, cur?.id, paused])
+  useEffect(() => { if (noYt && cur && pos >= cur.len) endVod() }, [noYt, pos])
+  const bar = { width: cur ? (pos / cur.len) * 100 + '%' : undefined }
+  // 영상 화면이 바뀔 때 앞 화면을 밑에 남겨 두고 새 화면이 겹치며 나타나요 (까맣게 깜빡이지 않게)
+  const shown = useRef({ now: poster, prev: null })
+  if (shown.current.now !== poster) shown.current = { now: poster, prev: shown.current.now }
+  const prevPoster = shown.current.prev
+  const md = (d) => new Intl.DateTimeFormat({ ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', vi: 'vi-VN' }[state.lang], { year: d < '2026' ? 'numeric' : undefined, month: 'long', day: 'numeric' }).format(new Date(d + 'T12:00'))
 
   useEffect(() => { setPaused(!isLive) }, [tab]) // 다시보기 영상은 멈춘 상태(재생 버튼)로 시작
-  const pick = (id) => { setPlaying((p) => ({ ...p, [tab]: id })); setPaused(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  const pick = (id, li) => {
+    const old = li.parentNode.querySelector('li.on')
+    if (old && old !== li) setMove({ '--dy': `${old.offsetTop - li.offsetTop}px`, '--sy': old.offsetHeight / li.offsetHeight })
+    setPlaying((p) => ({ ...p, [tab]: id })); setPaused(false); window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   const send = (e) => {
     e.preventDefault()
     const text = msg.trim()
@@ -222,9 +269,19 @@ export default function Watch() {
   // inLand: 가로 화면 안에 그릴 때 true. 가로 화면이 열려 있으면 세로 쪽 영상은 멈춰서 소리가 두 번 안 나요
   const playerBits = (inLand) => (
     <>
+      {!inLand && prevPoster && <img className="wt-poster" src={prevPoster} alt="" />}
       {isLive
-        ? <LiveVideo paused={paused || (land && !inLand)} muted={muted || (land && !inLand)} timeRef={liveTime} />
-        : <img className="wt-poster" src={poster} alt="" />}
+        ? <LiveVideo paused={paused || (land && !inLand)} muted={muted || (land && !inLand)} timeRef={liveTime} fade={!inLand && !!prevPoster} />
+        : (
+          <>
+            <span key={poster} className={'wt-poster' + (!inLand && prevPoster ? ' fade' : '')}>
+              <img className={'wt-poster' + (noYt && started === cur.id ? ' drift' + (paused ? ' hold' : '') : '')} src={poster} alt="" />
+            </span>
+            {!noYt && started === cur.id && land === inLand && (
+              <YouTubeVideo key={cur.id} yt={cur.yt} start={pos} paused={paused} muted={muted} onTime={setPos} onEnd={endVod} onFail={() => setFailed((f) => ({ ...f, [cur.id]: true }))} />
+            )}
+          </>
+        )}
       <button className="wt-center" onClick={() => setPaused((p) => !p)} aria-label={paused ? t('watch.play') : t('watch.pause')}>
         <FigIcon name={paused ? 'play' : 'pause'} />
       </button>
@@ -234,13 +291,13 @@ export default function Watch() {
   // 영상 아래쪽 왼쪽: 라이브는 LIVE + 시청자 수, 다시보기는 재생 시간
   const badges = isLive
     ? <span className="wt-badges"><i className="wt-live">LIVE</i><i className="wt-viewers">{L(LIVE.viewers)}</i></span>
-    : <span className="wt-time">12:34 / 21:05</span>
+    : <span className="wt-time">{clock(pos)} / {clock(cur.len)}</span>
   const muteBtn = (icon) => (
     <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t('watch.unmute') : t('watch.mute')}>{muted ? <FigIcon name={icon} /> : <Icon name="volume" size={24} />}</button>
   )
 
   return (
-    <main className={'wt page-enter' + (tab === 'live' ? ' is-live' : ' is-list')}>
+    <main className={'wt page-enter' + (tab === 'live' ? ' is-live' : ' is-list') + dir}>
       <section className={'wt-player' + (ctlOn ? '' : ' ctl-off')} onClick={onPlayerTap}>
         {playerBits(false)}
         <div className="wt-shade" />
@@ -255,14 +312,14 @@ export default function Watch() {
       </section>
 
       <section className="wt-info">
-        {!isLive && <div className="wt-pbar"><i /></div>}
-        <h1>{title}</h1>
-        <p>{meta}</p>
+        {!isLive && <div className="wt-pbar"><i style={bar} /></div>}
+        <h1 key={tab + title}>{title}</h1>
+        <p key={tab + meta}>{meta}</p>
       </section>
 
-      <nav className="wt-tabs" role="tablist">
-        {TABS.map(([k, key]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(key)}</button>
+      <nav className="wt-tabs" role="tablist" style={{ '--i': tabNo }}>
+        {TABS.map(([k, key], i) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => goTab(k, i)}>{t(key)}</button>
         ))}
       </nav>
 
@@ -277,15 +334,15 @@ export default function Watch() {
       {!isLive && (
         <ul className="wt-list" key={tab}>
           {list.map((v) => {
-            const on = v.id === playing[tab]
+            const on = v.id === cur.id
             return (
-              <li key={v.id} className={on ? 'on' : ''}>
-                <button onClick={() => pick(v.id)}>
+              <li key={v.id} className={on ? 'on' + (move ? ' moved' : '') : ''} style={on && move ? move : undefined}>
+                <button aria-current={on || undefined} onClick={(e) => pick(v.id, e.currentTarget.parentNode)}>
                   <img src={img(v.img)} alt="" />
                   <span className="wt-list-txt">
                     <b>{L(v.title)}</b>
                     <small>{L(v.meta)}</small>
-                    <em>{on ? `${t('watch.playing')} · ${md(v.date)}` : md(v.date)}</em>
+                    <em>{md(v.date)}</em>
                   </span>
                 </button>
               </li>
@@ -322,7 +379,7 @@ export default function Watch() {
                 <button aria-label={t('watch.more')}><FigIcon name="land-more" /></button>
                 <button onClick={() => setLand(false)} aria-label={t('watch.minimize')}><FigIcon name="shrink" /></button>
               </span>
-              <div className={'wt-land-prog' + (isLive ? '' : ' vod')}><i /></div>
+              <div className={'wt-land-prog' + (isLive ? '' : ' vod')}><i style={bar} /></div>
             </div>
           </div>
         </div>,

@@ -2,6 +2,8 @@
 .quiz-fit { position: fixed; inset: 0; z-index: 1; width: 100%; max-width: var(--app-width); margin: 0 auto; overflow: hidden; background: #0c0c0c; user-select: none; -webkit-user-select: none; }
 .quiz-fit > div { position: absolute; top: 0; width: 430px; height: 932px; transform-origin: 0 0; }
 .quiz-fit .qz { overflow: visible; }
+/* 상단바는 화면 크기와 상관없이 늘 같은 높이·글자 크기 */
+.quiz-fit .qz-head { top: var(--y); left: calc(var(--side-gap) * -1); right: auto; width: var(--w); height: var(--top-h); padding-top: var(--top-pad); transform: scale(calc(1 / var(--s))); transform-origin: 0 0; }
 .quiz-fit .qz-quit-bg { left: calc(var(--side-gap) * -1); width: calc(100% + var(--side-gap) * 2); height: calc(100% + var(--end-gap)); max-width: none; }
 
 /* 결과 화면 */

@@ -9,13 +9,19 @@ import FigIcon from '../../components/FigIcon.jsx'
 const TAKEN = ['faker', '페이커', '아름', 'admin'] // 이미 있는 닉네임 (시안 예시)
 export const AVATARS = ['default', 'poro', 't1', 'gen', 'dk']
 
+// 팀 화면에서 쓰는 3D(은색 입체) 로고와 같은 요소예요 (public/images/logos/3d/). 아직 3D 로고가 없는 팀은 원래 로고로 보여요
+const LOGO_3D = ['t1', 'gen', 'dk']
+export function TeamLogo3D({ id, className = '', size = 18 }) {
+  if (!LOGO_3D.includes(id)) return <TeamLogo id={id} size={size} />
+  return <img className={`logo-3d logo-3d-${id} ${className}`} src={img(`logos/3d/${id}.png`)} alt={id.toUpperCase()} />
+}
+
 // 프로필 사진 하나 그리기 (마이 화면에서도 같이 써요)
 export function Avatar({ value }) {
   if (value && value.startsWith('data:')) return <img className="pf-av-img" src={value} alt="" />
   if (value === 'poro') return <span className="pf-av pf-av-poro"><img src={img('chat/poro.webp')} alt="" /></span>
-  if (value === 't1') return <span className="pf-av pf-av-team"><img className="pf-av-t1" src={img('logos/t1-white.png')} alt="T1" /></span>
-  if (value === 'gen' || value === 'dk') return <span className="pf-av pf-av-team"><TeamLogo id={value} size={40} /></span>
-  return <img className="pf-av-img" src={img('my/avatar.webp')} alt="" />
+  if (LOGO_3D.includes(value)) return <span className="pf-av pf-av-team"><TeamLogo3D id={value} /></span>
+  return <span className="pf-av pf-av-basic" /> // 기본 사진은 이미지 없이 CSS 로 그려요 (my.css)
 }
 
 // 앨범 사진을 작게 줄여서 저장해요 (휴대폰 사진은 커서 그대로 저장하면 무거워요)

@@ -24,7 +24,7 @@ export default function Notice() {
     <main className="notice top-grad page-enter">
       <header className="notice-head">
         <button onClick={() => (history.length > 1 ? nav(-1) : nav('/home'))} aria-label={t('common.back')}>
-          <Icon name="back" size={22} stroke={2.4} />
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
         <h1>{t('home.notice')}</h1>
       </header>

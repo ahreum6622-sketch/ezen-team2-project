@@ -5,7 +5,9 @@
 :root {
   --app-width: 430px;
   --side: 20px;
-  --tab-h: 76px;
+  --tab-h: calc(83px - min(30px, env(safe-area-inset-bottom, 0px))); /* 하단바 높이. 쓰는 곳에서 env(safe-area-inset-bottom)을 더해요 */
+  --top-pad: 16px; /* 상단바 위쪽에 더 주는 여백 */
+  --top-h: calc(54px + var(--top-pad)); /* 상단바 높이 70. 모든 화면이 같이 써요 (24 아이콘 위 31, 아래 15) */
   --status-h: env(safe-area-inset-top, 0px);
   --white: #ffffff;
   --text: #f5f5f7;

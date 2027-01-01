@@ -229,11 +229,12 @@
 }
 #phone .np-h {
   height: var(--ds-topbar);
+  padding-top: 16px;
   font: var(--ds-sub2);
 }
 #phone #npg .np-b {
   left: 10px;
-  top: 6px;
+  top: 21px;
   background: none;
   border-radius: 4px;
 }
