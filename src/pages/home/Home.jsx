@@ -9,9 +9,6 @@ import { activeTeam } from '../../theme.js'
 import { useTopBar } from '../../components/Layout.jsx'
 import './home.css'
 
-// 앱을 연 뒤 홈을 이미 봤는지. 다른 화면에 갔다가 돌아오면 히어로 대신 하이라이트부터 보여줘요 (새로고침하면 처음부터)
-let visited = false
-
 export default function Home() {
   const navigate = useNavigate()
   const { key } = useLocation()
@@ -19,8 +16,7 @@ export default function Home() {
   const team = activeTeam(state)?.id || 'none'
   const fav = state.teamId || 'none'
   const frameRef = useRef(null)
-  const [src] = useState(() => `${import.meta.env.BASE_URL}home-stage.html?team=${team}&fav=${fav}&entry=${key}&lang=${state.lang}${visited ? '&from=back' : ''}`) // 처음 한 번만 (바뀌면 3D가 다시 시작돼요)
-  useEffect(() => { visited = true }, [])
+  const [src] = useState(() => `${import.meta.env.BASE_URL}home-stage.html?team=${team}&fav=${fav}&entry=${key}&lang=${state.lang}`) // 처음 한 번만 (바뀌면 3D가 다시 시작돼요)
   const [view, setView] = useState({ header: false, overlay: false })
 
   useTopBar({ bg: view.header ? 'solid' : '' })
