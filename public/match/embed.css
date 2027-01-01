@@ -54,3 +54,56 @@ section { gap: var(--rule-title-gap); }
 .lineup .slogos { padding: 0 46px; }
 /* 가장 작은 글자 12 (LIVE · 예정 배지만 10) */
 .teampoints small, .teampoints strong, .sets li, .pname > span { font-size: var(--rule-min); line-height: 16px; }
+
+/* ── 순위 탭 (피그마 Page 6 · 순위 T1 1088:15732) ── */
+/* 선수 순위: 응원팀 선수 사진 125×150, 옆으로 밀어서 봐요 (마우스로 끄는 부분은 embed.js) */
+.playerrank .rhead small { display: none; }
+.teamrank .rhead small { font-size: 14px; font-weight: 500; }
+.teampoints { justify-content: flex-start; gap: 15px; margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.teampoints::-webkit-scrollbar { display: none; }
+.teampoints.drag { cursor: grabbing; user-select: none; }
+.teampoints.drag li { opacity: 1 !important; }
+/* 이름 + 포인트(팀 색) 한 줄, 그 아래 포지션 · 순위. DK 는 포인트가 아랫줄 태그에 들어 있어서 순서(order)로 맞춰요 */
+.teampoints li { flex: none; width: 125px; display: flex; flex-wrap: wrap; column-gap: 6px; font-size: 14px; line-height: 21px; color: var(--text-sub1); }
+.teampoints span { order: -3; width: 125px; height: 150px; margin-bottom: 10px; }
+.teampoints b, .teampoints small { display: contents; font-size: 14px; line-height: 21px; }
+.teampoints b button { order: -2; font-size: 16px; font-weight: 500; line-height: 20px; color: var(--text-main); }
+.teampoints strong { order: -1; margin: 0; font-size: 16px; font-weight: 600; line-height: 20px; }
+.teampoints small::before { content: ''; width: 100%; }
+/* 사진: 크게 보여서 선명한 원본(public/team/pl)을 써요. 숫자는 폭 · 왼쪽 · 위 */
+.teampoints img { height: auto; width: var(--w, 212px) !important; left: var(--x) !important; top: var(--y) !important; }
+.teampoints img[src*='point-peyz'] { content: url(../team/pl/T1_Peyz.webp); --w: 217px; --x: -45.6px; --y: -11.6px; }
+.teampoints img[src*='point-oner'] { content: url(../team/pl/T1_Oner.webp); --w: 217px; --x: -43.6px; --y: -6px; }
+.teampoints img[src*='point-keria'] { content: url(../team/pl/T1_Keria.webp); --w: 215px; --x: -36.9px; --y: -8.5px; }
+.teampoints img[src*='point-faker'] { content: url(../team/pl/T1_Faker.webp); --x: -41.6px; --y: -11.5px; }
+.teampoints img[src*='point-doran'] { content: url(../team/pl/T1_Doran.webp); --x: -42.6px; --y: -10.8px; }
+.teampoints img[src*='gen-kiin'] { content: url(../team/pl/GEN_Kiin.webp); --x: -41.9px; --y: -12.9px; }
+.teampoints img[src*='gen-canyon'] { content: url(../team/pl/GEN_Canyon.webp); --x: -41.7px; --y: -12px; }
+.teampoints img[src*='gen-chovy'] { content: url(../team/pl/GEN_Chovy.webp); --x: -43.5px; --y: -4.4px; }
+.teampoints img[src*='gen-ruler'] { content: url(../team/pl/GEN_Ruler.webp); --x: -45.7px; --y: -6.9px; }
+.teampoints img[src*='gen-duro'] { content: url(../team/pl/GEN_Duro.webp); --x: -42.1px; --y: -12.6px; }
+.teampoints img[src*='dk-siwoo'] { content: url(../team/pl/DK_Siwoo.webp); --x: -43.8px; --y: -11.3px; }
+.teampoints img[src*='dk-lucid'] { content: url(../team/pl/DK_Lucid.webp); --x: -44.4px; --y: -8.9px; }
+.teampoints img[src*='dk-showmaker'] { content: url(../team/pl/DK_ShowMaker.webp); --x: -41.5px; --y: -11.8px; }
+.teampoints img[src*='dk-smash'] { content: url(../team/pl/DK_Smash.webp); --x: -42px; --y: -9.1px; }
+.teampoints img[src*='dk-career'] { content: url(../team/pl/DK_Career.webp); --w: 216px; --x: -47.7px; --y: -14px; }
+
+/* 팀 순위: 회색 카드 안에 표. 줄은 양쪽 6 안쪽까지, 응원팀 줄은 카드 폭 그대로 한 단계 밝게 */
+.teamrank table { padding-top: 16px; border-radius: var(--rule-card-radius); overflow: hidden; background: var(--surface); --ln: linear-gradient(rgb(255 255 255 / 8%) 0 0) no-repeat; }
+.teamrank col:nth-child(1) { width: 38px !important; }
+.teamrank col:nth-child(3) { width: 171px !important; }
+.teamrank col:nth-child(7) { width: 49px !important; }
+.teamrank th { height: 25px; vertical-align: top; }
+.teamrank th:first-child { padding-left: 13px; }
+.teamrank td:first-child { padding-left: 9px; }
+.teamrank :is(th, td):last-child { padding-right: 9px; }
+.teamrank :is(th, td) { border: 0 !important; background: var(--ln) 0 100% / 100% 1px; }
+.teamrank :is(th, td):first-child { background-position: 6px 100%; }
+.teamrank :is(th, td):last-child { background-size: calc(100% - 6px) 1px; }
+.teamrank tbody tr:last-child td, .teamrank tr:has(+ .my) td, .teamrank .my td { background: none; }
+.teamrank .my { background: rgb(255 255 255 / 8%); }
+/* 응원팀 승률도 다른 숫자와 같은 흰색 (팀 색 없음) */
+.teamrank .my td:last-child { color: inherit !important; }
+
+/* 선수 순위 목록의 팀 로고: 큰 선수 사진 옆이라 작아 보여서 팀 순위(24)보다 살짝 크게 28. 자리는 그대로 */
+.playerrank .plist .ticon { scale: 1.1667; }
