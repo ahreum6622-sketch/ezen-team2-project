@@ -1,5 +1,5 @@
 .notice { min-height: 100dvh; padding-bottom: 40px; }
-.notice-head { display: flex; align-items: center; gap: 6px; padding: 14px var(--side) 18px 14px; }
+.notice-head { display: flex; align-items: center; gap: 6px; height: var(--top-h); padding: var(--top-pad) var(--side) 0 14px; }
 .notice-head button { display: grid; place-items: center; width: 24px; height: 32px; color: #fff; }
 .notice-head h1 { font-size: 18px; font-weight: 600; }
 .notice-filter { scroll-padding-left: var(--side); gap: 12px; padding-top: 6px; padding-bottom: 14px; border-bottom: 1px solid #292929; }

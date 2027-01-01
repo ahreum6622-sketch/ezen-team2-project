@@ -3,8 +3,8 @@ html, body, #root { height: 100%; }
 body { overflow: hidden; background: #0c0c0c; }
 .app { display: block; height: 100%; min-height: 0; }
 .phone { position: absolute; left: 0; top: 0; border-radius: 0; box-shadow: none; transform-origin: 0 0; }
-/* 위쪽 자리를 공통 상단바(54)에 맞춤. --z 는 화면 폭 / 430 */
-:root { --team-header-height: 54px; }
+/* 위쪽 자리를 공통 상단바(70, src/styles/global.css 의 --top-h)에 맞춤. --z 는 화면 폭 / 430 */
+:root { --team-header-height: 70px; }
 .phone { --bar: calc(var(--team-header-height) / var(--z, 1)); }
 .fixtop, .on-video.home .fixtop::before { height: var(--bar); }
 .tabs { top: var(--bar); }

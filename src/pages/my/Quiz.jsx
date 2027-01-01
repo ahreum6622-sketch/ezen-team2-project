@@ -12,20 +12,24 @@ import './quiz.css'
 // 질문 화면은 시안 크기(430×932)로 그려져 있어요. 휴대폰 화면에 다 들어오게 비율 그대로 줄여요
 function QuizFit({ children }) {
   const box = useRef(null)
+  const bar = useRef(null) // 공통 상단바 높이(--top-h)를 재는 빈 칸
   const [style, setStyle] = useState(null)
   useLayoutEffect(() => {
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = box.current
-      const scale = Math.min(w / 430, h / 932)
+      const top = bar.current.offsetHeight
+      // 상단바(시안의 위에서 103까지)는 줄이지 않고 다른 화면과 같은 높이로 두고, 그 아래 그림만 남은 자리에 맞춰요
+      const scale = Math.min(w / 430, (h - top) / (932 - 103))
       const side = (w - 430 * scale) / 2
+      const y = top - 103 * scale
       // --side-gap, --end-gap: 시안 바깥에 남는 자리 (그만두기 화면의 배경 그림을 여기까지 채워요)
-      setStyle({ left: side, transform: `scale(${scale})`, '--side-gap': `${side / scale}px`, '--end-gap': `${h / scale - 932}px` })
+      setStyle({ left: side, top: y, '--s': scale, '--w': `${w}px`, '--y': `${-y / scale}px`, transform: `scale(${scale})`, '--side-gap': `${side / scale}px`, '--end-gap': `${(h - y) / scale - 932}px` })
     }
     fit()
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
   }, [])
-  return <main className="quiz-fit" ref={box}>{style && <div style={style}>{children}</div>}</main>
+  return <main className="quiz-fit" ref={box}><i ref={bar} style={{ position: 'absolute', height: 'var(--top-h)' }} />{style && <div style={style}>{children}</div>}</main>
 }
 
 export default function Quiz() {

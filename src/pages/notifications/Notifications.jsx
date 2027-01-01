@@ -26,13 +26,13 @@ export default function Notifications() {
   const past = list.filter((n) => n.when === 'past' && (f === 'all' || n.type === f))
 
   const Item = ({ n }) => {
-    // 오늘 알림도 한 번 누르면(확인) 빨간 점이 사라지고 이전 알림과 같은 회색 카드가 돼요
+    // 오늘 알림도 한 번 누르면(확인) 빨간 점이 사라지고 카드 배경색만 빠져요 (로고·글자 색은 그대로)
     const unread = n.when === 'today' && !state.readNoti[n.id]
     const tm = n.team ? teamById(n.team) : null
     return (
       <li>
-        <button className={'nt-item' + (unread ? ' today' : '')} onClick={() => open(n)}>
-          <span className="nt-logo" style={{ background: tm ? tm.color : 'var(--point)' }}>{!tm ? <img src={img('chat/p-mark.svg')} alt="PENTA" /> : n.team === 't1' ? <img src={img('logos/t1-white.png')} alt={tm.abbr} /> : <TeamLogo id={n.team} size={22} />}</span>
+        <button className={'nt-item' + (n.when === 'past' ? ' past' : unread ? ' today' : '')} onClick={() => open(n)}>
+          <span className="nt-logo" style={n.when === 'today' ? { background: tm ? tm.color : 'var(--point)' } : undefined}>{!tm ? <img className="nt-p" src={img('chat/p-mark.svg')} alt="PENTA" /> : n.team === 't1' ? <img src={img('logos/t1-white.png')} alt={tm.abbr} /> : <TeamLogo id={n.team} size={22} />}</span>
           <span className="nt-text"><b>{L(n.title)}</b><small>{L(n.body)}</small></span>
           <span className="nt-when">
             {n.when === 'today' ? t('noti.hoursAgo', { n: n.ago }) : md(n.date)}

@@ -36,6 +36,22 @@ function Timeline({ onAsk }) {
   )
 }
 
+// 첫 화면 질문에서 팀 색으로 칠할 단어 (글자 색만 바뀌고 크기·위치는 그대로)
+const KEYWORD = {
+  where: { ko: 'T1 경기', en: 'T1', zh: 'T1 的比赛', vi: 'trận T1' },
+  superweek: { ko: '슈퍼 위크', en: 'Super Week', zh: '超级周', vi: 'Super Week' },
+  playoff: { ko: '플레이오프', en: 'playoffs', zh: '季后赛', vi: 'playoff' },
+  next: { ko: '다음 경기', en: 'next match', zh: '下一场比赛', vi: 'Trận tiếp theo' },
+  pick: { ko: '어느 팀', en: 'Which team', zh: '哪支战队', vi: 'đội nào' },
+}
+// 글자에 쓰는 팀 색: 어두운 색은 검은 배경에서 잘 안 읽혀서 밝은 색으로. 팀 미선택은 연보라, T1은 밝은 핑크 (나머지 팀은 팀 색 그대로)
+const TEXT_COLOR = { none: '#a99bff', t1: '#ff6078' }
+function Tint({ text, word }) {
+  const i = text.indexOf(word)
+  if (i < 0) return text
+  return <>{text.slice(0, i)}<em>{word}</em>{text.slice(i + word.length)}</>
+}
+
 // 포로 그림 (헤드셋은 원래 보라색 그대로)
 function PoroPic() {
   return <img className="pc-poro-pic" src={img('chat/poro.webp')} alt="" aria-hidden="true" />
@@ -74,7 +90,8 @@ function WinkPoro() {
 }
 
 export default function PoroChat({ open, onClose }) {
-  const { t, L } = useApp()
+  const { t, L, state } = useApp()
+  const textColor = TEXT_COLOR[(state.teamTheme && state.teamId) || 'none'] || 'var(--point)'
   const nav = useNavigate()
   const [msgs, setMsgs] = useState([]) // { from: 'me'|'poro', text, id }
   const [typing, setTyping] = useState(false)
@@ -87,10 +104,11 @@ export default function PoroChat({ open, onClose }) {
   const startDrag = (e) => {
     if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { id: e.pointerId, y: e.clientY, time: e.timeStamp }
+    drag.current = { id: e.pointerId, y: e.clientY, track: [{ y: e.clientY, t: e.timeStamp }] }
   }
   const moveDrag = (e) => {
     if (drag.current?.id !== e.pointerId) return
+    drag.current.track.push({ y: e.clientY, t: e.timeStamp })
     const sheet = e.currentTarget.parentElement
     sheet.style.transition = 'none'
     sheet.style.translate = '0 ' + Math.max(0, e.clientY - drag.current.y) + 'px'
@@ -101,12 +119,15 @@ export default function PoroChat({ open, onClose }) {
     drag.current = null
     const sheet = e.currentTarget.parentElement
     const dy = e.clientY - start.y
-    const close = e.type === 'pointerup' && (dy > Math.min(120, sheet.clientHeight * 0.18) ||
-      (dy > 36 && dy / Math.max(1, e.timeStamp - start.time) > 0.65))
+    // 손을 떼기 직전 0.1초의 속도: 아래로 휙 내리면 조금만 끌어도 끝까지 내려가고, 위로 휙 올리면 다시 올라가요
+    const near = start.track.find((p) => e.timeStamp - p.t < 100)
+    const v = near ? (e.clientY - near.y) / Math.max(16, e.timeStamp - near.t) : 0
+    const close = e.type === 'pointerup' && v > -0.3 && (dy > Math.min(120, sheet.clientHeight * 0.18) || (dy > 24 && v > 0.3))
     sheet.style.transition = ''
     sheet.style.translate = close ? '0 100%' : ''
     if (close) {
       sheet.style.pointerEvents = 'none'
+      sheet.parentElement.style.background = 'transparent' // 뒤의 어둠도 같이 걷혀요
       const finish = () => { if (sheet.isConnected) onClose() }
       const animations = sheet.getAnimations().filter(a => a.transitionProperty === 'translate')
       Promise.allSettled(animations.map(a => a.finished)).then(finish)
@@ -144,7 +165,7 @@ export default function PoroChat({ open, onClose }) {
   if (!open) return null
   return createPortal(
     <div className="pc-dim" onClick={onClose}>
-      <section className="pc" role="dialog" aria-modal="true" aria-label={t('poro.title')} onClick={(e) => e.stopPropagation()}>
+      <section className="pc" style={{ '--pc-txt': textColor }} role="dialog" aria-modal="true" aria-label={t('poro.title')} onClick={(e) => e.stopPropagation()}>
         <div className="pc-drag" onPointerDown={startDrag} onPointerMove={moveDrag}
           onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
           <span className="pc-grab" />
@@ -164,7 +185,7 @@ export default function PoroChat({ open, onClose }) {
               <p>{t('poro.helloSub')}</p>
               <small>{t('poro.often')}</small>
               <div className="pc-chips">
-                {CHIPS.map((id) => <button key={id} onClick={() => askId(id)}>{L(QA[id].q)}</button>)}
+                {CHIPS.map((id) => <button key={id} onClick={() => askId(id)}><Tint text={L(QA[id].q)} word={L(KEYWORD[id])} /></button>)}
               </div>
             </div>
           ) : (
