@@ -212,7 +212,7 @@ export default function Watch() {
   const [seen, setSeen] = useState({})
   const [started, setStarted] = useState(null) // 재생을 한 번이라도 누른 영상 (그때부터 유튜브를 불러와요)
   const [failed, setFailed] = useState({}) // 유튜브가 막힌 영상. 그 영상만 썸네일로 보여주고 다른 영상은 그대로 재생해요
-  const noYt = !!cur && !!failed[cur.id] // 이때는 썸네일이 천천히 움직이고 시간만 흘러요
+  const noYt = !!cur && (tab === 'hl' || !!failed[cur.id]) // 하이라이트는 유튜브에서 외부 재생이 막혀 있어서 처음부터 영상을 안 불러와요. 이때는 썸네일이 천천히 움직이고 시간만 흘러요
   const pos = cur ? seen[cur.id] ?? cur.len * VOD_FROM : 0
   const setPos = (sec) => setSeen((s) => ({ ...s, [cur.id]: sec }))
   const endVod = () => { setPaused(true); setStarted(null); setPos(0) }

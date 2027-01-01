@@ -7,6 +7,8 @@ export const startsAtHero = () => {
     return false;
   }
 };
+// 다른 화면에 갔다가 홈으로 돌아왔는지 (Home.jsx 가 주소에 붙여 줌). 이때는 하이라이트부터 보여 줍니다.
+export const startsAtHighlight = () => new URLSearchParams(location.search).get('from') === 'back';
 export const saveStart = (hero) => {
   try {
     localStorage.setItem(KEY, hero ? 'hero' : 'intro');
