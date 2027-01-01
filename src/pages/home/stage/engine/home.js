@@ -3,10 +3,11 @@
 import { CARD_PACE } from './cards.js';
 import heroShader from './hero.frag.glsl?raw';
 import { HIGHLIGHTS, IMG } from './images.js';
-import { startsAtHero } from '../startMode.js';
+import { startsAtHero, startsAtHighlight } from '../startMode.js';
 import { createLights } from './lights.js';
 
 export function startHome() {
+  const spot = document.getElementById('sc').scrollTop; // 굿즈를 보고 돌아왔으면 보던 자리 (sections/Goods.jsx 가 먼저 옮겨 둠). 아래 준비 과정에서 0이 되므로 미리 기억
   document.getElementById('arenaImg').src = IMG['arena_t1.jpg'];
   document.getElementById('crowdImg').src = IMG['crowd_t1.webp'];
 
@@ -3238,7 +3239,10 @@ void main(){
   {
     // 열면 검은 화면에서 인트로 → 히어로에서 멈춤 → 스크롤하면 하강
     setFace(0);
-    setMode(startsAtHero() ? 'again' : 'first'); // 온보딩을 건너뛰기로 해 두었으면 히어로부터
+    const back = startsAtHighlight();
+    setMode(back || startsAtHero() ? 'again' : 'first'); // 온보딩을 건너뛰기로 해 두었으면 히어로부터
+    if (spot > hero.offsetHeight - H) sc.scrollTop = spot;
+    else if (back) goLand(); // 다른 화면에서 돌아왔으면 등장과 히어로를 건너뛰고 하이라이트부터
     const loading = $('loading'),
       from = performance.now();
     const wait = setInterval(() => {
