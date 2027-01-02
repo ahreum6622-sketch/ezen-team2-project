@@ -409,11 +409,11 @@ section > .btn {
   background: conic-gradient(var(--arc));
 }
 .card-glow {
-  filter: blur(8px);
+  filter: blur(4px); /* 빛이 번지는 범위: 이 값과 아래 --band 를 키우면 넓어져요 */
   opacity: 0.9; /* 번지는 빛의 세기 */
 }
 .card-glow .card-ring {
-  --band: 6px;
+  --band: 3px;
   --arc: transparent 0deg 216deg, var(--light) 262deg 306deg, transparent 344deg;
 }
 .lit .card-ring {

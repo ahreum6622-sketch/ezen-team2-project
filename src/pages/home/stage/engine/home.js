@@ -1,5 +1,6 @@
 // 등장(인트로) → 히어로 → 하강 → 하이라이트의 움직임
 // 화면 요소를 id로 찾아 직접 움직입니다. 요소는 components/TrophyStage.jsx에 있습니다.
+import { STUDIO } from './studioState.js';
 import { CARD_PACE } from './cards.js';
 import heroShader from './hero.frag.glsl?raw';
 import { HIGHLIGHTS, IMG } from './images.js';
@@ -69,13 +70,13 @@ export function startHome() {
     `<svg class="pl ${c}" style="width:${w}px;${st}" viewBox="0 0 1000 252" role="img" aria-label="PENTA"><use href="#penta"/></svg>`;
   const hPC = (w, y) => hPL(w, `left:${195 - w / 2}px;top:${y}px`); // 가운데 로고
   const hTX = (h, st, c = '') => `<p class="tx ${c}" style="${st}">${h}</p>`;
-  const hS1 = '당신의 응원으로 완성되는 다섯 번째 조각',
-    hS2 = '당신의 응원으로 완성되는<br>다섯 번째 조각';
+  const hS1 = 'All of LCK, wherever you are',
+    hS2 = 'All of LCK,<br>wherever you are';
   const hTC = (y, h = hS1, c = '') => hTX(h, `left:0;width:390px;top:${y}px`, 'c ' + c); // 가운데 문구
   const hLN = (st) => `<i class="ln" style="${st}"></i>`;
   const hAPP = 'LCK FAN APP',
     hCR = '© 2026 PENTA';
-  const hS3 = '당신의 응원으로<br>완성되는<br>다섯 번째 조각';
+  const hS3 = 'All of LCK,<br>wherever<br>you are';
   const tMid = (v, H) => v.m + (v.h - H) / 2; // 자리 한가운데
   const tFor = (v, ...a) => a[v.s] ?? a[0];
   const gA = '가운데 묶음',
@@ -365,7 +366,7 @@ export function startHome() {
       h0: 84,
       st: 478,
       m: 3,
-      cup: { yb: 752, zoom: 2.115, el: -20 },
+      cup: { yb: 770, zoom: 2.9, el: -28 },
       L: { env: 1, rim: 1.6, kick: 1.3, down: 0.2, glow: 0.5 },
       b: '',
       f: '<div class="fade"></div>',
@@ -1006,6 +1007,7 @@ void main(){
     from: null,
     m: 1,
     pick: lpick[0],
+    sapphire: () => window.cupLook?.gem === GEMS[1], // 기본 사파이어인지 (별도 시안 polish.js가 읽음)
     foot(e = 0, sec = 99, t = 0) {
       const L = footOf(this.pick, e, sec, t);
       return this.from && this.m < 1 ? lz(footOf(this.from, e, sec, t), L, smooth(this.m)) : L;
@@ -1210,6 +1212,8 @@ void main(){
     st.transform = `matrix3d(${((x1 - x0) / W) * high},${(eye + top) * k},0,${k},0,${high / H},0,0,0,0,1,0,${x0 * high},${(eye + top) * d0 - eye},0,${d0})`;
     return clamp((2.95 - Math.abs(t)) / 0.25); // 화면 밖에서는 숨김
   }
+  // 위쪽 양옆 카드: 무지개처럼 가운데가 가장 높고 바깥으로 갈수록 내려감 (내리는 정도 px · 기울기 도)
+  const ARC = { down: 36, skew: 14 };
   function pRender(flow = 1, move = null, el = 99) {
     // flow: 등장 진행도 0→1 (평소에는 1) · move: 한 칸 넘어가는 중
     const width = 390,
@@ -1265,6 +1269,7 @@ void main(){
         y,
         z: isRear ? 1 : z,
         rotateY,
+        skew: 0,
         scale: isRear ? scale : scale * FS,
         opacity,
         zIndex,
@@ -1272,6 +1277,7 @@ void main(){
         contrast,
         saturation,
         blur,
+        ...(absSlot === 1 && { y: y + ARC.down, skew: slot * ARC.skew }),
         w: isRear ? 78 * RS : 256,
         h: isRear ? 114.3 * RS : 352, // 뒤 카드는 가운데 카드의 크기
         isRear,
@@ -1294,7 +1300,7 @@ void main(){
         // 모서리: 카드마다 다른 배율(크기 × 원근)을 되돌려 화면에서는 모두 8px
         st.setProperty('--r', (ROUND / ((DECKZ * p.scale * sx * 835) / (835 - p.z))).toFixed(2) + 'px');
         st.transformOrigin = '';
-        st.transform = `translateX(-50%) translate3d(${p.x}px, ${y}px, ${p.z}px) rotateY(${p.rotateY}deg) scale(${p.scale * sx}, ${p.scale * sy})`;
+        st.transform = `translateX(-50%) translate3d(${p.x}px, ${y}px, ${p.z}px) rotateY(${p.rotateY}deg) skewY(${p.skew}deg) scale(${p.scale * sx}, ${p.scale * sy})`;
       }
       st.filter = `brightness(${p.brightness}) contrast(${p.contrast}) saturate(${p.saturation}) blur(${p.blur + haze}px)`;
       card.classList.toggle('is-rear', p.isRear);
@@ -1478,7 +1484,7 @@ void main(){
     { passive: false },
   );
   addEventListener('keydown', (e) => {
-    if (lockTop !== null && ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) e.preventDefault();
+    if (lockTop !== null && ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && !e.target.closest?.('input,button')) e.preventDefault();
   });
 
   let W = 390,
@@ -2291,13 +2297,17 @@ void main(){
       if (heroDone && el >= 0) fromBlack = false;
     }
     const onStage = el >= heroAt;
+    const prismMoved = STUDIO.frame(now, el - heroAt, fel, LAND); // 트로피와 연기를 그리기 전에 빛의 자리부터 정함
     if (cup?.on) {
       if (fel >= 0) cup.intro(fel, LAND, el - heroAt, heroLen);
       else if (onStage) cup.hero(el - heroAt, heroLen);
       else if (staged) cup.hero(0, heroLen);
     }
     if (onStage) lights.frame({ t: el - heroAt, fel, land: LAND, now });
-    if (lights.tinting() && fel >= LAND && cup?.on) cup.draw(); // 하이라이트: 트로피와 단상에 비친 빛도 배경과 함께 서서히 물듦
+    // 하이라이트: 트로피와 단상에 비친 빛도 배경과 함께 서서히 물듦. 앉은 뒤 느리게 도는 동안은 intro가 그리므로, 트로피가 멈춰 있을 때(움직임 줄이기)와 손으로 옮긴 뒤에만 여기서 그림
+    const tint = lights.tinting(),
+      still = fel >= LAND + 1.3;
+    if (cup?.on && still && !cup.coasting && (prismMoved || tint)) cup.draw();
     if (fel >= LAND && HBG.vis) window.heroBg(0, 1, 1, 0); // 하이라이트에서는 히어로 배경이 남지 않음
     if (onStage !== staged) {
       staged = onStage;

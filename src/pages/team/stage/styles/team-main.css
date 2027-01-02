@@ -7,9 +7,9 @@
   src: url(/team/fonts/anton.woff2) format('woff2');
 }
 
-/* 맨 위: 로고 가운데 135 · 카드 242 · 점 572 · 첫 묶음 650 (카드는 PlayerCarousel.jsx · ThemeCards.jsx) */
+/* 맨 위: 로고 가운데 135 · 카드 242 · 점 572 · 첫 묶음 698(점에서 120 아래) (카드는 PlayerCarousel.jsx · ThemeCards.jsx) */
 .screen:is(.team-main, .theme-picker) {
-  padding-top: 610px;
+  padding-top: 658px;
 }
 .screen:is(.team-main, .theme-picker) .hero-logo {
   top: 52px;
@@ -18,9 +18,9 @@
   zoom: 0.665;
 }
 
-/* 묶음 사이: 공통 규칙 72 */
+/* 묶음 사이 120: 공통 규칙 72 보다 48 넓게 (홈 · 팀 메인만 예외) */
 .screen:is(.team-main, .theme-picker) .sections {
-  gap: var(--rule-gap);
+  gap: calc(var(--rule-gap) + 48px);
   padding-top: 40px;
   padding-bottom: 139px;
 }

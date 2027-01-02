@@ -378,7 +378,7 @@ export const numbers = (v, h, team = NO_TINT) => {
     uCS: tint([0.8, 0.82, 0.86], v.st, [0.46, 0.64, 0.95], [0.95, 0.74, 0.52]),
   };
 };
-export const UNIFORMS = `uniform vec4 uC,uB,uM,uN,uP,uO;uniform vec3 uCB,uCS;uniform vec3 uG;uniform vec4 uW,uF;uniform vec2 uD;uniform vec3 uTC,uTD;uniform vec4 uTK;uniform vec3 uQ;uniform float uS;`;
+export const UNIFORMS = `uniform vec4 uC,uB,uM,uN,uP,uO;uniform vec3 uCB,uCS;uniform vec3 uG;uniform vec4 uW,uF;uniform vec2 uD;uniform vec3 uTC,uTD;uniform vec4 uTK;uniform vec3 uQ;uniform float uS;uniform vec2 uPr;uniform vec4 uBl;uniform float uBm,uBo,uHi,uFront;uniform vec3 uGa,uGb;`;
 // @warp · @draw: 시작할 때의 빛(intros.js)이 끼어드는 자리. 평소에는 비어 있음
 export const GLSL = `
  // 연기: uS는 속도를 곱해 쌓은 시간
@@ -402,6 +402,8 @@ export const GLSL = `
  float sa=mix(.42,sm,uQ.x);
  vec3 A=uCS*sa*exp(-length((P-uO.xy-m)/(vec2(170.,250.)*uM.y)))*.34*uM.x;
  A+=uCS*vec3(.875,.878,.907)*sa*soft(P-vec2(uO.x,0.),vec2(0.,FL-20.),240.,80.)*.3*uN.y;
+ // 6안(studio.js): 주광이 있는 쪽 연기만 결을 따라 밝아짐. uPr.y가 0이면 원래 그대로
+ float px=(P.x-uPr.x*165.+uPr.x*(Y-430.)*.16+(s-.5)*110.)/150.;A*=mix(1.,.5+1.15*exp(-px*px),uPr.y);
  float tn=1.;
  /*@draw*/
  // 팀 색: 빛이 맺힌 가운데는 흰빛에 가깝게 남기고, 퍼진 빛과 연기일수록 팀 색으로 물듦

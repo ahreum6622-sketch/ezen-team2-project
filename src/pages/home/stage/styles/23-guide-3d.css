@@ -5,7 +5,7 @@
   --bar-bottom: 70px;
   position: relative;
   height: max(600px, calc(100dvh - var(--bar-top) - var(--bar-bottom)));
-  margin-top: calc(var(--rule-gap) - 23px); /* 사진 안쪽 여백까지 더하면 제목 위가 섹션 간격이 돼요 */
+  margin-top: calc(var(--ds-section) - 23px); /* 사진 안쪽 여백까지 더하면 제목 위가 섹션 간격이 돼요 */
   scroll-margin-top: var(--bar-top);
   overflow: hidden;
   background: #0c0c0c;

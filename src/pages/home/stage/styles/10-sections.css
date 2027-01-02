@@ -9,7 +9,7 @@
   letter-spacing: 0.2px;
 }
 .nx-sec {
-  margin-top: calc(var(--rule-gap) - 17px); /* POG 제목 위 빈칸 17px 을 더하면 섹션 간격이 돼요 */
+  margin-top: calc(var(--ds-section) - 17px); /* POG 제목 위 빈칸 17px 을 더하면 섹션 간격이 돼요 */
 }
 #phone #ranking {
   margin-top: 56px;

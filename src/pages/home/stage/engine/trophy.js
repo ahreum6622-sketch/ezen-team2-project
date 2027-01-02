@@ -2,6 +2,10 @@
 // trophy-light.glb(가벼운 것)를 먼저 보여 주고, trophy-full.glb(약 72만 면, 질감 2048px)가 준비되면 바꿉니다.
 import * as THREE from 'three';
 import { asset } from '../asset.js';
+import { CROWN_RIM } from '../data/trophy-light.js';
+import { makeRimField } from './rimField.js';
+import { POLISH, POLISHBOX, POLISHGEM, POLISHROOM, PRISM, SOFT, writePolish } from './polish.js';
+import { STUDIO } from './studioState.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -93,10 +97,17 @@ function makeFinish(light) {
       floorY: { value: 0.17 },
       mid: { value: new THREE.Vector2(0.5, 0.35) },
       vel: { value: new THREE.Vector2() },
+      rim: { value: new THREE.Vector4() }, // 왕관 가장자리 팀 색 (rgb, 세기). 하이라이트에서만
+      rimY: { value: new THREE.Vector3() }, // 시작되는 높이 2 · 보석 빼는 정도
+      rimMap: { value: null },
     },
     vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: `
-      varying vec2 vUv;uniform sampler2D map;uniform vec2 px;uniform vec3 lift;uniform float floorY;uniform vec2 mid,vel;
+      varying vec2 vUv;uniform sampler2D map;uniform vec2 px;uniform vec3 lift;uniform float floorY;uniform vec2 mid,vel;uniform vec4 rim;uniform vec3 rimY;uniform sampler2D rimMap;
+      vec3 tone(vec3 c){
+        c*=${light.gain.toFixed(3)}*pow((c.r+c.g+c.b)/3.,${(light.contrast - 1).toFixed(3)});c=clamp(c,0.,1.);
+        return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+      }
       vec4 at(vec2 p){
         vec4 t=texture2D(map,p);if(t.a<.003)return vec4(0.);
         vec3 c=max(t.rgb/t.a+lift,1e-5);
@@ -113,9 +124,28 @@ function makeFinish(light) {
         c.rgb=clamp(c.rgb+(g.rgb-n.rgb)*SHARP*step(.98,n.a),0.,c.a);
         // 움직임 잔상: 이동 방향으로 여러 번 겹쳐 찍음 (멈추면 계산하지 않음)
         if(dot(vel,vel)>1e-7){vec2 w=vel*smoothstep(floorY+.01,floorY+.07,vUv.y);vec4 m=vec4(0.);for(int i=0;i<12;i++)m+=at(vUv+w*(float(i)/11.-.5));c=mix(c,m/12.,smoothstep(0.,.006,length(w)));}
+        // 파란 보석 위쪽: 아래쪽처럼 외곽선에서 밝게 빛나고 안쪽으로 금방 사라지는 팀 색
+        float ry=rim.w*smoothstep(rimY.x,rimY.y,vUv.y);
+        if(ry>.001){
+          vec4 f=texture2D(rimMap,vUv);
+          if(f.r<17.&&c.a>.01){
+            vec2 st=px*5.;vec4 f1=texture2D(rimMap,vUv+vec2(st.x,0.)),f2=texture2D(rimMap,vUv-vec2(st.x,0.)),f3=texture2D(rimMap,vUv+vec2(0.,st.y)),f4=texture2D(rimMap,vUv-vec2(0.,st.y));
+            vec2 n=c.a>.5?vec2(f2.b-f1.b,f4.b-f3.b):vec2(f1.g-f2.g,f3.g-f4.g);   // 외곽선이 바라보는 쪽
+            vec3 m=c.rgb/c.a,col=tone(rim.rgb*.62);float lu=dot(m,vec3(.3,.55,.15));
+            float stone=1.-.9*rimY.z*smoothstep(.05,.2,m.b-max(m.r,m.g)*1.25),gold=1.-.35*smoothstep(.12,.3,m.r-m.b);
+            float k=RIMK*exp(-max(f.r-.9,0.)/RIMW*1.3)*(1.-smoothstep(2.5,7.,f.b-f.r))*ry*mix(1.,RIMTOP,smoothstep(.35,.9,n.y/(length(n)+.01)))*stone*gold;
+            c.rgb=mix(m,min(col*(.95+.2*lu),vec3(1.)),k*.97)*c.a;
+          }
+        }
         gl_FragColor=c;
       }`,
-    defines: { FRINGE: '0.', SHARP: '.55' },
+    defines: {
+      FRINGE: '0.',
+      SHARP: '.55',
+      RIMW: CROWN_RIM.width.toFixed(3),
+      RIMK: CROWN_RIM.power.toFixed(3),
+      RIMTOP: CROWN_RIM.top.toFixed(3),
+    },
   });
   const scene = new THREE.Scene();
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
@@ -1143,11 +1173,10 @@ const BASE = (d, h, t, land, ht, hlen) => {
     dive = v ? v.px * soft(t, 2 / v.at) * (1 - ss(d, 0.45, 1)) : 0; // 화면에서 실제로 떨어지는 거리
   const zoom = 1 + (FLOAT.zoom * o.zoom - 1) * rest ** (v ? 0.85 : 1.2),
     down = rest * (FLOAT.foot + o.drop - 70 * Math.sin(Math.PI * e)) - dive;
-  // 회전: 정한 바퀴 수만큼 돌아 정면에서 끝남. soft가 있으면 단상에 닿은 뒤 남은 각도를 천천히 마저 돎
-  const way = f.link ? -1 : 1,
-    left2 = 1 - fall(t / (land * (1 + 0.13 * Math.min(1, f.soft))));
+  // 회전: 정한 바퀴 수만큼 돌아 정면에 온 뒤, 멈추지 않고 아주 느린 회전으로 이어짐 (landTurn)
+  const way = f.link ? -1 : 1;
   if (motionOn(ht)) FLOAT.turn = floatTurn(ht, hlen, f);
-  if (FLOAT.k === null || left2 <= 0) FLOAT.k = Math.round((FLOAT.turn + way * SPEED.spin) / 360);
+  if (FLOAT.k === null) FLOAT.k = Math.round((FLOAT.turn + way * SPEED.spin) / 360);
   // 눌림: 닿는 순간 트로피와 단상 안쪽 단이 함께 살짝 내려갔다가 돌아옴
   const dip = -0.021 * f.press * soft(t - land * 0.945, 10);
   const k = window.heroLook ?? {},
@@ -1167,7 +1196,7 @@ const BASE = (d, h, t, land, ht, hlen) => {
     zoom,
     drop: down + 17 * up,
     pan: left * zoom - down,
-    turn: (FLOAT.turn - 360 * FLOAT.k) * left2,
+    turn: motionOn(ht) ? landTurn(t, land, leftTurn()) : 0,
     tilt: 5 * Math.sin(Math.PI * e) + o.tilt * rest - 1.4 * up,
     ...over(left / 203),
     dip,
@@ -1175,6 +1204,23 @@ const BASE = (d, h, t, land, ht, hlen) => {
     fx: { follow: true, down: { a: 0.8 * mix(1, k.down ?? 1, w) * (1 - ss(e, 0.55, 0.85)) } },
   };
 };
+// 착지 회전: 가장 빠른 순간부터 팽이가 풀리듯 힘이 서서히 빠지고, 멈추지 않은 채 아주 느린 회전(초당 DRIFT°)으로 이어짐.
+//   앞부분은 원래 하강 곡선 그대로이고, 속도와 가속도가 꺾이는 곳이 없음. A: 정면까지 남은 각도
+export const DRIFT = 6;
+const landTurn = (t, land, A) => {
+  const a = 1.5,
+    p = SPEED.pow,
+    v = ((a - 1) / (p * a - 1)) ** (1 / a), // 하강이 가장 빠른 순간
+    tp = v * land,
+    q0 = (1 - v ** a) ** p,
+    w0 = (p * a * v ** (a - 1) * (1 - v ** a) ** (p - 1)) / land,
+    tau = q0 / (2 * w0),
+    x = (t - tp) / tau,
+    g = t < tp ? (1 - sat(t / land) ** a) ** p : w0 * tau * (2 + x) * Math.exp(-x),
+    D = (s) => ((s = Math.max(0, s - tp)), s - 0.5 * (1 - Math.exp(-s / 0.5)));
+  return A * g + DRIFT * (D(land + 1.3) * (1 - g) - D(t));
+};
+const leftTurn = () => FLOAT.turn - 360 * (FLOAT.k ?? 0);
 const motionOn = (ht) => Number.isFinite(ht) && ht < 90; // 움직임 줄이기에서는 회전 없음
 const MOTION = [
   // ── 단상에서 솟기 ──
@@ -1655,6 +1701,10 @@ const CUP = {
   uGemA: { value: new THREE.Vector3() },
   uGemB: { value: new THREE.Vector3() },
   uGemK: { value: new THREE.Vector2() },
+  uPrism: { value: 0 }, // 6안 프리즘의 보석 반짝임. 0이면 꺼짐
+  uPrismK: { value: new THREE.Vector4(...PRISM) },
+  uPolishS: { value: new THREE.Vector4(...SOFT) }, // 별도 시안: 보석 안쪽을 채우는 넓은 빛
+  uPolish: { value: new THREE.Vector4(1, 1, 0, 0) }, // 별도 시안(polish.js): 주광 폭 · 세기 · 금속 적용량 · 사파이어 적용량
   uGemP: { value: Array.from({ length: 35 }, () => new THREE.Vector4(0, 0, 1, 9)) },
   uNekP: { value: Array.from({ length: 35 }, () => new THREE.Vector4(0, 0, 1, 9)) },
   uFa: { value: new THREE.Vector4(1, 0, 0, 0) },
@@ -1666,6 +1716,8 @@ const CUP = {
   uTopC: { value: new THREE.Vector3(1, 1, 1) },
   uRf: { value: new THREE.Vector4(0, 0.4, 0, 1) }, // 팀 색 반사광: 컵 세기 · 넓이 · 쪽(-1 왼쪽, 1 오른쪽) · 길이
   uRfC: { value: new THREE.Vector3(1, 1, 1) },
+  uGlow: { value: 0 }, // 팀 조명 색이 은색에 비치는 반사광의 세기
+  uEdge: { value: new THREE.Vector3(1, 1, 1) }, // 반사광의 팀 색
   uRfW: { value: new THREE.Vector3(0, 0.78, 0.6) }, // 왕관: 세기 · 아래 경계 · 넓이
   uRfS: { value: new THREE.Vector2(0, 0.55) }, // 기둥과 받침 세기 · 컵과 기둥이 나뉘는 높이(받침 0, 왕관 끝 1)
   uRfB: { value: new THREE.Vector2(0, 1) }, // 카메라가 있는 쪽(좌우 각도)
@@ -1678,12 +1730,7 @@ const CUP = {
 // 금속에 비치는 조명판 네 장(uBox: 각도·높이·너비·길이, uBoxI: 세기·번짐)과 둘레를 두르는 은은한 띠(uFill). uLit 0이면 원래 반사
 const LITGLSL = `uniform float uLit,uGain,uFill;uniform vec4 uBox[4];uniform vec2 uBoxI[4];
 float litBand(float el,float c,float h,float f){return 1.-smoothstep(-f,f,abs(el-c)-h*.5);}
-float litBox(vec3 R,float rough){
-  float el=degrees(asin(clamp(R.y,-1.,1.))),az=degrees(atan(R.x,R.z)),ce=max(.18,cos(radians(el))),blur=rough*62.,v=0.;
-  for(int i=0;i<4;i++){if(uBoxI[i].x<.001)continue;vec4 B=uBox[i];float f=length(vec2(uBoxI[i].y,blur));
-    vec2 q=vec2(abs(mod(az-B.x+540.,360.)-180.)*ce-B.z*.5,abs(el-B.y)-B.w*.5);float d=length(max(q,0.))+min(max(q.x,q.y),0.);
-    float m=min(B.z,B.w);v+=uBoxI[i].x*(1.-smoothstep(-f,f,d))*(m/(m+.5*max(0.,f-uBoxI[i].y)));}
-  return v;}
+${POLISHBOX}
 vec3 litFill(vec3 R,float rough){float el=degrees(asin(clamp(R.y,-1.,1.))),blur=rough*62.;
   float g=sqrt(196.+blur*blur),b=(.66*litBand(el,52.,34.,g)+.24*litBand(el,4.,16.,g)+.46*litBand(el,-38.,26.,g))*uFill;
   return b*vec3(.9,.95,1.)+vec3(.05,.055,.07);}
@@ -1798,36 +1845,38 @@ const setLook = () => {
 };
 // 시선이 깎인 면에서 꺾여 들어가 안쪽 면에 두세 번 반사된 뒤 나와 닿는 빛을 더함. 지나온 길이만큼 색이 짙어짐
 const FOOTGLSL = `uniform vec4 uFa,uFb;uniform float uFz;uniform vec2 uFc;
+${POLISHROOM}
 vec3 footRoom(vec3 R,float rough){   // 받침만 따로 비추는 빛. 받침 위쪽은 원래 빛 그대로
-  vec3 L=litRoom(R,rough);float w=1.-smoothstep(uFc.y-.038,uFc.y,vL.y);if(w<.002)return L;
+  vec3 L=polishedRoom(R,rough);float w=1.-smoothstep(uFc.y-.038,uFc.y,vL.y);if(w<.002)return L;
   float y=clamp(vL.y/.3,0.,1.),id=floor(vL.y/.043),a=radians(uFa.z*(y-.5)+uFc.x*((2.*y-1.)*(2.*y-1.)-.33)+uFb.w*(fract(sin(id*12.99)*43758.5)-.5)),c=cos(a),s=sin(a);
   float el=degrees(asin(clamp(R.y,-1.,1.))),az=degrees(atan(R.x,R.z)),v=litBox(vec3(c*R.x+s*R.z,R.y,c*R.z-s*R.x),min(1.,rough+uFa.y))*uFa.x;
   float lead=cos(radians(az-uBox[0].x)),cam=abs(mod(az-uFz+540.,360.)-180.);
   v+=uFa.w*6.5*(1.-smoothstep(8.,30.,abs(el-37.)))*(.22+.78*smoothstep(-.7,.95,lead));                       // 가로 결: 위에서 내려와 마디마다 가로로 맺힘
-  v+=uFb.y*7.*exp(-pow((cam-124.)/20.,2.))*(1.-smoothstep(30.,62.,abs(el-8.)));                                // 양쪽 가장자리
+  float ca=(cam-124.)/20.;v+=uFb.y*7.*exp(-ca*ca)*(1.-smoothstep(30.,62.,abs(el-8.)));                                // 양쪽 가장자리
   v*=uFb.x>=0.?mix(1.,smoothstep(.05,1.,y),uFb.x):mix(1.,1.-smoothstep(.12,.8,y),-uFb.x);
   return mix(L,(vec3(v)+litFill(R,min(1.,rough+uFa.y*.5))*uFb.z)*uGain,w);}`;
 const GEMGLSL = `uniform float uGemOn;uniform vec3 uGemA,uGemB;uniform vec2 uGemK;uniform vec4 uGemP[35],uNekP[35];uniform mat4 uInv,uSpin;
-vec3 gemPos,gemCen;float gemRad;mat3 gemAxis;bool gemNeck;
+vec3 gemCen=vec3(0.);float gemRad=1.;mat3 gemAxis=mat3(1.);bool gemNeck=false;
 vec4 gemPl(int i){return gemNeck?uNekP[i]:uGemP[i];}
 float gemStudio(vec3 w){   // 보석 전용 작은 등: 카메라 기준으로 고정돼 있어 트로피가 돌면 면마다 번쩍임
   vec3 v=normalize((viewMatrix*vec4(w,0.)).xyz);float s=.012+.13*smoothstep(.1,1.,v.y);
   s+=2.6*smoothstep(.86,.93,dot(v,vec3(-.52,.62,.587)))+5.*smoothstep(.975,.992,dot(v,vec3(.6,.35,.72)))+3.4*smoothstep(.965,.985,dot(v,vec3(-.15,-.45,.88)))+2.*smoothstep(.9,.95,dot(v,vec3(.2,.93,.3)))+3.*smoothstep(.95,.98,dot(v,vec3(-.9,.05,.43)))+1.1*smoothstep(.9,.96,dot(v,vec3(.93,-.2,.3)))+4.*smoothstep(.98,.993,dot(v,vec3(.28,-.75,.6)));
   return s;}
 vec3 gemEnv(vec3 d){vec3 w=normalize(mat3(uSpin)*(gemAxis*d));return min(max(litRoom(w,.05)-.05,0.),vec3(3.))*.6+gemStudio(w)*.7;}
+${POLISHGEM}
 vec3 gemTrace(vec3 p,vec3 d){
   float tn=-1e3,tf=1e3,far=-1e3;vec3 n=-d,nb=-d;
-  for(int i=0;i<35;i++){vec4 P=gemPl(i);if(P.w>9.)break;float k=dot(P.xyz,d),h=P.w-dot(P.xyz,p),t=h/k;if(k<0.){if(t>tn){tn=t;n=P.xyz;}}else tf=min(tf,t);if(-h>far){far=-h;nb=P.xyz;}}
+  for(int i=0;i<35;i++){vec4 P=gemPl(i);if(P.w>9.)break;float k=dot(P.xyz,d),h=P.w-dot(P.xyz,p),t=h/(abs(k)<1e-7?(k<0.?-1e-7:1e-7):k);if(k<0.){if(t>tn){tn=t;n=P.xyz;}}else tf=min(tf,t);if(-h>far){far=-h;nb=P.xyz;}}
   if(tn>=tf){n=nb;tn=0.;}
   p+=d*tn;float c=max(0.,-dot(n,d)),F=.077+.923*pow(1.-c,5.);
-  vec3 col=gemEnv(reflect(d,n))*F*uGemK.y,T=vec3(1.-F),e=refract(d,n,1./1.76);p-=n*1e-3;
+  vec3 surface=firstEnv(reflect(d,n))*F*uGemK.y,col=vec3(0.),T=vec3(1.-F),e=refract(d,n,1./1.76);p-=n*1e-3;
   for(int b=0;b<4;b++){
     float t=1e3;vec3 m=vec3(0.,0.,1.);for(int i=0;i<35;i++){vec4 P=gemPl(i);if(P.w>9.)break;float k=dot(P.xyz,e);if(k>1e-4){float u=(P.w-dot(P.xyz,p))/k;if(u<t&&u>-.02){t=u;m=P.xyz;}}}
     if(t>50.)break;t=max(t,0.);p+=e*t;T*=exp(-uGemA*t);
-    vec3 o=refract(e,-m,1.76);float R=1.;if(dot(o,o)>.01){float q=max(0.,dot(o,m));R=.077+.923*pow(1.-q,5.);col+=T*(1.-R)*gemEnv(o)*uGemK.x;}
-    T*=R;if(b==3||max(T.b,T.g)<.02){col+=T*gemEnv(e)*.55*uGemK.x;break;}
+    vec3 o=refract(e,-m,1.76);float R=1.;if(dot(o,o)>.01){float q=max(0.,dot(o,m));R=.077+.923*pow(1.-q,5.);col+=T*(1.-R)*innerEnv(o)*uGemK.x;}
+    T*=R;if(b==3||max(T.b,T.g)<.02){col+=T*innerEnv(e)*.55*uGemK.x;break;}
     e=reflect(e,m);p-=m*1e-3;}
-  return col*(gemNeck?1.35:1.)+uGemB;}
+  return finishGem(surface,col);}
 bool gemFind(vec3 L){   // 어느 보석인지 높이와 방향으로 찾음
   vec2 q=L.xz-vec2(-.0017,-.0005);float a=atan(q.x,q.y),st,of,rr;gemNeck=false;
   if(L.y>.9){st=1.256637;of=.5986;rr=.2352;gemCen.y=.9355;gemRad=.0141;}
@@ -1836,7 +1885,8 @@ bool gemFind(vec3 L){   // 어느 보석인지 높이와 방향으로 찾음
   else{gemNeck=true;gemCen=vec3(-.0017,.3625,-.0005);gemRad=.0915;gemAxis=mat3(1.);return true;}
   a=floor((a-of)/st+.5)*st+of;vec3 z=vec3(sin(a),0.,cos(a));gemCen.xz=z.xz*rr+vec2(-.0017,-.0005);gemAxis=mat3(vec3(z.z,0.,-z.x),vec3(0.,1.,0.),z);return true;}
 vec3 gemColor(vec3 L){
-  gemFind(L);vec3 cam=(uInv*vec4(cameraPosition,1.)).xyz,p=transpose(gemAxis)*(L-gemCen)/gemRad,o=transpose(gemAxis)*(cam-gemCen)/gemRad;
+  gemFind(L);
+  vec3 cam=(uInv*vec4(cameraPosition,1.)).xyz,p=transpose(gemAxis)*(L-gemCen)/gemRad,o=transpose(gemAxis)*(cam-gemCen)/gemRad;
   vec3 dx=dFdx(L),dy=dFdy(L);dx=transpose(gemAxis)*dx/gemRad;dy=transpose(gemAxis)*dy/gemRad;
   float px=max(length(dx),length(dy));int N=px>.05?4:2;vec3 c=vec3(0.);
   for(int i=0;i<N;i++){vec2 j=N==2?(i==0?vec2(-.25,-.25):vec2(.25,.25)):(i==0?vec2(-.125,-.375):i==1?vec2(.375,-.125):i==2?vec2(.125,.375):vec2(-.375,.125));vec3 q=p+clamp(dx,-.3,.3)*j.x+clamp(dy,-.3,.3)*j.y;vec3 g=gemTrace(q,normalize(q-o));c+=g/(1.+max(g.r,max(g.g,g.b))*.18);}
@@ -1873,7 +1923,7 @@ export function patchCup(root, key) {
         .replace(
           '#include <common>',
           `#include <common>
-        uniform float uClip,uClipGlow,uScan,uDiss,uCut;uniform vec4 uGold;uniform vec3 uGoldK;uniform float uGoldY;uniform vec4 uTop,uRf;uniform vec3 uTopP,uTopC,uRfC;uniform vec2 uRfB,uRfS;uniform vec3 uRfW;float gemMask=0.,goldMask=0.;varying vec3 vL;varying float vWy,vS;
+        uniform float uClip,uClipGlow,uScan,uDiss,uCut;uniform vec4 uGold;uniform vec3 uGoldK;uniform float uGoldY;uniform vec4 uTop,uRf;uniform float uGlow;uniform vec3 uEdge;uniform vec3 uTopP,uTopC,uRfC;uniform vec2 uRfB,uRfS;uniform vec3 uRfW;float gemMask=0.,goldMask=0.;varying vec3 vL;varying float vWy,vS;
         float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
         float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
           return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
@@ -1901,10 +1951,8 @@ export function patchCup(root, key) {
         )
         .replace(
           '#include <envmap_physical_pars_fragment>',
-          LITENV.replace('vec3 getIBLIrradiance', FOOTGLSL + '\nvec3 getIBLIrradiance').replace(
-            'litRoom(reflectVec,roughness)',
-            'footRoom(reflectVec,roughness)',
-          ) +
+          LITENV.replace('vec3 getIBLIrradiance', FOOTGLSL + '\nvec3 getIBLIrradiance')
+            .replace('litRoom(reflectVec,roughness)', 'footRoom(reflectVec,roughness)') +
             '\n' +
             GEMGLSL,
         )
@@ -1938,6 +1986,14 @@ export function patchCup(root, key) {
           }
           float hold=min(s*.9,.9);
           outgoingLight=outgoingLight*mix(vec3(1.),uRfC*1.1+.04,hold)+uRfC*mix(vec3(.8),diffuseColor.rgb,.5)*s*.3;
+        }
+        if(uGlow>.001){   // 팀 조명 색 반사광: 트로피 바깥 윤곽에만 걸림. 안쪽 장식과 앞면의 은색은 그대로
+          vec3 wp=(uSpin*vec4(vL,1.)).xyz,v=normalize(vViewPosition),tc=uEdge.rgb/max(max(uEdge.r,max(uEdge.g,uEdge.b)),1e-3);
+          vec2 rd=normalize(wp.xz+vec2(1e-4)),ed=normalize(cameraPosition.xz-wp.xz);
+          float nv=max(dot(normal,v),0.),lu=dot(outgoingLight,vec3(.3,.55,.15));
+          float side=smoothstep(.5,.08,dot(rd,ed)),rim=pow(1.-nv,1.7);                 // side: 카메라에서 볼 때 트로피의 옆 끝인 정도
+          float k=side*smoothstep(.12,.72,rim)*(1.-.96*gemMask)*(1.-.35*goldMask);
+          outgoingLight=mix(outgoingLight,tc*(lu*.9+.16+.62*rim),min(k*uGlow,.94));
         }
         outgoingLight+=vec3(.2,.42,1.)*edge*1.7;
 #include <opaque_fragment>`,
@@ -2258,6 +2314,7 @@ export function makeFx(scene, homes) {
 }
 
 // 시점: 좌우 각도·위아래 각도(도), 크기, 위치(px), 자동 회전
+const HIGH = { grow: 1.16, low: 23 }; // 하이라이트의 트로피: 크기 배수 · 단상과 함께 아래로 내린 거리(px). 히어로에는 영향 없음
 export const DEFAULT_VIEW = { yaw: 0, pitch: 8.8, zoom: 1, x: 0, y: 0, turn: true };
 export const VIEW_RANGE = { yaw: [-180, 180], pitch: [-15, 60], zoom: [0.6, 1.8], x: [-120, 120], y: [-160, 60] };
 export function cleanView(v) {
@@ -2306,7 +2363,9 @@ export function mountTrophy(
     pose = REST,
     motion = -1,
     fx = null,
-    side = 0; // side: 양옆으로 넓힌 폭
+    side = 0, // side: 양옆으로 넓힌 폭
+    grow = 1,
+    low = 0;
   const marks = { floor: new THREE.Vector3(), mid: new THREE.Vector3() };
   const aimCamera = () => {
     // pose: 등장 중 카메라가 도는 각도(az·el), 다가감(zoom·dolly), 화면에서 볼 높이(focus)
@@ -2321,7 +2380,7 @@ export function mountTrophy(
     // 크기나 높이 각도를 바꿔도 바닥 위치는 그대로 두고, 옮긴 만큼만 움직입니다.
     const px = ((UNIT * z) / pose.dolly) * Math.cos(p),
       drop = AIM * px;
-    let py = pose.py;
+    let py = pose.py + low;
     if (pose.focus) py += pose.focus.w * (pose.focus.at - (204 + FLOOR + view.y - pose.focus.h * px)); // 204: 화면 위에서 상자까지
     camera.setViewOffset(
       W,
@@ -2556,11 +2615,14 @@ export function mountTrophy(
     cupAt = { x: 0, y: 0, t: 0 };
   const applyPose = () => {
     const L = window.LIGHT;
+    const sunk = pose.bg ? pose.bg[1] : 1; // 하이라이트로 내려온 정도
+    grow = mix(1, HIGH.grow, sunk);
+    low = HIGH.low * sunk;
     aimCamera();
     spin.visible = pose.show;
     spin.rotation.x = rad(pose.tilt);
     spin.rotation.z = rad(pose.roll);
-    spin.scale.setScalar(pose.size);
+    spin.scale.setScalar(pose.size * grow);
     if (pose.drop || pose.pan) {
       // 화면에서 정확히 drop(px)만큼 위에 오도록 높이를 구하고, 단상은 카드와 같은 거리(pan)만큼 내려 둠
       const at = (y, z) => ((1 - marks.mid.set(pose.x, y, z).project(camera).y) / 2) * (H + HEAD),
@@ -2595,9 +2657,14 @@ export function mountTrophy(
     u.lift.value.copy(lift0).multiplyScalar(pose.env);
     SINK.copy(SINK0).multiplyScalar(pose.env);
     {
-      const S = pose.sw,
+      const S = STUDIO.rig(pose.sw),
         k = S ? S.on * (window.flowLight?.k ?? 0) : 0;
       CUP.uLit.value = k;
+      CUP.uPrism.value = POLISH.glint;
+      CUP.uPrismK.value.set(...PRISM);
+      CUP.uPolishS.value.set(...SOFT);
+      writePolish(CUP.uPolish.value, S, litAt[0]);
+
       setLook(); // 구간별 조명. 카메라가 돌아도 화면에서 같은 방향으로 비침
       if (S) {
         S.box.forEach((b, i) => {
@@ -2628,7 +2695,7 @@ export function mountTrophy(
       if (T) {
         // 트로피 바로 위, 화면 쪽으로 조금 나온 자리. 카메라가 돌아도 화면에서 같은 곳
         CUP.uRfC.value.set(...T.f.map((c) => 0.06 + 0.94 * c ** 2.2)); // 화면 색 → 빛의 양. 형광처럼 튀지 않게 흰빛을 조금 섞음
-        STANDLIT.uStC.value.copy(CUP.uRfC.value);
+        STANDLIT.uStC.value.set(...T.f.map((c) => 0.06 + 0.94 * c ** 2.2));
         CUP.uTopC.value.set(...T.c);
         STANDLIT.uTopSC.value.set(...T.c);
         CUP.uTopP.value
@@ -2639,7 +2706,7 @@ export function mountTrophy(
     }
     {
       const F = window.flowLight,
-        S = F?.stand?.(litLand, litSec);
+        S = F?.stand?.(litLand, STUDIO.landed(litSec));
       STANDLIT.uLit.value = S ? S.on * F.k : 0;
       if (S) {
         S.box.forEach((b, i) => {
@@ -2655,6 +2722,7 @@ export function mountTrophy(
         STANDLIT.uSoft.value.set(...F.soft(litSec));
       }
     }
+    STUDIO.apply(CUP, STANDLIT);
     if (!grand) return;
     scene.environmentIntensity = L.env * pose.env;
     spot.intensity = L.spot * pose.spot;
@@ -2726,6 +2794,9 @@ export function mountTrophy(
     }
     base.contact.material.uniforms.k.value = pose.shadow;
   };
+  const rimAt = new THREE.Vector3(),
+    rimField = makeRimField();
+  let rimTop = 1;
   const draw = () => {
     if (!finish) return;
     const turned = spin.rotation.y;
@@ -2740,10 +2811,22 @@ export function mountTrophy(
     CUP.uDiss.value = pose.diss;
     CUP.uCut.value = pose.cut ? 1 : 0;
     CUP.uSl.value.forEach((v, i) => (pose.cut ? v.set(...pose.cut[i]) : v.set(0, 0, 0, 0)));
+    CUP.uGlow.value = mix(CUP.uGlow.value, STUDIO.glow, 0.25);
+    {
+      const u = finish.material.uniforms,
+        e = CUP.uEdge.value,
+        top = Math.max(e.x, e.y, e.z, 1e-3),
+        at = (y) => rimAt.set(0, y, 0).applyMatrix4(spin.matrixWorld).project(camera).y / 2 + 0.5;
+      u.rim.value.set(e.x / top, e.y / top, e.z / top, CUP.uGlow.value * STUDIO.sunk);
+      u.rimY.value.set(at(0.38), at(0.42), STUDIO.team === 'none' ? 0.6 : 1);
+      rimTop = at(1);
+    }
     fx?.set(pose.fx, spin.rotation.y, renderer.getPixelRatio(), camera, pose.y + 0.55);
     render();
     spin.rotation.y = turned;
+    drewAt = performance.now();
   };
+  let drewAt = 0;
   const render = () => {
     if (grand) {
       // 단상: 트로피 크기와 따로, 단상 위치(--sy)에 맞춰 놓고, 단상 크기·위아래 각도를 적용
@@ -2758,7 +2841,7 @@ export function mountTrophy(
       });
       // 단상은 트로피 각도와 따로: 트로피 위아래 각도만큼 되돌려 단상 자신의 각도로 보이게 하고, 좌우로는 돌지 않음
       base.group.rotation.set(rad((window.standAngle ?? 4.7) - view.pitch), rad(-19.75), 0);
-      base.contact.scale.setScalar(pose.spread / scale);
+      base.contact.scale.setScalar((pose.spread * grow) / scale);
     }
     if (mirrorSpin) {
       mirrorSpin.rotation.y = spin.rotation.y;
@@ -2766,8 +2849,15 @@ export function mountTrophy(
     }
     renderer.setRenderTarget(finish.target);
     renderer.render(scene, camera);
+    {
+      const u = finish.material.uniforms,
+        h = Math.round(H + HEAD);
+      if (u.rim.value.w > 0.001) rimField.draw(renderer, finish.target.texture, Math.round(W + side * 2), h, u.rimY.value.x - 6 / h, rimTop + 60 / h);
+      u.rimMap.value = rimField.texture;
+    }
     renderer.setRenderTarget(null);
     renderer.render(finish.scene, finish.camera);
+
   };
   resize();
 
@@ -2818,7 +2908,9 @@ export function mountTrophy(
     slowMs = 0,
     slowN = 0,
     eased = 0,
-    done = false;
+    done = false,
+    coasting = false, // 단상에 앉아 느리게 도는 중 (그동안은 여기서 그림)
+    cameT = 0;
   const showFull = () => {
     spin.clear();
     spin.add(fullRoot);
@@ -2826,24 +2918,38 @@ export function mountTrophy(
   };
   const intro = (t, land, ht, hlen) => {
     if (!finish) return;
-    fading?.remove(); // 내려가기 시작하면 얹어 둔 이전 모습은 바로 치움
+    if (t < cameT - 0.3) FLOAT.k = null; // 처음부터 다시 내려가면 바퀴 수도 다시 고름
+    cameT = t;
     if (t >= land + 1.3) {
-      if (done) return;
+      // 앉은 뒤에도 아주 느리게 돎. 초당 30장이면 충분하고, 느린 기기에서는 화질을 한 단계씩 낮춤
+      const turn = still || motion >= 0 || !motionOn(ht) || document.body.classList.contains('editing') ? 0 : landTurn(t, land, leftTurn());
+      if (done) {
+        const gap = performance.now() - drewAt;
+        coasting = turn !== 0;
+        if (!coasting || gap < 30) return;
+        pose.turn = turn;
+        draw();
+        if (gap < 250 && ++slowN > 20) slowMs += gap;
+        if (slowN >= 80) {
+          const slow = slowMs / (slowN - 20) > 48;
+          slowMs = slowN = 0;
+          if (slow && restLevel < 2) setRest(restLevel + 1);
+        }
+        return;
+      }
       done = true;
       playing = false;
+      slowMs = slowN = 0;
       litLand = 1;
       litSec = 99;
-      pose = lit({ ...REST }, ht - skew, 1);
-      if (eased) {
-        eased = 0;
-        resize();
-        if (fullRoot && !fullOn) showFull();
-      }
+      pose = lit({ ...REST, turn }, ht - skew, 1);
+      if (eased !== restLevel) setRest(restLevel);
       onIdle.splice(0).forEach((f) => f());
       draw();
       return;
     }
-    done = false;
+    fading?.remove(); // 내려가기 시작하면 얹어 둔 이전 모습은 바로 치움
+    done = coasting = false;
     playing = t > 0;
     if (!playing) {
       introLast = slowMs = slowN = 0;
@@ -2988,6 +3094,7 @@ export function mountTrophy(
       held = true;
     }
     if (again) held = true;
+    heroAt = performance.now();
     draw();
     window.heroBg?.(pose.bg[0], 0, pose.zoom, pose.bg[2], pose.drop);
     if (playing) watch();
@@ -2996,7 +3103,8 @@ export function mountTrophy(
   const run = () => {
     cancelAnimationFrame(raf);
     if (!visible || document.hidden || !isActive()) return;
-    if (playing) return; // 등장 중에는 intro만 그림 (같은 프레임을 두 번 그리지 않음)
+    if (playing || performance.now() - heroAt < 100) return; // 등장 중이거나 히어로가 도는 중에는 거기서 그림 (같은 프레임을 두 번 그리지 않음)
+    if (performance.now() - drewAt < 12) return; // 이번 장면은 홈 루프가 이미 그림
     if (still || !view.turn) draw();
     else {
       last = performance.now();
@@ -3148,6 +3256,9 @@ export function mountTrophy(
     lite: () => {
       eased = 2;
       fullOn && showLight();
+    },
+    get coasting() {
+      return coasting;
     },
     get on() {
       return box.classList.contains('is-3d');

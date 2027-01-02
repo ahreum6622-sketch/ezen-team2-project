@@ -9,7 +9,7 @@
   --ds-text-off: #6F6F6F;
   --ds-live: var(--rule-live);
   --ds-side: 20px;
-  --ds-section: var(--rule-gap);
+  --ds-section: calc(var(--rule-gap) + 48px); /* 섹션 사이 120: 공통 규칙 72 보다 48 넓게 (홈 · 팀 메인만 예외) */
   --ds-group: 40px;
   --ds-to-button: 24px;
   --ds-title-gap: var(--rule-title-gap);

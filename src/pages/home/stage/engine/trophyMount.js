@@ -36,7 +36,17 @@ export function startTrophy({ pRender }) {
   trophy.setPace(window.cupPace);
   window.roadOf = roadOf;
   window.roadReady?.();
-  const watch = new MutationObserver(trophy.refresh);
+  // 엔진이 매 장면 같은 클래스를 다시 써서 신호가 계속 옴 → 정말 바뀌었을 때와, 바뀐 뒤 빛이 자리 잡는 6초 동안만 다시 그림
+  let seen = '',
+    seenAt = 0;
+  const watch = new MutationObserver(() => {
+    const now = hero3d.className + '|' + guidePanel.childElementCount;
+    if (now !== seen) {
+      seen = now;
+      seenAt = performance.now();
+    }
+    if (performance.now() - seenAt < 6000 && !trophy.coasting) trophy.refresh();
+  });
   watch.observe(hero3d, { attributes: true, attributeFilter: ['class'] });
   watch.observe(guidePanel, { childList: true });
 
