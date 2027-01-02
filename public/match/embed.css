@@ -56,30 +56,27 @@ section { gap: var(--rule-title-gap); }
 .poster, .mcard, .statcard { padding: var(--rule-card-pad); }
 .lineup { padding: var(--rule-card-pad) var(--rule-card-pad) 6px; }
 /* 경기 상세의 팀 로고: 크게, 서로 가깝게. 크게 보여도 선명하게 앱 공통 로고(public/images/logos)를 써요 */
-.lineup .slogos { padding: 0 46px; } /* 예상 라인업은 원래 크기 그대로 */
-.detail .statcard .slogos { justify-content: center; gap: 40px; height: 64px; margin-bottom: 32px; padding: 0; }
-.detail .statcard .slogos > span { width: 104px; }
-.detail .statcard .slogos .ticon { width: 104px !important; height: 64px !important; margin: 0 !important; }
-.detail .statcard .slogos .ticon > span { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+.statcard .slogos { padding: 0 47px; }
+.lineup .slogos { padding: 0 46px; } /* 경기 결과·예상 라인업은 원래 크기 그대로 */
 .vsrow { padding: 0 32px; }
 .vsrow > span { width: 150px; }
 .vsrow .biglogo { left: 0 !important; top: 0 !important; width: 150px !important; height: 84px !important; translate: none !important; }
-:is(.detail .statcard .slogos, .vsrow) img { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain; }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-t1.png'] { content: url(../images/logos/t1.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-gen.png'] { content: url(../images/logos/gen.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='team-dk.png'] { content: url(../images/logos/dk.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-hle.png'] { content: url(../images/logos/hle.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-kt.png'] { content: url(../images/logos/kt.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-drx.png'] { content: url(../images/logos/drx.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-ns.png'] { content: url(../images/logos/ns.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-bro.png'] { content: url(../images/logos/bro.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-dns.png'] { content: url(../images/logos/dns.png); }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-bnk.png'] { content: url(../images/logos/bfx.png); }
+.vsrow img { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain; }
+.vsrow img[src*='-t1.png'] { content: url(../images/logos/t1.png); }
+.vsrow img[src*='-gen.png'] { content: url(../images/logos/gen.png); }
+.vsrow img[src*='team-dk.png'] { content: url(../images/logos/dk.png); }
+.vsrow img[src*='-hle.png'] { content: url(../images/logos/hle.png); }
+.vsrow img[src*='-kt.png'] { content: url(../images/logos/kt.png); }
+.vsrow img[src*='-drx.png'] { content: url(../images/logos/drx.png); }
+.vsrow img[src*='-ns.png'] { content: url(../images/logos/ns.png); }
+.vsrow img[src*='-bro.png'] { content: url(../images/logos/bro.png); }
+.vsrow img[src*='-dns.png'] { content: url(../images/logos/dns.png); }
+.vsrow img[src*='-bnk.png'] { content: url(../images/logos/bfx.png); }
 /* 로고 아래 작은 글씨(ROLSTER · KIWOOM · Hanwha Life)는 전처럼 잘라서 그림만 보여요 */
-.detail .statcard .slogos .ticon > span, .vsrow .biglogo { overflow: hidden; }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-kt.png'] { height: 143% !important; object-position: top; }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-drx.png'] { height: 124% !important; object-position: top; }
-:is(.detail .statcard .slogos, .vsrow) img[src*='-hle.png'] { top: 18% !important; object-position: top; clip-path: inset(0 0 37% 0); }
+.vsrow .biglogo { overflow: hidden; }
+.vsrow img[src*='-kt.png'] { height: 143% !important; object-position: top; }
+.vsrow img[src*='-drx.png'] { height: 124% !important; object-position: top; }
+.vsrow img[src*='-hle.png'] { top: 18% !important; object-position: top; clip-path: inset(0 0 37% 0); }
 /* 가장 작은 글자 12 (LIVE · 예정 배지만 10) */
 .teampoints small, .teampoints strong, .sets li, .pname > span { font-size: var(--rule-min); line-height: 16px; }
 
