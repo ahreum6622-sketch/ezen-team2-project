@@ -9,6 +9,11 @@ body { background: #0c0c0c; overflow: hidden; }
 .detail.result .winhero .bg {
   mask-image: linear-gradient(transparent 35px, #000 145px);
 }
+/* 영문 · 숫자 글꼴: 완성본(app.css)의 Barlow Condensed 대신 Anton. 같은 크기면 더 높아서 글자 크기를 줄였어요 */
+@font-face { font-family: Anton; src: url(../team/fonts/anton.woff2) format('woff2'); font-display: block; }
+.winhero .victory, .winhero .score { font: 400 42px/62px Anton, sans-serif; }
+.stage-name { font: 400 32px/47px Anton, sans-serif; }
+.vsrow b { font: 400 21px/31px Anton, sans-serif; }
 /* 응원팀 색 (팀 색 위 글자: 젠지·DK 는 어둡게) */
 :root[data-fav='none'] { --team: #7246e8; --team-text: #a497f2; }
 :root[data-fav='gen'] { --team: #d4b780; --on-team: #0c0c0c; }

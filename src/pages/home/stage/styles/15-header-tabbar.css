@@ -62,7 +62,8 @@
 }
 #phone .ph-live b {
   font:
-    700 21px 'Barlow Condensed',
+    400 18px PogAnton,
+    Anton,
     sans-serif;
   letter-spacing: 0.02em;
 }

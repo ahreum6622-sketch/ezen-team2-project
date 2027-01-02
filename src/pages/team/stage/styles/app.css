@@ -1,24 +1,3 @@
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(/team/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');
-}
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(/team/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');
-}
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url(/team/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');
-}
 #match {
   position: absolute;
   left: 0;
@@ -782,7 +761,7 @@ svg.pen.go path {
 }
 .tr27 b {
   display: block;
-  font: 600 60px/60px 'Barlow Condensed';
+  font: 400 52px/60px Anton;
   letter-spacing: 0;
 }
 .tr27 span {

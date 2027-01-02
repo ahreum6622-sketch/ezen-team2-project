@@ -34,14 +34,15 @@ export const LIVE_CHAT = [
 // 영상을 바꾸려면 그림을 public/images/watch/팀/ 에 넣고(가로 640 × 세로 360) 여기 제목 · 설명 · 날짜만 고치면 돼요
 // len: 영상 길이(초)
 // yt: 실제 유튜브 영상 번호 (https://www.youtube.com/watch?v=번호). 젠지 · 디플러스 기아 제목과 썸네일은 이 영상에서 가져왔어요. 하이라이트 날짜는 경기 날이에요
+// play: 하이라이트 중 앱 안에서 실제로 재생할 영상 (LCK 공식 채널). 없으면 썸네일만 움직여요
 // big: 위 플레이어에 쓰는 큰 그림 (없으면 img 를 같이 써요)
 const T1_HL = [
-  { id: 'hl1', yt: 'dqQ88TiebnE', len: 2398, img: 'watch/t1/hl1.webp', date: '2026-07-19',
+  { id: 'hl1', yt: 'jV634OIsbm0', play: true, len: 2200, img: 'watch/t1/hl1.webp', date: '2026-08-16',
     title: L4('T1 vs GEN 하이라이트', 'T1 vs GEN Highlights', 'T1 vs GEN 集锦', 'T1 vs GEN Highlight'),
-    meta: L4('EWC 2026 3·4위전', 'EWC 2026 Third Place Match', 'EWC 2026 季军赛', 'EWC 2026 Tranh hạng ba') },
-  { id: 'hl2', yt: 'fX_YhL_Y7jk', len: 2549, img: 'watch/t1/hl2.webp', date: '2026-07-18',
-    title: L4('T1 vs KC 하이라이트', 'T1 vs KC Highlights', 'T1 vs KC 集锦', 'T1 vs KC Highlight'),
-    meta: L4('EWC 2026 4강', 'EWC 2026 Semifinals', 'EWC 2026 四强', 'EWC 2026 Bán kết') },
+    meta: L4('2026 LCK 레전드 그룹', '2026 LCK Legend Group', '2026 LCK 传奇组', '2026 LCK Bảng Huyền Thoại') },
+  { id: 'hl2', yt: 'YEPcPQOXZxg', play: true, len: 2936, img: 'watch/t1/hl2.webp', date: '2026-08-14',
+    title: L4('T1 vs DK 하이라이트', 'T1 vs DK Highlights', 'T1 vs DK 集锦', 'T1 vs DK Highlight'),
+    meta: L4('2026 LCK 레전드 그룹', '2026 LCK Legend Group', '2026 LCK 传奇组', '2026 LCK Bảng Huyền Thoại') },
   { id: 'hl3', yt: '1Hb2pSowILM', len: 1243, img: 'watch/t1/hl3.webp', date: '2026-07-17',
     title: L4('HLE vs T1 하이라이트', 'HLE vs T1 Highlights', 'HLE vs T1 集锦', 'HLE vs T1 Highlight'),
     meta: L4('EWC 2026 8강', 'EWC 2026 Quarterfinals', 'EWC 2026 八强', 'EWC 2026 Tứ kết') },

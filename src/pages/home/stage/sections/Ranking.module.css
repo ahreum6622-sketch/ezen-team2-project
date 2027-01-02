@@ -155,8 +155,11 @@
   filter: drop-shadow(0 9px 6px #000b) drop-shadow(0 0 12px color-mix(in srgb, var(--c) 13%, transparent));
 }
 .flat {
-  height: 47%;
+  aspect-ratio: 20 / 11; /* 입체 로고(.logo)와 같은 크기 */
   object-fit: contain;
+  /* 첫 줄: 입체 로고의 반짝이는 모서리 대신 얇고 밝은 테두리. 어두운 로고(LCK, 브리온)도 보이게 */
+  filter: drop-shadow(0 0 1px #e6ecffb0) drop-shadow(0 9px 6px #000b)
+    drop-shadow(0 0 12px color-mix(in srgb, var(--c) 13%, transparent));
 }
 .score {
   bottom: 22%;

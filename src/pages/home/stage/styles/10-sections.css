@@ -67,7 +67,8 @@
   background: #000;
   box-shadow: 14px 0 18px #000;
   font:
-    700 15px 'Barlow Condensed',
+    400 14px PogAnton,
+    Anton,
     sans-serif;
   letter-spacing: 0.04em;
   color: #fff;
@@ -89,7 +90,8 @@
   gap: 7px;
   padding: 0 16px;
   font:
-    700 15px 'Barlow Condensed',
+    400 14px PogAnton,
+    Anton,
     'Noto Sans KR',
     sans-serif;
   letter-spacing: 0.02em;
@@ -105,7 +107,7 @@
   }
 }
 
-/* POG에만 쓰는 글꼴(Anton에서 영문과 숫자만). 파일로 넣어 두어 인터넷 글꼴이 막힌 곳에서도 같은 모양 */
+/* 영문 제목·숫자에 쓰는 글꼴(Anton에서 영문과 숫자만). 파일로 넣어 두어 인터넷 글꼴이 막힌 곳에서도 같은 모양 */
 @font-face {
   font-family: PogAnton;
   src: url(/home/assets/fonts/anton.woff2) format('woff2');
