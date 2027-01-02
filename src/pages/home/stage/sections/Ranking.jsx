@@ -6,6 +6,28 @@ import { createLogoCard, flatLogo } from '../engine/logoCard.js';
 import { usePenta } from '../context/PentaContext.jsx';
 import css from './Ranking.module.css';
 
+// 아래 목록의 로고: 팀 탭·경기 탭 순위와 같은 그림과 크기 [파일, 폭, 높이]
+const LIST_LOGO = {
+  GEN: ['c_gen', 21.4, 18.2],
+  HLE: ['s_hle', 31, 11.4],
+  T1: ['c_t1', 31, 12.5],
+  DK: ['s_dk', 31, 10.1],
+  KT: ['c_kt', 24.8, 17.3],
+  BRO: ['c_bro', 22.9, 21.8],
+  NS: ['c_ns', 17.4, 23.2],
+  BFX: ['c_bfx', 23.3, 23.3],
+  KRX: ['s_drx', 18, 18],
+  DNS: ['c_dns', 13, 24],
+};
+function ListLogo({ id }) {
+  const [file, width, height] = LIST_LOGO[id];
+  return (
+    <span className={css.listLogo}>
+      <img src={`${import.meta.env.BASE_URL}team/lg/${file}.png`} alt="" style={{ width, height }} />
+    </span>
+  );
+}
+
 const logoOf = (t) => asset(`images/logos/ranking/${t.id.toLowerCase()}.png`);
 const LCK = {
   id: 'LCK',
@@ -192,7 +214,7 @@ export default function Ranking() {
           <button key={t.id} className={i === index ? `${css.row} ${css.active}` : css.row} onClick={() => pickRow(i)}>
             <span className={css.number}>{i + 1}</span>
             <span className={css.name}>
-              <img src={asset(`images/logos/list/${t.id.toLowerCase()}.png`)} alt="" />
+              <ListLogo id={t.id} />
               {t.name}
             </span>
             <span className={css.result}>{`${t.win}승 ${GAMES - t.win}패`}</span>
