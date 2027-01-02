@@ -3013,7 +3013,12 @@ export function mountTrophy(
       old.remove(),
     );
   };
-  const setRest = (n) => crossfade(() => applyRest(n));
+  // 트로피가 도는 동안 이전 모습을 얹으면 멈춘 그림이 겹쳐 잔상처럼 보이므로, 멈춰 있을 때만 서서히 바꾸고 도는 중에는 바로 바꿈
+  const setRest = (n) => {
+    if (still) return crossfade(() => applyRest(n));
+    applyRest(n);
+    draw(); // 크기를 바꾸면 화면이 지워지므로 바로 다시 그림
+  };
   const applyRest = (n) => {
     eased = restLevel = n;
     const keep = ratio;
