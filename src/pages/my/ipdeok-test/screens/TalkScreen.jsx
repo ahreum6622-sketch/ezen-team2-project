@@ -4,7 +4,7 @@ import CardButton from '../parts/CardButton.jsx';
 import { useDelay } from '../parts/useDelay.js';
 
 // 시작 화면과 그만두기 화면이 함께 쓰는 틀
-// 버튼을 누르면: 집중선, 효과음, 새 대사, 챔피언 움직임 → 1.9초 뒤 다음 화면
+// 버튼을 누르면: 집중선, 효과음, 새 대사, 챔피언 움직임 → 1.9초 뒤 다음 화면 (나가는 버튼은 wait: 0.7초)
 export default function TalkScreen({ color, background, backdrop, bubble, paperTop, paperLine, title, text, buttonsTop, soundAt, say, actions, children }) {
   const [picked, setPicked] = useState(-1);
   const [round, setRound] = useState(0); // 바뀔 때마다 말풍선이 다시 톡 나옴
@@ -20,7 +20,7 @@ export default function TalkScreen({ color, background, backdrop, bubble, paperT
       // 이 화면에 그대로 머물러도 다시 누를 수 있게 처음 모습으로 돌아옴
       setPicked(-1);
       setRound((n) => n + 1);
-    }, 1900);
+    }, actions[k].wait ?? 1900);
   };
 
   return (

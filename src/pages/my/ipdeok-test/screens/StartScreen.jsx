@@ -23,7 +23,7 @@ export default function StartScreen({ onStart, onLater }) {
       text={text.text}
       actions={[
         { ...text.go, onDone: onStart },
-        { ...text.later, onDone: onLater },
+        { ...text.later, onDone: onLater, wait: 700 },
       ]}
     >
       {(active) => (

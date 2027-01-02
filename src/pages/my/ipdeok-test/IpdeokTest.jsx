@@ -6,11 +6,12 @@ import AnalyzingScreen from './screens/AnalyzingScreen.jsx';
 import ResultScreen from './screens/ResultScreen.jsx';
 import { questions } from './data/questions.js';
 import { TEXT, TextContext } from './data/text.js';
+import CloseButton from './parts/CloseButton.jsx';
 import './ipdeok-test.css';
 
 // 입덕테스트 전체: 시작 → 질문 5개 → 분석 중 → 결과
 // onCheer(teamId): 결과에서 '응원하기'를 누르면 부름. teamId는 't1' | 'gen' | 'dk'
-// onLater(): 시작 화면에서 '나중에 하기'를 누르면 부름
+// onLater(): 테스트에서 나갈 때 부름 (시작 화면의 '나중에 하기', 오른쪽 위 X, 그만두기 화면의 '그만두기')
 // lang: 'ko' | 'en' | 'zh' | 'vi'. 넣지 않으면 한국어
 // onCheer와 onLater를 넣지 않으면 연출만 나오고 그 화면에 머무름
 export default function IpdeokTest({ lang = 'ko', onCheer, onLater }) {
@@ -47,9 +48,13 @@ export default function IpdeokTest({ lang = 'ko', onCheer, onLater }) {
         <div className="ipt-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
           {screen === 'start' && <StartScreen onStart={() => setScreen('question')} onLater={onLater} />}
           {screen === 'question' && <QuestionScreen key={step} step={step} onAnswer={answer} onBack={back} />}
-          {screen === 'quit' && <QuitScreen onStay={() => setScreen('question')} onQuit={restart} />}
+          {screen === 'quit' && <QuitScreen onStay={() => setScreen('question')} onQuit={onLater ?? restart} />}
           {screen === 'analyzing' && <AnalyzingScreen onDone={() => setScreen('result')} />}
           {screen === 'result' && <ResultScreen answers={answers} onCheer={onCheer} onRetry={restart} />}
+          {/* 오른쪽 위 X: 질문 도중에는 한 번 물어보고, 다른 화면에서는 바로 나감 */}
+          {screen !== 'quit' && (
+            <CloseButton top={screen === 'result' ? 14 : 53} onClick={screen === 'question' ? () => setScreen('quit') : (onLater ?? restart)} />
+          )}
         </div>
       </TextContext.Provider>
     </div>
