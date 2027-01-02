@@ -16,7 +16,7 @@ import './watch.css'
 
 const TABS = [['live', 'watch.tab.cheer'], ['hl', 'watch.tab.highlight'], ['ct', 'watch.tab.original']]
 
-// 하이라이트·자체 콘텐츠는 이만큼 지난 곳부터 재생해요 (인트로 대신 바로 장면이 나오게. 피그마 재생바 길이와 같아요)
+// 유튜브로 못 트는 영상(썸네일만 움직임)의 시작 위치 (피그마 재생바 길이와 같아요). 유튜브 영상은 처음부터 재생해요
 const VOD_FROM = 0.595
 const clock = (s) => { const n = Math.floor(s), h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, p = (v) => String(v).padStart(2, '0'); return (h ? h + ':' + p(m) : p(m)) + ':' + p(n % 60) }
 
@@ -122,7 +122,7 @@ function ChatRow({ m, L, t, tint }) {
 }
 
 // 화면 높이에 맞춰 들어가는 줄 수만큼 보여요. 남는 높이는 줄 사이에 고루 나눠서 입력칸 위가 비지 않아요. 새 채팅이 오면 목록이 한 줄 위로 밀려 올라가요 (맨 위 줄은 위로 사라짐)
-const LINE = 20, ROW_GAP = 12, MAX_ROWS = 16
+const LINE = 20, ROW_GAP = 8, MAX_ROWS = 16
 function ChatList({ chat, L, t, tint }) {
   const box = useRef(null)
   const [{ show, gap }, setFit] = useState({ show: 6, gap: ROW_GAP })
@@ -130,7 +130,7 @@ function ChatList({ chat, L, t, tint }) {
     const fit = () => {
       const h = box.current.clientHeight
       const n = Math.max(1, Math.min(MAX_ROWS, Math.floor((h + ROW_GAP) / (LINE + ROW_GAP))))
-      setFit({ show: n, gap: n > 1 ? Math.min(20, (h - n * LINE) / (n - 1)) : ROW_GAP })
+      setFit({ show: n, gap: n > 1 ? Math.min(10, (h - n * LINE) / (n - 1)) : ROW_GAP })
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -162,7 +162,6 @@ const liveFrame = () => {
 
 export default function Watch() {
   const { state, t, L } = useApp()
-  useTopBar({ bg: 'video' })
   const [params] = useSearchParams()
   const [tab, setTab] = useState(() => params.get('tab') === 'highlight' ? 'hl' : 'live')
   // 탭을 옮길 때: 누른 탭 쪽에서 내용이 밀려 들어와요 (오른쪽 탭이면 오른쪽에서, 처음 열 때는 움직임 없음)
@@ -219,10 +218,12 @@ export default function Watch() {
   const isLive = tab === 'live'
   // 하이라이트·자체 콘텐츠 재생: 영상마다 보던 위치를 기억해요
   const [seen, setSeen] = useState({})
-  const [started, setStarted] = useState(null) // 재생을 한 번이라도 누른 영상 (그때부터 유튜브를 불러와요)
+  const [started, setStarted] = useState(null) // 재생을 한 번이라도 누른 영상
   const [failed, setFailed] = useState({}) // 유튜브가 막힌 영상. 그 영상만 썸네일로 보여주고 다른 영상은 그대로 재생해요
-  const noYt = !!cur && ((tab === 'hl' && !cur.play) || !!failed[cur.id]) // EWC 하이라이트는 유튜브에서 외부 재생이 막혀 있어서 play 가 있는 영상(LCK 공식)만 불러와요. 이때는 썸네일이 천천히 움직이고 시간만 흘러요
-  const pos = cur ? seen[cur.id] ?? cur.len * VOD_FROM : 0
+  const noYt = !!cur && ((tab === 'hl' && !cur.play) || !!failed[cur.id]) // 하이라이트는 외부 재생이 되는 영상(play: true)만 불러와요. 이때는 썸네일이 천천히 움직이고 시간만 흘러요
+  const isYt = !!cur && !noYt // 유튜브 영상: 펜타 버튼 없이 유튜브 버튼을 쓰고, 아래 재생바만 우리가 그려요
+  useTopBar({ bg: 'video' })
+  const pos = cur ? seen[cur.id] ?? (isYt ? 0 : cur.len * VOD_FROM) : 0
   const [lens, setLens] = useState({}) // 유튜브가 알려 준 진짜 영상 길이
   const len = cur ? lens[cur.id] || cur.len : 0
   const setPos = (sec, total) => { setSeen((s) => ({ ...s, [cur.id]: sec })); if (total) setLens((l) => (l[cur.id] === total ? l : { ...l, [cur.id]: total })) }
@@ -234,7 +235,21 @@ export default function Watch() {
     return () => clearInterval(id)
   }, [noYt, cur?.id, paused])
   useEffect(() => { if (noYt && cur && pos >= cur.len) endVod() }, [noYt, pos])
-  const hasBar = !cur || noYt // 유튜브로 나오는 영상에는 재생바를 그리지 않아요
+  // 재생바를 누르거나 끌면 그 위치로 넘어가요 (손을 뗄 때 영상이 움직여요)
+  const seekYt = useRef(null)
+  const dragging = useRef(false)
+  const seekAt = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const sec = Math.min(len - 1, Math.max(0, (e.clientX - r.left) / r.width) * len)
+    setPos(sec)
+    return sec
+  }
+  const barDrag = {
+    onPointerDown: (e) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); seekAt(e) },
+    onPointerMove: (e) => { if (dragging.current) seekAt(e) },
+    onPointerUp: (e) => { if (!dragging.current) return; dragging.current = false; seekYt.current?.(seekAt(e)) },
+    onPointerCancel: () => { dragging.current = false },
+  }
   const bar = { width: cur ? (pos / len) * 100 + '%' : undefined }
   // 영상 화면이 바뀔 때 앞 화면을 밑에 남겨 두고 새 화면이 겹치며 나타나요 (까맣게 깜빡이지 않게)
   const shown = useRef({ now: poster, prev: null })
@@ -289,14 +304,16 @@ export default function Watch() {
             <span key={poster} className={'wt-poster' + (!inLand && prevPoster ? ' fade' : '')}>
               <img className={'wt-poster' + (noYt && started === cur.id ? ' drift' + (paused ? ' hold' : '') : '')} src={poster} alt="" />
             </span>
-            {!noYt && started === cur.id && land === inLand && (
-              <YouTubeVideo key={cur.id} yt={cur.yt} start={pos} paused={paused} muted={muted} onTime={setPos} onEnd={endVod} onFail={() => setFailed((f) => ({ ...f, [cur.id]: true }))} />
+            {isYt && (
+              <YouTubeVideo key={cur.id} yt={cur.yt} title={title} start={pos} autoplay={!paused} seekRef={seekYt} onTime={(sec, total) => { if (!dragging.current) setPos(sec, total) }} onFail={() => setFailed((f) => ({ ...f, [cur.id]: true }))} />
             )}
           </>
         )}
-      <button className="wt-center" onClick={() => setPaused((p) => !p)} aria-label={paused ? t('watch.play') : t('watch.pause')}>
-        <FigIcon name={paused ? 'play' : 'pause'} />
-      </button>
+      {!isYt && (
+        <button className="wt-center" onClick={() => setPaused((p) => !p)} aria-label={paused ? t('watch.play') : t('watch.pause')}>
+          <FigIcon name={paused ? 'play' : 'pause'} />
+        </button>
+      )}
     </>
   )
 
@@ -310,21 +327,21 @@ export default function Watch() {
 
   return (
     <main className={'wt page-enter' + (tab === 'live' ? ' is-live' : ' is-list') + dir}>
-      <section className={'wt-player' + (ctlOn ? '' : ' ctl-off')} onClick={onPlayerTap}>
+      <section className={'wt-player' + (isYt ? ' yt' : ctlOn ? '' : ' ctl-off')} onClick={isYt ? undefined : onPlayerTap}>
         {playerBits(false)}
-        <div className="wt-shade" />
-        <div className="wt-foot">
+        {!isYt && <div className="wt-shade" />}
+        {!isYt && <div className="wt-foot">
           {badges}
           <span className="wt-tools">
             {muteBtn('mute')}
             <button aria-label={t('watch.more')}><FigIcon name="more" /></button>
             <button onClick={() => setLand(true)} aria-label={t('watch.fullscreen')}><FigIcon name="expand" /></button>
           </span>
-        </div>
+        </div>}
       </section>
 
-      <section className={'wt-info' + (hasBar ? '' : ' no-bar')}>
-        {!isLive && hasBar && <div className="wt-pbar"><i style={bar} /></div>}
+      <section className="wt-info">
+        {!isLive && <div className="wt-pbar" {...barDrag}><i style={bar} /></div>}
         <h1 key={tab + title}>{title}</h1>
         <p key={tab + meta}>{meta}</p>
       </section>
@@ -391,7 +408,7 @@ export default function Watch() {
                 <button aria-label={t('watch.more')}><FigIcon name="land-more" /></button>
                 <button onClick={() => setLand(false)} aria-label={t('watch.minimize')}><FigIcon name="shrink" /></button>
               </span>
-              {hasBar && <div className={'wt-land-prog' + (isLive ? '' : ' vod')}><i style={bar} /></div>}
+              <div className={'wt-land-prog' + (isLive ? '' : ' vod')}><i style={bar} /></div>
             </div>
           </div>
         </div>,
