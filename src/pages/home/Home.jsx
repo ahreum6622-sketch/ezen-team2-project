@@ -29,6 +29,7 @@ export default function Home() {
         const item = e.data.item
         return navigate(item ? '/team/goods?item=' + encodeURIComponent(item) : '/team/goods')
       }
+      if (e.data.action === 'highlight') return navigate('/watch?tab=highlight&poster=' + encodeURIComponent(e.data.poster))
       setView({ header: !!e.data.header, overlay: !!e.data.overlay })
     }
     window.addEventListener('message', onMessage)

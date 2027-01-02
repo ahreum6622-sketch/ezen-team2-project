@@ -120,7 +120,7 @@
   position: absolute;
   left: 6%;
   right: 6%;
-  transform: translateZ(8px);
+  /* translateZ로 띄우면 글자가 늘어나 흐려지므로 카드 면에 그대로 둠 */
   pointer-events: none;
 }
 .meta {
@@ -169,7 +169,7 @@
   gap: 4px;
 }
 .score strong {
-  font: 600 48px/0.96 var(--ds-font);
+  font: 600 60px/0.96 var(--ds-font);
   letter-spacing: -0.055em;
 }
 .score span {

@@ -701,7 +701,7 @@ body.tools-open .flow {
 }
 .hft {
   z-index: 16;
-  transform: translateY(calc(var(--he, 0) * -1100px));
+  transform: translateY(calc(var(--he, 0) * 130px)); /* 내려갈 때 트로피와 같은 방향으로 살짝 가라앉으며 사라짐 */
 }
 #phero:not(.is-stage) :is(.hbt, .hft) {
   visibility: hidden;
@@ -1810,6 +1810,9 @@ body.tools-open #phone {
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
 }
+.pcard.is-active {
+  cursor: pointer;
+} /* 누르면 그 경기 영상 */
 .pcard.is-active .pin {
   box-shadow: 0 38px 62px rgba(0, 0, 0, 0.62);
 }

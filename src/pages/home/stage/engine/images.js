@@ -1,4 +1,4 @@
-// 홈(인트로~하이라이트)에서 쓰는 이미지. 하이라이트 사진은 hl/1 ~ hl/8
+// 홈(인트로~하이라이트)에서 쓰는 이미지. 하이라이트 포스터는 hl/{팀}-{번호}
 import { asset } from '../asset.js';
 
 export const IMG = {
@@ -6,20 +6,13 @@ export const IMG = {
   'arena_t1.jpg': asset('images/arena/arena-t1.jpg'),
   'crowd_t1.webp': asset('images/arena/crowd-t1.webp'),
   'hl_t1.jpg': asset('images/arena/sample-t1.jpg'),
-  'hl/1': asset('images/highlight/1-lck-awards.webp'),
-  'hl/2': asset('images/highlight/2-our-next-journey.webp'),
-  'hl/3': asset('images/highlight/3-the-moment.webp'),
-  'hl/4': asset('images/highlight/4-trophy-stars.webp'),
-  'hl/5': asset('images/highlight/5-spring-finals-d1.webp'),
-  'hl/6': asset('images/highlight/6-dwg-vs-t1.webp'),
-  'hl/7': asset('images/highlight/7-kt-vs-dk.webp'),
-  'hl/8': asset('images/highlight/8-dk-vs-t1.webp'),
   ...Object.fromEntries(
-    [
-      ...['v02', 'v03', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10'].map((n) => 't1-' + n),
-      ...['v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v08', 'v09'].map((n) => 'gen-' + n),
-      ...['v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v09'].map((n) => 'dk-' + n),
-    ].map((n) => ['hl/' + n, asset(`images/highlight/${n}.webp`)]),
+    ['t1', 'gen', 'dk'].flatMap((team) =>
+      ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map((n) => [
+        `hl/${team}-${n}`,
+        asset(`images/highlight/${team}-hl-${n}.webp`),
+      ]),
+    ),
   ),
   'th/a3.jpg': asset('images/arena/sample-a3.jpg'),
   'th/g1.jpg': asset('images/arena/sample-g1.jpg'),
@@ -28,12 +21,18 @@ export const IMG = {
   'th/g8.jpg': asset('images/arena/sample-g8.jpg'),
 };
 
-// 팀을 고르면 하이라이트에 나오는 포스터 8장. 숫자는 기존 포스터(위의 hl/1~8), 이름은 images/highlight/{이름}.webp.
-// 실제 하이라이트 포스터가 생기면 같은 크기(768×1056)로 넣고 여기 이름만 바꾸면 됩니다. 첫 장이 가운데에 먼저 나옵니다.
+// 팀을 고르면 하이라이트에 나오는 포스터 10장 (파일: images/highlight/{팀}-hl-{번호}.webp, 1152×1536). 첫 장이 가운데에 먼저 나옵니다.
+// 네 목록의 장수는 서로 같아야 합니다. 가운데 포스터를 누르면 그 경기 영상이 열립니다 (영상 목록: src/pages/watch/posters.js)
 const posters = (...names) => names.map((n) => 'hl/' + n);
+const all = (team) => posters(...['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map((n) => `${team}-${n}`));
 export const HIGHLIGHTS = {
-  none: posters(1, 2, 3, 4, 5, 6, 7, 8),
-  t1: posters('t1-v09', 't1-v10', 't1-v07', 't1-v06', 't1-v08', 't1-v03', 't1-v05', 't1-v02'),
-  gen: posters('gen-v06', 'gen-v09', 'gen-v04', 'gen-v01', 'gen-v05', 'gen-v08', 'gen-v03', 'gen-v02'),
-  dk: posters('dk-v04', 'dk-v02', 'dk-v06', 'dk-v09', 'dk-v05', 'dk-v03', 'dk-v07', 'dk-v01'),
+  none: posters('gen-01', 't1-05', 'dk-06', 'gen-05', 't1-01', 'dk-05', 'gen-03', 't1-04', 'dk-04', 't1-09'),
+  t1: all('t1'),
+  gen: all('gen'),
+  dk: all('dk'),
+};
+// EWC 공식 채널은 다른 사이트에서 재생을 막아 두어서, 이 포스터는 유튜브로 바로 엽니다
+export const ON_YOUTUBE = {
+  'hl/dk-02': 'https://www.youtube.com/watch?v=btDCdpWazfs',
+  'hl/dk-03': 'https://www.youtube.com/watch?v=hQsGH0C05Vo',
 };

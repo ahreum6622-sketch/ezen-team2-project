@@ -3,7 +3,7 @@
 import { STUDIO } from './studioState.js';
 import { CARD_PACE } from './cards.js';
 import heroShader from './hero.frag.glsl?raw';
-import { HIGHLIGHTS, IMG } from './images.js';
+import { HIGHLIGHTS, IMG, ON_YOUTUBE } from './images.js';
 import { startsAtHero } from '../startMode.js';
 import { createLights } from './lights.js';
 
@@ -26,10 +26,10 @@ export function startHome() {
     F = { x: 766, y: 1247 };
 
   // ── 카드 8장 (첫 장만 실제 하이라이트 캡처, 나머지는 경기 화면·경기장 사진을 잘라 만든 샘플) ──
-  let SRC = HIGHLIGHTS.none; // 하이라이트 포스터 8장 (768×1056, 카드의 3배 크기). 팀을 고르면 setHighlights가 바꿈
+  let SRC = HIGHLIGHTS.none; // 하이라이트 포스터 10장. 팀을 고르면 setHighlights가 바꿈
   const ring = $('ring');
   ring.style.transform = 'translateY(-7%) rotateX(-8deg)';
-  ring.innerHTML = SRC.map(
+  ring.innerHTML = SRC.slice(0, 8).map(
     (s2) =>
       `<div class="it"><div class="cd"><img src="${IMG[s2]}" alt="" draggable="false"><i class="gl"></i><i class="dm"></i></div></div>`,
   ).join('');
@@ -1114,7 +1114,7 @@ void main(){
     pring = $('pring'),
     pringFront = $('pringFront');
   $('pbgImg').src = IMG['trophy_bg.webp'];
-  // 고리는 12칸(화면에 보이는 8칸 + 화면 밖 4칸), 사진은 8장. 카드가 화면 밖을 지날 때 사진을 바꿔 끼워서, 보이는 8장은 항상 서로 다른 사진
+  // 고리는 12칸(화면에 보이는 8칸 + 화면 밖 4칸), 사진은 10장. 카드가 화면 밖을 지날 때 사진을 바꿔 끼워서, 보이는 8장은 항상 서로 다른 사진
   const ready8 = SRC.map((k) => {
     const m = new Image();
     m.src = IMG[k];
@@ -1130,7 +1130,10 @@ void main(){
     const o = outside(v);
     card.hop = card.out !== o;
     card.out = o;
-    const n = (((i + 2 * o - 2) % 8) + 8) % 8;
+    // 오른쪽 밖을 지나면 2장, 왼쪽 밖을 지나면 10장 뒤의 사진 → 사진이 몇 장이든 가운데에 차례대로 나옴
+    const N = SRC.length,
+      left = Math.floor(o / 2),
+      n = (((i + 2 * (o - left) + 10 * left - 2) % N) + N) % N;
     if (card.pic !== n) {
       card.pic = n;
       card.querySelector('[data-old]')?.remove();
@@ -1142,7 +1145,7 @@ void main(){
     (_, i) =>
       `<article class="pcard" data-i="${i}"><div class="ptilt"><div class="pin"><div class="pim"><img decoding="sync" alt="" draggable="false"></div></div></div></article>`,
   ).join('');
-  // 팀을 바꾸면 새 포스터 8장을 다 불러온 뒤, 보이는 카드마다 이전 포스터 위에 겹쳐 서서히 바꿈
+  // 팀을 바꾸면 새 포스터 10장을 다 불러온 뒤, 보이는 카드마다 이전 포스터 위에 겹쳐 서서히 바꿈
   let wantHl = 'none';
   const setHighlights = async (team) => {
     const id = HIGHLIGHTS[team] ? team : 'none',
@@ -1420,19 +1423,27 @@ void main(){
     pst.want = pst.moving ? pic : null;
     if (pst.moving) return;
     const front = PC[pst.active].pic,
-      ahead = (pic - front + 8) % 8;
+      N = SRC.length,
+      ahead = (pic - front + N) % N;
     if (!ahead) return pAuto(true);
     pAuto(false);
-    pGo(pst.active + (ahead > 4 ? ahead - 8 : ahead), () => pAuto(pst.lit)); // 도착한 뒤부터 다시 1.8초를 셈
+    pGo(pst.active + (ahead > N / 2 ? ahead - N : ahead), () => pAuto(pst.lit)); // 도착한 뒤부터 다시 1.8초를 셈
   }
   function pAuto(on) {
     clearInterval(pst.timer);
     if (on && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       pst.timer = setInterval(() => pGo(pst.active + 1), CARD_PACE.every);
   }
+  // 가운데 포스터를 누르면 그 경기 영상으로. 워치 화면은 바깥 앱에 있어서 신호를 보냄 (Home.jsx)
+  function pOpen(pic) {
+    const key = SRC[pic];
+    if (ON_YOUTUBE[key]) window.open(ON_YOUTUBE[key], '_blank', 'noopener');
+    else parent.postMessage({ type: 'penta-home', action: 'highlight', poster: key.slice(3) }, location.origin);
+  }
   // 스와이프: 40px 넘게 밀면 한 칸 (세로는 페이지 스크롤)
   let pX = null,
-    pY = 0;
+    pY = 0,
+    pDrag = false; // 밀고 나서 손을 뗀 것은 누른 것으로 치지 않음
   phero.addEventListener('pointerdown', (e) => {
     pX = e.clientX;
     pY = e.clientY;
@@ -1442,6 +1453,7 @@ void main(){
     const dx = e.clientX - pX,
       dy = e.clientY - pY;
     pX = null;
+    pDrag = Math.hypot(dx, dy) > 10;
     if (pst.lit && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
       pGo(pst.active + (dx < 0 ? 1 : -1));
       pAuto(true);
@@ -1449,7 +1461,9 @@ void main(){
   });
   PC.forEach((c) =>
     c.addEventListener('click', () => {
+      if (pDrag) return;
       if (!c.classList.contains('is-active')) pShow(c.pic);
+      else if (pst.lit) pOpen(c.pic);
     }),
   );
   pRender();

@@ -35,5 +35,5 @@ body:not(#a):not(#b) #phone#phone#phone {
   position: absolute;
   inset: 100% 0 auto;
   height: 60vh;
-  background: #000;
+  background: #0c0c0c; /* 홈 배경과 같은 색 (다르면 하단바 위에 검정 띠가 보임) */
 }
