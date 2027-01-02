@@ -1,0 +1,152 @@
+/* 입덕테스트 전용 스타일. 이름이 모두 ipt-로 시작해서 앱의 다른 화면에 영향을 주지 않음 */
+@font-face { font-family: 'IptPretendard'; font-weight: 400; font-display: swap; src: url('./fonts/pretendard-400.woff2') format('woff2'); }
+@font-face { font-family: 'IptPretendard'; font-weight: 500; font-display: swap; src: url('./fonts/pretendard-500.woff2') format('woff2'); }
+@font-face { font-family: 'IptPretendard'; font-weight: 600; font-display: swap; src: url('./fonts/pretendard-600.woff2') format('woff2'); }
+
+.ipt { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0c0c0c; }
+.ipt-stage { position: absolute; left: 50%; top: 50%; width: 430px; height: 932px; overflow: hidden; background: #0c0c0c; color: #ffffff; font-family: 'IptPretendard', sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: -0.02em; text-align: left; user-select: none; -webkit-user-select: none; }
+.ipt *, .ipt *::before { box-sizing: border-box; }
+.ipt h1, .ipt h2, .ipt p, .ipt ul { margin: 0; padding: 0; font-weight: 600; letter-spacing: inherit; list-style: none; }
+.ipt img { max-width: none; }
+.ipt button { margin: 0; padding: 0; border: 0; background: none; color: #141414; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.ipt button:focus-visible { outline: 3px solid #8fb4ff; outline-offset: 2px; }
+
+/* 함께 쓰는 조각 */
+.ipt-fill { position: absolute; inset: 0; }
+.ipt-frame { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.ipt-backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.ipt .ipt-title { position: absolute; left: 0; right: 0; top: 64px; font-size: 17px; line-height: 1.4; text-align: center; }
+.ipt-text { position: absolute; z-index: 9; line-height: 1.4; word-break: keep-all; }
+.ipt-bubble { position: absolute; border: 3px solid #0c0c0c; border-radius: 26px; background: #ffffff; color: #141414; line-height: 1.42; word-break: keep-all; }
+.ipt-bubble p { font-size: 17px; }
+.ipt-bubble h1 { font-size: 18px; }
+.ipt-name { position: absolute; z-index: 6; display: flex; flex-direction: column; justify-content: center; width: 128px; height: 58px; padding: 0 12px; background: #0c0c0c; line-height: 1.35; }
+.ipt-name b { font-size: 18px; font-weight: 600; }
+.ipt-name span { font-size: 13px; color: #d8d8d8; white-space: nowrap; }
+.ipt-paper { position: absolute; left: 28px; width: 374px; height: 126px; padding: 40px 24px 0; background: #f4f1ea; color: #141414; line-height: 1.4; clip-path: polygon(0 24px, 100% 0, 100% 100%, 0 100%); }
+.ipt-paper h2 { font-size: 17px; }
+.ipt .ipt-paper p { margin-top: 5px; font-size: 15px; font-weight: 400; color: #4a4a4a; }
+.ipt-sound { position: absolute; transform: rotate(-8deg); font-size: 40px; font-weight: 600; line-height: 1; white-space: nowrap; pointer-events: none; -webkit-text-stroke: 9px #0c0c0c; paint-order: stroke fill; }
+
+/* 그림자 글상자 버튼 */
+.ipt-card { position: absolute; height: 84px; }
+.ipt .ipt-card button { position: relative; width: 100%; height: 100%; padding: 0 24px; background: #ffffff; box-shadow: 0 0 0 1.5px #0c0c0c, inset 0 0 0 1.5px #0c0c0c, 7px 7px 0 -1.5px var(--shadow), 7px 7px 0 1.5px #0c0c0c; font-size: 17px; font-weight: 600; line-height: 1.4; word-break: keep-all; transition: background-color 0.2s; }
+.ipt .ipt-card .ipt-on { background: var(--on); }
+
+/* 질문 화면 */
+.ipt-floor { clip-path: polygon(0 613px, 430px 576px, 430px 932px, 0 932px); }
+.ipt-floor i { position: absolute; inset: 0; opacity: 0.25; background: radial-gradient(circle, #0c0c0c 1.8px, transparent 2.3px) 0 0 / 9px 9px; -webkit-mask: linear-gradient(180deg, transparent, #000); mask: linear-gradient(180deg, transparent, #000); }
+.ipt-head { position: absolute; left: 0; right: 0; top: 47px; z-index: 9; display: flex; align-items: center; height: 56px; padding: 0 52px 0 8px; }
+.ipt-head button { display: grid; place-items: center; width: 44px; height: 44px; }
+.ipt-head span { flex: 1; font-size: 18px; font-weight: 600; text-align: center; }
+.ipt-progress { position: absolute; left: 20px; right: 20px; top: 106px; z-index: 9; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.ipt-progress i { height: 6px; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+
+/* 분석 중 */
+.ipt-loading { position: absolute; z-index: 7; left: 24px; top: 750px; padding: 7px 12px; border: 3px solid #ffffff; background: #0c0c0c; font-size: 16px; font-weight: 600; line-height: 1.35; white-space: nowrap; animation: ipt-slide-in 0.35s 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.ipt-loading i { font-style: normal; animation: ipt-dot 1.2s infinite; }
+.ipt-loading i:nth-child(2) { animation-delay: 0.2s; }
+.ipt-loading i:nth-child(3) { animation-delay: 0.4s; }
+.ipt-blink i { animation: ipt-blink 1.2s infinite; }
+.ipt-slow { transform-origin: 439.2px 237.6px; animation: ipt-slow 7s ease-in-out infinite alternate; }
+
+/* 누르면 커지는 그림. 질문·시작·그만두기 화면 */
+.ipt-zoom { transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.ipt-zoom.ipt-active { transform: scale(1.08); }
+.ipt-hop { transform-origin: 50% 60%; transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.ipt-hop.ipt-active { transform: translateY(-5px) scale(1.02); }
+.ipt-look { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.ipt-look.ipt-active { transform: scale(1.12); }
+
+/* 등장 움직임 */
+.ipt-from-left { animation: ipt-left 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.ipt-from-right { animation: ipt-right 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.ipt-page { animation: ipt-page 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.ipt-rise { animation: ipt-rise 0.55s 0.1s cubic-bezier(0.2, 1.1, 0.3, 1) backwards; }
+.ipt-up { animation: ipt-up 0.6s 0.25s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.ipt-slam { animation: ipt-slam 0.4s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.ipt-slam-late { animation: ipt-slam 0.4s 0.7s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.ipt-fade { animation: ipt-fade 0.6s backwards; }
+.ipt-fade-late { animation: ipt-fade 0.4s 0.5s backwards; }
+.ipt-pop { animation: ipt-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.ipt-pop-in { animation: ipt-pop 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+@keyframes ipt-left { from { transform: translateX(-440px); } }
+@keyframes ipt-right { from { transform: translateX(440px); } }
+@keyframes ipt-page { from { transform: scale(1.2); opacity: 0.3; } }
+@keyframes ipt-rise { from { transform: translateY(90px); opacity: 0; } }
+@keyframes ipt-up { from { transform: translateY(70px); opacity: 0; } }
+@keyframes ipt-slam { 0% { transform: scale(1.7) rotate(8deg); opacity: 0; } 60% { transform: scale(0.95) rotate(-2deg); opacity: 1; } }
+@keyframes ipt-fade { from { opacity: 0; } }
+@keyframes ipt-pop { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } }
+@keyframes ipt-slide-in { from { translate: -60px 0; opacity: 0; } }
+@keyframes ipt-dot { 0%, 20% { opacity: 0; } 40%, 100% { opacity: 1; } }
+@keyframes ipt-blink { 0%, 60%, 100% { opacity: 1; } 30% { opacity: 0.25; } }
+@keyframes ipt-slow { to { scale: 1.09; } }
+
+/* 결과 화면. 나타날 때와 버튼을 누를 때(ipt-pressed) 같은 연출이 한 번씩 나옴 */
+.ipt .ipt-r-say { position: absolute; left: 234px; top: 95px; width: 150px; color: #141414; font-size: 15px; line-height: 1.4; word-break: keep-all; }
+.ipt-r-say b { display: block; margin-top: 1px; font-size: 20px; font-weight: 600; }
+.ipt-r-say span { display: block; margin-top: 2px; font-weight: 500; }
+/* 책 바닥을 카드 아래 선과 나란히 놓음(rotate). 커질 때 기준점은 유미 바로 아래 책 바닥이라 제자리에서 위로 커짐 */
+.ipt-r-yuumi { position: absolute; left: -46.2px; top: 314.8px; width: 482px; transform-origin: 279px 278px; rotate: 5.2deg; }
+.ipt-r-dim { background: #0c0c0c; }
+.ipt-r-flash { background: #ffffff; }
+.ipt-r-zoom { transform-origin: 222px 372px; }
+.ipt-r-rays { transform-origin: 251px 342px; }
+.ipt-r-sound { transform: rotate(-12deg); }
+.ipt .ipt-paper .ipt-r-why { font-size: 14px; line-height: 1.5; word-break: keep-all; }
+.ipt-r-ranks { position: absolute; z-index: 3; left: 28px; top: 742px; display: flex; gap: 8px; }
+.ipt-r-ranks li { position: relative; width: 183px; height: 78px; background: #f4f1ea; color: #141414; line-height: 1.4; }
+.ipt-r-ranks em { position: absolute; z-index: 1; left: -4px; top: -14px; padding: 1px 9px; border: 3px solid #ffffff; font-size: 14px; font-style: normal; font-weight: 600; line-height: 1.5; white-space: nowrap; transform: rotate(-4deg); }
+.ipt-r-ranks span { position: absolute; left: 90px; top: 14px; font-weight: 500; color: #6a6a6a; }
+.ipt-r-ranks strong { position: absolute; left: 90px; top: 36px; font-size: 20px; font-weight: 600; }
+.ipt .ipt-r-button { position: absolute; z-index: 9; left: 29px; top: 840px; width: 178px; height: 60px; background: #ffffff; box-shadow: 0 0 0 3px #0c0c0c, 6px 6px 0 3px var(--team); font-size: 17px; font-weight: 600; line-height: normal; animation: ipt-r-left 0.5s 1.15s cubic-bezier(0.2, 1, 0.3, 1) backwards; transition: background-color 0.2s, color 0.2s; }
+.ipt .ipt-r-button-1 { left: 223px; animation-name: ipt-r-right; animation-delay: 1.23s; }
+.ipt .ipt-pressed .ipt-chosen { background: var(--team); color: var(--ink); }
+@keyframes ipt-r-left { from { translate: -440px 0; } }
+@keyframes ipt-r-right { from { translate: 440px 0; } }
+.ipt-r-bubble { transform-origin: 50% 14%; animation: ipt-r-bubble 0.4s 0.15s cubic-bezier(0.3, 1.4, 0.4, 1) backwards; }
+@keyframes ipt-r-bubble { from { transform: scale(1.5) rotate(4deg); opacity: 0; } }
+.ipt-r-slide { animation: ipt-r-slide 0.45s 0.8s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.ipt-r-ranks.ipt-r-slide { animation-delay: 0.95s; }
+@keyframes ipt-r-slide { from { transform: translateX(-430px); } }
+.ipt-r-sound { animation: ipt-r-sound 2.1s both; }
+@keyframes ipt-r-sound { 0% { opacity: 0; scale: 0.4; } 7% { opacity: 1; scale: 1.25; } 12%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; } }
+.ipt-r-flash { opacity: 0; animation: ipt-r-flash 0.22s; }
+@keyframes ipt-r-flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+.ipt-r-punch { transform-origin: 50% 48%; animation: ipt-r-punch 0.5s cubic-bezier(0.3, 1.4, 0.4, 1) backwards; }
+.ipt-pressed .ipt-r-punch { animation-name: ipt-r-punch2; }
+@keyframes ipt-r-punch { 0% { transform:translateY(-14px) scale(1); } 28% { transform:scale(1.09) rotate(-1.6deg); } 60% { transform:scale(1.005) rotate(.3deg); } }
+@keyframes ipt-r-punch2 { 0% { transform:translateY(-14px) scale(1); } 28% { transform:scale(1.09) rotate(-1.6deg); } 60% { transform:scale(1.005) rotate(.3deg); } }
+.ipt-r-zoom { animation: ipt-r-zoom 2.1s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.ipt-pressed .ipt-r-zoom { animation-name: ipt-r-zoom2; }
+@keyframes ipt-r-zoom { 0% { transform:scale(1); } 14%,80% { transform:scale(1.08); } 100% { transform:scale(1); } }
+@keyframes ipt-r-zoom2 { 0% { transform:scale(1); } 14%,80% { transform:scale(1.08); } 100% { transform:scale(1); } }
+.ipt-r-yuumi { animation: ipt-r-yuumi 2.1s backwards; }
+.ipt-pressed .ipt-r-yuumi { animation-name: ipt-r-yuumi2; }
+@keyframes ipt-r-yuumi { 0% { transform:scale(.9); } 8% { transform:scale(1.18) rotate(-1.5deg); } 15% { transform:scale(1.03); } 21% { transform:scale(1.07); } 80% { transform:scale(1.07); } 100% { transform:scale(1); } }
+@keyframes ipt-r-yuumi2 { 0% { transform:scale(1); } 8% { transform:scale(1.13) rotate(-1.5deg); } 15% { transform:scale(1.03); } 21% { transform:scale(1.07); } 80% { transform:scale(1.07); } 100% { transform:scale(1); } }
+.ipt-r-dim { opacity: 0; animation: ipt-r-dim 2.1s; }
+.ipt-pressed .ipt-r-dim { animation-name: ipt-r-dim2; }
+@keyframes ipt-r-dim { 0% { opacity:0; } 5%,80% { opacity:.42; } 100% { opacity:0; } }
+@keyframes ipt-r-dim2 { 0% { opacity:0; } 5%,80% { opacity:.42; } 100% { opacity:0; } }
+.ipt-r-rays { opacity: 0; animation: ipt-r-rays 2.1s; }
+.ipt-pressed .ipt-r-rays { animation-name: ipt-r-rays2; }
+@keyframes ipt-r-rays { 0% { opacity:0;transform:scale(.6) rotate(-4deg); } 8% { opacity:1;transform:scale(1.04); } 13%,80% { opacity:1;transform:scale(1); } 100% { opacity:0;transform:scale(1.25); } }
+@keyframes ipt-r-rays2 { 0% { opacity:0;transform:scale(.6) rotate(-4deg); } 8% { opacity:1;transform:scale(1.04); } 13%,80% { opacity:1;transform:scale(1); } 100% { opacity:0;transform:scale(1.25); } }
+
+/* 언어마다 다른 글꼴과 크기. 한국어가 아니면 앱 글꼴을 쓰고, 글이 긴 영어와 베트남어는 조금 작게 */
+.ipt-en .ipt-stage, .ipt-zh .ipt-stage, .ipt-vi .ipt-stage { font-family: var(--font, sans-serif); }
+.ipt-zh .ipt-stage { letter-spacing: 0; }
+.ipt-zh .ipt-bubble, .ipt-zh .ipt-card button, .ipt-zh .ipt-paper .ipt-r-why, .ipt-zh .ipt-text { word-break: normal; }
+.ipt-en .ipt-bubble :is(h1, p), .ipt-vi .ipt-bubble :is(h1, p) { font-size: 16px; line-height: 1.35; }
+.ipt-en .ipt-name, .ipt-zh .ipt-name, .ipt-vi .ipt-name { width: auto; min-width: 128px; }
+.ipt-en .ipt-bubble, .ipt-zh .ipt-bubble, .ipt-vi .ipt-bubble { text-wrap: balance; }
+.ipt-en .ipt-sound, .ipt-vi .ipt-sound { font-size: 32px; }
+.ipt-en .ipt-r-why::first-letter, .ipt-vi .ipt-r-why::first-letter { text-transform: uppercase; }
+
+/* 움직임을 줄이도록 설정한 사람에게는 움직임 없이 보여 줌 */
+@media (prefers-reduced-motion: reduce) {
+  .ipt *, .ipt *::before { animation: none !important; transition: none !important; }
+  .ipt .ipt-r-sound, .ipt .ipt-r-flash { display: none; }
+}

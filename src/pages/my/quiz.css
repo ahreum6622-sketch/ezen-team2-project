@@ -1,15 +1,2 @@
-/* 질문 화면을 담는 틀 (질문 화면 자체의 모양은 quiz/quiz.css) */
-.quiz-fit { position: fixed; inset: 0; z-index: 1; width: 100%; max-width: var(--app-width); margin: 0 auto; overflow: hidden; background: #0c0c0c; user-select: none; -webkit-user-select: none; }
-.quiz-fit > div { position: absolute; top: 0; width: 430px; height: 932px; transform-origin: 0 0; }
-.quiz-fit .qz { overflow: visible; }
-/* 상단바는 화면 크기와 상관없이 늘 같은 높이·글자 크기 */
-.quiz-fit .qz-head { top: var(--y); left: calc(var(--side-gap) * -1); right: auto; width: var(--w); height: var(--top-h); padding-top: var(--top-pad); transform: scale(calc(1 / var(--s))); transform-origin: 0 0; }
-.quiz-fit .qz-quit-bg { left: calc(var(--side-gap) * -1); width: calc(100% + var(--side-gap) * 2); height: calc(100% + var(--end-gap)); max-width: none; }
-
-/* 결과 화면 */
-.quiz-end { min-height: 100dvh; }
-.quiz-end section { padding: 30px var(--side); display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
-.quiz-end-label { font-size: 13px; font-weight: 700; color: var(--point-tint); }
-.quiz-end section h1 { font-size: 24px; line-height: 1.4; white-space: pre-line; }
-.quiz-end-desc { font-size: 13px; color: var(--text-2); }
-.quiz-end-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+/* 입덕 테스트를 담는 틀 (화면 자체의 모양은 ipdeok-test/ipdeok-test.css) */
+.quiz-fit { position: fixed; inset: 0; z-index: 1; width: 100%; max-width: var(--app-width); margin: 0 auto; background: #0c0c0c; }
