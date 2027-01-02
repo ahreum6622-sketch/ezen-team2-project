@@ -460,7 +460,7 @@ section > .btn {
   top: 12px;
   width: 192px;
   font:
-    600 40px/40px 'Barlow Condensed',
+    400 35px/40px Anton,
     Pretendard,
     sans-serif;
   letter-spacing: 0;
@@ -636,7 +636,7 @@ section > .btn {
   top: 0;
   text-align: center;
   font:
-    800 80px/80px 'Barlow Condensed',
+    400 70px/80px Anton,
     Pretendard,
     sans-serif;
   letter-spacing: 0;
@@ -749,7 +749,7 @@ section > .btn {
 }
 .next-teams > i {
   font:
-    700 24px/31px 'Barlow Condensed',
+    400 21px/31px Anton,
     Pretendard,
     sans-serif;
   letter-spacing: 0;
@@ -1152,7 +1152,7 @@ section > .btn {
 .player-name h1 {
   margin: 4px 0;
   font:
-    600 60px/60px 'Barlow Condensed',
+    400 52px/60px Anton,
     Pretendard,
     sans-serif;
   letter-spacing: 0;

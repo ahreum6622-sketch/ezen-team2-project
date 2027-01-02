@@ -60,6 +60,7 @@
 .guide-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .guide-tl li { display: flex; align-items: center; gap: 14px; padding: var(--rule-card-pad); border-radius: var(--rule-card-radius); background: var(--card); }
 .guide-tl li > b { width: 56px; flex: none; font-size: 20px; color: var(--point-line); }
+.guide-tl li > b.num { font-family: Anton, var(--font); font-size: 18px; } /* 시간: 영문 · 숫자는 Anton */
 .guide-tl li.now { background: var(--point); color: var(--on-point); border: 1px solid color-mix(in srgb, var(--point-line) 60%, transparent); }
 .guide-tl li.now > b { color: var(--on-point); }
 .guide-tl div b { display: block; font-size: 14px; }
