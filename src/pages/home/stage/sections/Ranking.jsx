@@ -153,7 +153,7 @@ export default function Ranking() {
   return (
     <section id="ranking" ref={rankingRef} className={css.ranking} style={{ '--c': selected?.color ?? '#7246E8' }}>
       <div className={css.main}>
-        <h2 className={css.heading}>LCK 순위</h2>
+        <h2 className={css.heading}>LCK RANKING</h2>
         <div
           ref={stageRef}
           className={css.stage}

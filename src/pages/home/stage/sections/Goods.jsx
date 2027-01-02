@@ -197,7 +197,7 @@ export default function Goods() {
   return (
     <section className="gx pg">
       <div className="gx-head">
-        <h2>Goods</h2>
+        <h2>GOODS</h2>
         <button className="gx-more" onClick={() => openGoods()}>
           {dict['match.seeAll']}
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -9,7 +9,7 @@ export default function Notices() {
   return (
     <section className="nx-sec pg">
       <div className="nx-hd">
-        <h2>공지사항</h2>
+        <h2>NOTICE</h2>
         <button className="nx-more" id="ntMore" onClick={() => setNoticeOpen(true)}>
           더보기
         </button>
