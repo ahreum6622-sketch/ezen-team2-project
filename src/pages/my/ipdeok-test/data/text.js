@@ -24,6 +24,7 @@ const ko = {
     quit: { label: '그만두기', reply: '쳇, 다음엔 끝까지 하는\u00a0거다?', sound: '흥!' },
   },
   back: '이전 질문',
+  close: '테스트 나가기',
   progress: (n) => `질문 5개 중 ${n}번째`,
   questions: {
     ezreal: {
@@ -100,6 +101,7 @@ const en = {
     quit: { label: 'Quit', reply: 'Hmph. Finish it next time!', sound: 'Hmph!' },
   },
   back: 'Previous question',
+  close: 'Leave the quiz',
   progress: (n) => `Question ${n} of 5`,
   questions: {
     ezreal: {
@@ -176,6 +178,7 @@ const zh = {
     quit: { label: '退出', reply: '切，下次可要做完哦？', sound: '哼！' },
   },
   back: '上一题',
+  close: '退出测试',
   progress: (n) => `第${n}题，共5题`,
   questions: {
     ezreal: {
@@ -252,6 +255,7 @@ const vi = {
     quit: { label: 'Dừng lại', reply: 'Xì, lần sau làm hết nhé?', sound: 'Hừ!' },
   },
   back: 'Câu trước',
+  close: 'Thoát bài test',
   progress: (n) => `Câu ${n} trên 5`,
   questions: {
     ezreal: {

@@ -98,7 +98,16 @@ export default function PoroChat({ open, onClose }) {
   const [text, setText] = useState('')
   const body = useRef(null)
   const drag = useRef(null)
-  useEffect(() => { if (!open) drag.current = null }, [open])
+  const answer = useRef(0) // 답을 기다리는 타이머
+  // 닫으면 대화를 비워서, 다시 열 때 항상 첫 화면부터 시작해요
+  useEffect(() => {
+    if (open) return
+    drag.current = null
+    clearTimeout(answer.current)
+    setMsgs([])
+    setTyping(false)
+    setText('')
+  }, [open])
 
   // 손잡이와 제목만 끌 수 있게 해 대화 내용은 평소대로 스크롤한다.
   const startDrag = (e) => {
@@ -147,7 +156,7 @@ export default function PoroChat({ open, onClose }) {
     if (typing) return
     setMsgs((m) => [...m, { from: 'me', text: q }])
     setTyping(true)
-    setTimeout(() => {
+    answer.current = setTimeout(() => {
       setTyping(false)
       setMsgs((m) => [...m, { from: 'poro', id }])
     }, 900)
@@ -218,6 +227,13 @@ export default function PoroChat({ open, onClose }) {
             </div>
           )}
         </div>
+
+        {/* 대화가 시작되면 퀵메뉴가 채팅바 바로 위에 계속 떠 있어요 (옆으로 밀어서 더 보기) */}
+        {msgs.length > 0 && (
+          <div className="pc-chips pc-quick" role="group" aria-label={t('poro.often')}>
+            {CHIPS.map((id) => <button key={id} onClick={() => askId(id)}><Tint text={L(QA[id].q)} word={L(KEYWORD[id])} /></button>)}
+          </div>
+        )}
 
         <form className="pc-input" onSubmit={send}>
           <label className="sr-only" htmlFor="pc-q">{t('poro.placeholder')}</label>

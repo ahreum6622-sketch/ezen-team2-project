@@ -87,3 +87,8 @@
 /* 글자에 쓰는 팀 색: '이런 걸 많이 물어봐요', 질문 속 핵심 단어, 답변 속 밑줄 단어(.pc-link) (색은 PoroChat.jsx 의 TEXT_COLOR) */
 .pc-hello small, .pc-chips em { color: var(--pc-txt); }
 .pc-chips em { font-style: normal; }
+
+/* 대화 중 채팅바 위에 뜨는 퀵메뉴: 한 줄, 옆으로 밀기 */
+.pc-quick { flex: none; flex-wrap: nowrap; justify-content: flex-start; gap: 8px; margin: 0; padding: 8px 22px 4px; overflow-x: auto; scrollbar-width: none; }
+.pc-quick::-webkit-scrollbar { display: none; }
+.pc-quick button { flex: none; white-space: nowrap; }

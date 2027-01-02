@@ -243,10 +243,13 @@
   font-weight: 500;
   color: var(--ds-text);
 }
-.name img {
-  width: 25px;
+/* 로고마다 폭이 달라도 팀 이름이 같은 자리에서 시작하게 */
+.listLogo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 31px;
   height: 26px;
-  object-fit: contain;
 }
 .result {
   color: var(--ds-text-sub);
@@ -266,9 +269,4 @@
 }
 .ranking .more:active {
   background: #ffffff1a;
-}
-@media (max-width: 389px) {
-  .name img {
-    width: 21px;
-  }
 }
