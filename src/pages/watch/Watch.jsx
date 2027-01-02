@@ -12,6 +12,7 @@ import { img } from '../../components/Visuals.jsx'
 import Icon from '../../components/Icon.jsx'
 import FigIcon from '../../components/FigIcon.jsx'
 import YouTubeVideo from './YouTubeVideo.jsx'
+import { posterVideo } from './posters.js'
 import './watch.css'
 
 const TABS = [['live', 'watch.tab.cheer'], ['hl', 'watch.tab.highlight'], ['ct', 'watch.tab.original']]
@@ -163,6 +164,7 @@ const liveFrame = () => {
 export default function Watch() {
   const { state, t, L } = useApp()
   const [params] = useSearchParams()
+  const fromHome = posterVideo(params.get('poster')) // 홈 하이라이트에서 누른 포스터의 영상 (없으면 null)
   const [tab, setTab] = useState(() => params.get('tab') === 'highlight' ? 'hl' : 'live')
   // 탭을 옮길 때: 누른 탭 쪽에서 내용이 밀려 들어와요 (오른쪽 탭이면 오른쪽에서, 처음 열 때는 움직임 없음)
   const [dir, setDir] = useState('')
@@ -170,7 +172,7 @@ export default function Watch() {
   const goTab = (k, i) => { if (k === tab) return; if (isLive) shown.current.now = liveFrame() || shown.current.now; setDir(i > tabNo ? ' from-r' : ' from-l'); setMove(null); setStarted(null); setPaused(k !== 'live'); setTab(k) }
   const [move, setMove] = useState(null) // 회색 배경이 출발하는 자리 (전에 고른 영상까지의 거리와 높이 비율)
   const [playing, setPlaying] = useState({}) // 탭마다 고른 영상 (안 골랐으면 목록의 첫 영상)
-  const [paused, setPaused] = useState(tab !== 'live')
+  const [paused, setPaused] = useState(tab !== 'live' && !fromHome) // 홈에서 포스터를 눌러 왔으면 바로 재생
   const [muted, setMuted] = useState(true) // 휴대폰·브라우저는 소리 켠 채 자동재생을 막아서, 음소거로 시작해요
   // 영상 위 버튼들: 재생 중이면 숨기고(영상도 밝게), 화면을 누르면 2.5초 동안 보였다가 다시 사라져요. 멈춤 상태면 계속 보여요
   const [ctl, setCtl] = useState(false)
@@ -210,8 +212,9 @@ export default function Watch() {
 
   // 지금 위에 보이는 영상
   const lists = tab === 'hl' ? HIGHLIGHTS : ORIGINALS
-  const list = lists[state.teamId] || lists.none // 응원팀에 따라 목록이 달라요
-  const cur = tab === 'live' ? null : list.find((v) => v.id === playing[tab]) || list[0]
+  const teamList = lists[state.teamId] || lists.none // 응원팀에 따라 목록이 달라요
+  const list = tab === 'hl' && fromHome && !teamList.some((v) => v.yt === fromHome.yt) ? [fromHome, ...teamList] : teamList // 목록에 없는 영상이면 맨 위에 넣어요
+  const cur = tab === 'live' ? null : list.find((v) => v.id === playing[tab]) || (tab === 'hl' && fromHome && !playing.hl && list.find((v) => v.yt === fromHome.yt)) || list[0]
   const title = cur ? L(cur.title) : L(LIVE.title)
   const meta = cur ? L(cur.meta) : L(LIVE.meta)
   const poster = cur ? img(cur.big || cur.img) : img(LIVE.poster)
@@ -257,7 +260,6 @@ export default function Watch() {
   const prevPoster = shown.current.prev
   const md = (d) => new Intl.DateTimeFormat({ ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', vi: 'vi-VN' }[state.lang], { year: d < '2026' ? 'numeric' : undefined, month: 'long', day: 'numeric' }).format(new Date(d + 'T12:00'))
 
-  useEffect(() => { setPaused(!isLive) }, [tab]) // 다시보기 영상은 멈춘 상태(재생 버튼)로 시작
   const pick = (id, li) => {
     const old = li.parentNode.querySelector('li.on')
     if (old && old !== li) setMove({ '--dy': `${old.offsetTop - li.offsetTop}px`, '--sy': old.offsetHeight / li.offsetHeight })
