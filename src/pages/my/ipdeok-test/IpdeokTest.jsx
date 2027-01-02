@@ -11,7 +11,7 @@ import './ipdeok-test.css';
 
 // 입덕테스트 전체: 시작 → 질문 5개 → 분석 중 → 결과
 // onCheer(teamId): 결과에서 '응원하기'를 누르면 부름. teamId는 't1' | 'gen' | 'dk'
-// onLater(): 테스트에서 나갈 때 부름 (시작 화면의 '나중에 하기', 오른쪽 위 X, 그만두기 화면의 '그만두기')
+// onLater(): 테스트에서 나갈 때 부름 (시작 화면의 '나중에 하기', 왼쪽 위 화살표, 그만두기 화면의 '그만두기')
 // lang: 'ko' | 'en' | 'zh' | 'vi'. 넣지 않으면 한국어
 // onCheer와 onLater를 넣지 않으면 연출만 나오고 그 화면에 머무름
 export default function IpdeokTest({ lang = 'ko', onCheer, onLater }) {
@@ -51,10 +51,8 @@ export default function IpdeokTest({ lang = 'ko', onCheer, onLater }) {
           {screen === 'quit' && <QuitScreen onStay={() => setScreen('question')} onQuit={onLater ?? restart} />}
           {screen === 'analyzing' && <AnalyzingScreen onDone={() => setScreen('result')} />}
           {screen === 'result' && <ResultScreen answers={answers} onCheer={onCheer} onRetry={restart} />}
-          {/* 오른쪽 위 X: 질문 도중에는 한 번 물어보고, 다른 화면에서는 바로 나감 */}
-          {screen !== 'quit' && (
-            <CloseButton top={screen === 'result' ? 14 : 53} onClick={screen === 'question' ? () => setScreen('quit') : (onLater ?? restart)} />
-          )}
+          {/* 왼쪽 위 화살표: 누르면 테스트에서 나감. 질문 화면에는 같은 모양의 '이전 질문' 화살표가 따로 있음 */}
+          {screen !== 'quit' && screen !== 'question' && <CloseButton top={screen === 'result' ? 14 : 53} onClick={onLater ?? restart} />}
         </div>
       </TextContext.Provider>
     </div>

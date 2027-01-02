@@ -5,7 +5,7 @@ import { useText } from '../data/text.js';
 import jinx from '../images/jinx.webp';
 import alley from '../images/jinx-bg.webp';
 
-// 그만두기 확인 (징크스). 질문에서 X를 누르거나 1번 질문에서 뒤로 가기를 누르면 나옴
+// 그만두기 확인 (징크스). 1번 질문에서 뒤로 가기를 누르면 나옴
 export default function QuitScreen({ onStay, onQuit }) {
   const text = useText().quit;
   return (

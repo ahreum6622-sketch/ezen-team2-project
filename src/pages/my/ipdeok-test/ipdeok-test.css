@@ -38,7 +38,7 @@
 .ipt-floor i { position: absolute; inset: 0; opacity: 0.25; background: radial-gradient(circle, #0c0c0c 1.8px, transparent 2.3px) 0 0 / 9px 9px; -webkit-mask: linear-gradient(180deg, transparent, #000); mask: linear-gradient(180deg, transparent, #000); }
 .ipt-head { position: absolute; left: 0; right: 0; top: 47px; z-index: 9; display: flex; align-items: center; height: 56px; padding: 0 52px 0 8px; }
 .ipt-head button { display: grid; place-items: center; width: 44px; height: 44px; }
-.ipt-close { position: absolute; right: 8px; z-index: 20; display: grid; place-items: center; width: 44px; height: 44px; }
+.ipt-close { position: absolute; left: 8px; z-index: 20; display: grid; place-items: center; width: 44px; height: 44px; }
 .ipt-head span { flex: 1; font-size: 18px; font-weight: 600; text-align: center; }
 .ipt-progress { position: absolute; left: 20px; right: 20px; top: 106px; z-index: 9; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .ipt-progress i { height: 6px; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
