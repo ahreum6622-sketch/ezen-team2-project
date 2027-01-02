@@ -15,7 +15,7 @@
 }
 #phone .nx-hd h2,
 #phone .sy9 .sh h2 {
-  font: var(--ds-title);
+  font: var(--ds-title-en);
   letter-spacing: -0.02em;
   color: var(--ds-text);
 }

@@ -117,7 +117,7 @@ export default function BookingGuide() {
         {load && <iframe ref={seatRef} name="home" title="롤파크 3D 좌석 시야" src={page('seat/index.html')} tabIndex={phase === 'map' ? 0 : -1} />}
         {prep && <iframe ref={prepRef} className="g3-prep" title="직관 준비" src={page(`prep/index.html?team=${team}&fav=${fav}`)} hidden={prep === 'off'} />}
       </div>
-      <h2 className="g3-title">Guide</h2>
+      <h2 className="g3-title">GUIDE</h2>
       <div className="g3-info">
         <p className="g3-place" aria-hidden="true">
           LoL PARK
