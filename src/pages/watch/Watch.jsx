@@ -122,7 +122,7 @@ function ChatRow({ m, L, t, tint }) {
 }
 
 // 화면 높이에 맞춰 들어가는 줄 수만큼 보여요. 남는 높이는 줄 사이에 고루 나눠서 입력칸 위가 비지 않아요. 새 채팅이 오면 목록이 한 줄 위로 밀려 올라가요 (맨 위 줄은 위로 사라짐)
-const LINE = 20, ROW_GAP = 12, MAX_ROWS = 16
+const LINE = 20, ROW_GAP = 8, MAX_ROWS = 16
 function ChatList({ chat, L, t, tint }) {
   const box = useRef(null)
   const [{ show, gap }, setFit] = useState({ show: 6, gap: ROW_GAP })
@@ -130,7 +130,7 @@ function ChatList({ chat, L, t, tint }) {
     const fit = () => {
       const h = box.current.clientHeight
       const n = Math.max(1, Math.min(MAX_ROWS, Math.floor((h + ROW_GAP) / (LINE + ROW_GAP))))
-      setFit({ show: n, gap: n > 1 ? Math.min(20, (h - n * LINE) / (n - 1)) : ROW_GAP })
+      setFit({ show: n, gap: n > 1 ? Math.min(10, (h - n * LINE) / (n - 1)) : ROW_GAP })
     }
     fit()
     const ro = new ResizeObserver(fit)

@@ -89,8 +89,8 @@
 .wt-fill.in { --out: 0%; }
 
 /* 채팅: 닉네임 바로 뒤 16px 띄고 글이 이어져요 (피그마 '와치 수정함'. 닉네임이 너무 길면 …) */
-.wt-livebox > .wt-chat-box { flex: 1; min-height: 20px; margin: 6px 25px 0; overflow: hidden; }
-.wt-chat-win { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.wt-livebox > .wt-chat-box { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; min-height: 20px; margin: 6px 25px 0; overflow: hidden; }
+.wt-chat-win { flex: none; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
 .wt-chat { flex: none; display: grid; row-gap: var(--gap, 12px); }
 .wt-chat li { display: flex; column-gap: 16px; align-items: center; min-height: 20px; font-size: 14px; line-height: 20px; }
 .wt-chat li b { flex: none; max-width: 50%; display: flex; align-items: center; gap: 4px; font-weight: 500; white-space: nowrap; color: #9f9f9f; }
