@@ -377,8 +377,7 @@ svg.pen.go path {
 .kv27 dd,
 .rc27 p,
 .tf27 p,
-.hp27 p,
-.sh27 p {
+.hp27 p {
   margin: 0;
 }
 .kv27,
@@ -832,28 +831,31 @@ svg.pen.go path {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sh27 small {
-  display: block;
-  font: 400 12px/16px Pretendard;
-  color: #9f9f9f;
+.sh27 section + section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
-.sh27 b {
-  display: block;
-  margin-top: 2px;
-  font: 500 16px/24px Pretendard;
+.sh27 :is(h4, dl, dd) {
+  margin: 0;
 }
-.sh27 p {
-  margin-top: 4px;
-  color: #9f9f9f;
-  font: 400 14px/21px Pretendard;
+.sh27 h4 {
+  font: 600 16px/24px Pretendard;
   letter-spacing: -0.02em;
-  white-space: nowrap;
 }
-.sh27 p + small {
-  margin-top: 16px;
+.sh27 dl {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
 }
-.sh27 .d {
-  margin-top: 16px;
+.sh27 dl > div {
+  display: flex;
+  gap: 16px;
+  font: 400 14px/21px Pretendard;
+}
+.sh27 dt {
+  flex: none;
+  width: 56px;
   color: #9f9f9f;
 }
 .gi28 {

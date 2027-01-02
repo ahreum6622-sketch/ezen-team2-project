@@ -9,10 +9,11 @@
 .nt-item { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: calc(var(--rule-card-pad) - 1px); border-radius: var(--rule-card-radius); border: 1px solid transparent; background: rgba(255, 255, 255, 0.08); background-clip: border-box; text-align: left; letter-spacing: -0.02em; color: #f5f5f5; }
 /* 아직 안 읽은 알림: 팀 색이 도는 진한 카드 */
 .nt-item.today { --nt: color-mix(in srgb, var(--point) 26%, #111114); border-color: var(--nt); background: color-mix(in srgb, var(--nt) 69%, transparent); }
-.nt-logo { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; overflow: hidden; }
+.nt-logo { align-self: center; width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; overflow: hidden; }
 .nt-logo img { width: 24px; height: auto; }
 .nt-logo .nt-p { width: 18px; } /* 응원팀 미선택일 때 나오는 펜타 P */
 .nt-logo .team-logo { filter: brightness(0) invert(1); } /* 팀 색 원 위에서는 로고를 흰색으로 (T1 흰 로고와 같게) */
+.nt-logo.dark img { filter: brightness(0); } /* 젠지·DK 처럼 밝은 팀 색 위에서는 블랙 */
 /* 이전 알림: 로고와 글자 색을 죽여요. 최근 알림은 읽어도 배경색만 빠지고 로고·글자는 그대로예요 */
 .nt-item.past { color: #bfbfbf; }
 .nt-item.past .nt-logo { background: color-mix(in srgb, var(--point) 18%, #404040); } /* 회색에 팀 색을 살짝만. 숫자를 올리면 더 진해져요 */

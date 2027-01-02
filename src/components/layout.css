@@ -24,7 +24,7 @@
   transition: transform 0.15s;
 }
 .tabbar-poro:active { transform: scale(0.94); }
-.tabbar-poro img { position: absolute; left: 30.6%; top: 31.8%; width: 40.4%; height: 42%; }
+.tabbar-poro i { position: absolute; left: 30.6%; top: 31.8%; width: 40.4%; height: 42%; background: var(--on-point); -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; } /* P 로고: 밝은 팀 색(젠지·DK) 위에서는 블랙, 나머지는 흰색 */
 
 .app.pad-top { padding-top: var(--status-h); }
 .app.pad-top > main { min-height: calc(100dvh - var(--status-h)); }

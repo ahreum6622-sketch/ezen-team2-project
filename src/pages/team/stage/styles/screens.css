@@ -558,6 +558,13 @@ section > .btn {
   position: absolute;
   isolation: isolate;
 }
+/* 아직 우승하지 못한 대회: 투명하게 하면 뒤의 대회 이름이 비쳐서, 색을 빼고 어둡게만 함 */
+.tro-cup.yet {
+  filter: grayscale(1) brightness(0.36);
+}
+.tro-cup.yet .tro-light {
+  display: none;
+}
 .tro-cup img {
   display: block;
   width: 100%;

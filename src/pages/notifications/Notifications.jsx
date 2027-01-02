@@ -7,7 +7,9 @@ import { notisFor } from '../../data/notifications.js'
 import { SubHeader, Switch } from '../../components/Layout.jsx'
 import { TeamLogo, img } from '../../components/Visuals.jsx'
 import FigIcon from '../../components/FigIcon.jsx'
+import Icon from '../../components/Icon.jsx'
 import { teamById } from '../../data/teams.js'
+import { activeTeam, themeVars } from '../../theme.js'
 import './notifications.css'
 
 const FILTERS = ['all', 'match', 'goods', 'notice']
@@ -29,10 +31,11 @@ export default function Notifications() {
     // 오늘 알림도 한 번 누르면(확인) 빨간 점이 사라지고 카드 배경색만 빠져요 (로고·글자 색은 그대로)
     const unread = n.when === 'today' && !state.readNoti[n.id]
     const tm = n.team ? teamById(n.team) : null
+    const dark = n.when === 'today' && themeVars(tm || activeTeam(state))['--on-point'] !== '#fff' // 밝은 팀 색(젠지·DK) 원 위에서는 블랙 로고
     return (
       <li>
         <button className={'nt-item' + (n.when === 'past' ? ' past' : unread ? ' today' : '')} onClick={() => open(n)}>
-          <span className="nt-logo" style={n.when === 'today' ? { background: tm ? tm.color : 'var(--point)' } : undefined}>{!tm ? <img className="nt-p" src={img('chat/p-mark.svg')} alt="PENTA" /> : n.team === 't1' ? <img src={img('logos/t1-white.png')} alt={tm.abbr} /> : <TeamLogo id={n.team} size={22} />}</span>
+          <span className={'nt-logo' + (dark ? ' dark' : '')} style={n.when === 'today' ? { background: tm ? tm.color : 'var(--point)' } : undefined}>{!tm ? <img className="nt-p" src={img('chat/p-mark.svg')} alt="PENTA" /> : n.team === 't1' ? <img src={img('logos/t1-white.png')} alt={tm.abbr} /> : <TeamLogo id={n.team} size={22} />}</span>
           <span className="nt-text"><b>{L(n.title)}</b><small>{L(n.body)}</small></span>
           <span className="nt-when">
             {n.when === 'today' ? t('noti.hoursAgo', { n: n.ago }) : md(n.date)}
@@ -49,7 +52,7 @@ export default function Notifications() {
       <div className="set-body nt-body">
         <div className="set-card nt-receive">
           <div className="set-row">
-            <FigIcon name="bell-fill" />
+            <Icon name="bell" size={20} stroke={1.6} />
             <span className="set-row-txt"><b className="nt-on">{t('noti.receive')}</b></span>
             <Switch on={state.notifyOn} onChange={(v) => set({ notifyOn: v })} label={t('noti.receive')} />
           </div>

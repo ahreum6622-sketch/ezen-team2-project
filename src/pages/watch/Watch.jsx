@@ -93,13 +93,18 @@ function VoteBar({ home, away, vote, onVote }) {
   )
 }
 
+// 보내기 화살표 (포로 챗 입력칸과 같은 모양 · 크기 · 두께)
+const SendIcon = () => (
+  <svg width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 18V2M1.5 8.5 8 2l6.5 6.5" /></svg>
+)
+
 // 채팅 입력칸 (보내기 버튼은 팀 색 동그라미)
 function ChatInput({ msg, setMsg, onSubmit, small }) {
   const { t } = useApp()
   return (
     <form className={'wt-input' + (small ? ' small' : '')} onSubmit={onSubmit}>
       <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t('watch.chatPh')} aria-label={t('watch.chatPh')} maxLength={60} />
-      <button type="submit" aria-label={t('watch.send')}><FigIcon name="send" tint /></button>
+      <button type="submit" aria-label={t('watch.send')}><SendIcon /></button>
     </form>
   )
 }
@@ -116,13 +121,17 @@ function ChatRow({ m, L, t, tint }) {
   )
 }
 
-// 화면 높이에 맞춰 들어가는 줄 수만큼 보여요. 새 채팅이 오면 목록이 한 줄 위로 밀려 올라가요 (맨 위 줄은 위로 사라짐)
-const ROW = 32, ROW_GAP = 12, MAX_ROWS = 8
+// 화면 높이에 맞춰 들어가는 줄 수만큼 보여요. 남는 높이는 줄 사이에 고루 나눠서 입력칸 위가 비지 않아요. 새 채팅이 오면 목록이 한 줄 위로 밀려 올라가요 (맨 위 줄은 위로 사라짐)
+const LINE = 20, ROW_GAP = 12, MAX_ROWS = 16
 function ChatList({ chat, L, t, tint }) {
   const box = useRef(null)
-  const [show, setShow] = useState(6)
+  const [{ show, gap }, setFit] = useState({ show: 6, gap: ROW_GAP })
   useLayoutEffect(() => {
-    const fit = () => setShow(Math.max(1, Math.min(MAX_ROWS, Math.floor((box.current.clientHeight + ROW_GAP) / ROW))))
+    const fit = () => {
+      const h = box.current.clientHeight
+      const n = Math.max(1, Math.min(MAX_ROWS, Math.floor((h + ROW_GAP) / (LINE + ROW_GAP))))
+      setFit({ show: n, gap: n > 1 ? Math.min(20, (h - n * LINE) / (n - 1)) : ROW_GAP })
+    }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(box.current)
@@ -131,7 +140,7 @@ function ChatList({ chat, L, t, tint }) {
   const rows = chat.slice(-(show + 1)) // 위로 사라질 한 줄까지
   return (
     <div className="wt-chat-box" ref={box}>
-      <div className="wt-chat-win" style={{ height: show * ROW - ROW_GAP }}>
+      <div className="wt-chat-win" style={{ height: show * LINE + (show - 1) * gap, '--gap': gap + 'px' }}>
         <ul key={chat[chat.length - 1]?.id} className={'wt-chat roll' + (rows.length > show ? ' has-out' : '')}>
           {rows.map((m) => <ChatRow key={m.id} m={m} L={L} t={t} tint={tint} />)}
         </ul>
@@ -178,7 +187,7 @@ export default function Watch() {
   const [chatOn, setChatOn] = useState(true) // 가로 화면 채팅 겹쳐 보기
   const [vote, setVote] = useState(savedVote) // 승부예측에서 고른 팀 id
   const pickWinner = (id) => { savedVote = id; setVote(id) }
-  const [chat, setChat] = useState(() => LIVE_CHAT.map((m, i) => ({ ...m, id: i })))
+  const [chat, setChat] = useState(() => [...CHAT_FEED.filter((m) => !m.bot).slice(-8), ...LIVE_CHAT].map((m, i) => ({ ...m, id: i }))) // 앞의 8개는 키가 큰 화면에서 위쪽을 채우는 지난 채팅이에요
   const botOn = useRef(true) // '/포로봇끄기' 하면 false → 포로봇 경기 알림이 안 올라와요
   const lastEvent = useRef(LIVE_CHAT.filter((m) => m.bot).pop()) // 가장 최근 경기 상황 (알림을 꺼도 계속 기억해요)
   const addChat = (...ms) => setChat((c) => {
@@ -214,7 +223,9 @@ export default function Watch() {
   const [failed, setFailed] = useState({}) // 유튜브가 막힌 영상. 그 영상만 썸네일로 보여주고 다른 영상은 그대로 재생해요
   const noYt = !!cur && ((tab === 'hl' && !cur.play) || !!failed[cur.id]) // EWC 하이라이트는 유튜브에서 외부 재생이 막혀 있어서 play 가 있는 영상(LCK 공식)만 불러와요. 이때는 썸네일이 천천히 움직이고 시간만 흘러요
   const pos = cur ? seen[cur.id] ?? cur.len * VOD_FROM : 0
-  const setPos = (sec) => setSeen((s) => ({ ...s, [cur.id]: sec }))
+  const [lens, setLens] = useState({}) // 유튜브가 알려 준 진짜 영상 길이
+  const len = cur ? lens[cur.id] || cur.len : 0
+  const setPos = (sec, total) => { setSeen((s) => ({ ...s, [cur.id]: sec })); if (total) setLens((l) => (l[cur.id] === total ? l : { ...l, [cur.id]: total })) }
   const endVod = () => { setPaused(true); setStarted(null); setPos(0) }
   useEffect(() => { if (cur && !paused) setStarted(cur.id) }, [cur?.id, paused])
   useEffect(() => {
@@ -223,7 +234,8 @@ export default function Watch() {
     return () => clearInterval(id)
   }, [noYt, cur?.id, paused])
   useEffect(() => { if (noYt && cur && pos >= cur.len) endVod() }, [noYt, pos])
-  const bar = { width: cur ? (pos / cur.len) * 100 + '%' : undefined }
+  const hasBar = !cur || noYt // 유튜브로 나오는 영상에는 재생바를 그리지 않아요
+  const bar = { width: cur ? (pos / len) * 100 + '%' : undefined }
   // 영상 화면이 바뀔 때 앞 화면을 밑에 남겨 두고 새 화면이 겹치며 나타나요 (까맣게 깜빡이지 않게)
   const shown = useRef({ now: poster, prev: null })
   if (shown.current.now !== poster) shown.current = { now: poster, prev: shown.current.now }
@@ -291,7 +303,7 @@ export default function Watch() {
   // 영상 아래쪽 왼쪽: 라이브는 LIVE + 시청자 수, 다시보기는 재생 시간
   const badges = isLive
     ? <span className="wt-badges"><i className="wt-live">LIVE</i><i className="wt-viewers">{L(LIVE.viewers)}</i></span>
-    : <span className="wt-time">{clock(pos)} / {clock(cur.len)}</span>
+    : <span className="wt-time">{clock(pos)} / {clock(len)}</span>
   const muteBtn = (icon) => (
     <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t('watch.unmute') : t('watch.mute')}>{muted ? <FigIcon name={icon} /> : <Icon name="volume" size={24} />}</button>
   )
@@ -311,8 +323,8 @@ export default function Watch() {
         </div>
       </section>
 
-      <section className="wt-info">
-        {!isLive && <div className="wt-pbar"><i style={bar} /></div>}
+      <section className={'wt-info' + (hasBar ? '' : ' no-bar')}>
+        {!isLive && hasBar && <div className="wt-pbar"><i style={bar} /></div>}
         <h1 key={tab + title}>{title}</h1>
         <p key={tab + meta}>{meta}</p>
       </section>
@@ -379,7 +391,7 @@ export default function Watch() {
                 <button aria-label={t('watch.more')}><FigIcon name="land-more" /></button>
                 <button onClick={() => setLand(false)} aria-label={t('watch.minimize')}><FigIcon name="shrink" /></button>
               </span>
-              <div className={'wt-land-prog' + (isLive ? '' : ' vod')}><i style={bar} /></div>
+              {hasBar && <div className={'wt-land-prog' + (isLive ? '' : ' vod')}><i style={bar} /></div>}
             </div>
           </div>
         </div>,
