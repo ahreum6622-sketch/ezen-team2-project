@@ -6,6 +6,64 @@ const FINE = 1.5, // 로고 계산용 그림의 촘촘함. 1이면 640×352
   H = 352 * FINE,
   FAR = 16 * FINE; // 이보다 먼 거리는 모양에 영향이 없어 계산하지 않음
 
+const canvas2d = () => {
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  return cv.getContext('2d', { willReadFrequently: true });
+};
+const rgbOf = (t) => t.color.match(/\w\w/g).map((v) => parseInt(v, 16));
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+// 팀 색 입히기. 경계의 섞인 색은 섞인 만큼만 바꿔야 작은 글자(농심 RED FORCE)가 뭉치지 않음
+function tint(pixels, t) {
+  const tc = rgbOf(t);
+  if (!/HLE|KT|NS/.test(t.id)) {
+    for (let a = 0; a < pixels.length; a += 4) for (let k = 0; k < 3; k++) pixels[a + k] = tc[k];
+    return;
+  }
+  const top = (a) => Math.max(pixels[a], pixels[a + 1], pixels[a + 2]),
+    sat = (a, m) => (m ? (m - Math.min(pixels[a], pixels[a + 1], pixels[a + 2])) / m : 0);
+  let full = 1;
+  for (let a = 0; a < pixels.length; a += 4) {
+    const m = top(a);
+    if (pixels[a + 3] > 250 && m > full && sat(a, m) > 0.6) full = m;
+  }
+  for (let a = 0; a < pixels.length; a += 4) {
+    const m = top(a),
+      s = clamp01((sat(a, m) - 0.3) / 0.3),
+      lit = Math.min(1, m / (full * 0.85));
+    if (s) for (let k = 0; k < 3; k++) pixels[a + k] += (tc[k] * lit - pixels[a + k]) * s;
+  }
+}
+// 심볼만 잘라 카드 가운데에 알맞은 크기로 놓기. 입체 로고와 평평한 로고가 같이 씀
+function place(im, t) {
+  const g = canvas2d(),
+    h = (t.crop[1] - t.crop[0]) * im.height,
+    scale = Math.min((586 * FINE) / im.width, (290 * FINE) / h),
+    w = im.width * scale;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(im, 0, im.height * t.crop[0], im.width, h, (W - w) / 2, (H - h * scale) / 2, w, h * scale);
+  return g;
+}
+// 입체 로고를 그릴 수 없을 때 쓰는 평평한 로고. 크기·위치·팀 색이 입체 로고와 같음. 그림 주소를 돌려줌
+const flats = new Map();
+export function flatLogo(t) {
+  if (!flats.has(t.id)) {
+    const im = new Image();
+    im.src = t.image;
+    const made = im.decode().then(() => {
+      const g = place(im, t),
+        data = g.getImageData(0, 0, W, H);
+      tint(data.data, t);
+      g.putImageData(data, 0, 0);
+      return g.canvas.toDataURL();
+    });
+    made.catch(() => flats.delete(t.id));
+    flats.set(t.id, made);
+  }
+  return flats.get(t.id);
+}
+
 export function createLogoCard(canvas, { onLost, onBack } = {}) {
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: true });
   if (!gl) return null;
@@ -93,42 +151,8 @@ export function createLogoCard(canvas, { onLost, onBack } = {}) {
     for (let k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
     for (let k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
   }
-  const canvas2d = () => {
-    const cv = document.createElement('canvas');
-    cv.width = W;
-    cv.height = H;
-    return cv.getContext('2d', { willReadFrequently: true });
-  };
-  const rgbOf = (t) => t.color.match(/\w\w/g).map((v) => parseInt(v, 16));
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  // 팀 색 입히기. 경계의 섞인 색은 섞인 만큼만 바꿔야 작은 글자(농심 RED FORCE)가 뭉치지 않음
-  function tint(pixels, t) {
-    const tc = rgbOf(t);
-    if (!/HLE|KT|NS/.test(t.id)) {
-      for (let a = 0; a < pixels.length; a += 4) for (let k = 0; k < 3; k++) pixels[a + k] = tc[k];
-      return;
-    }
-    const top = (a) => Math.max(pixels[a], pixels[a + 1], pixels[a + 2]),
-      sat = (a, m) => (m ? (m - Math.min(pixels[a], pixels[a + 1], pixels[a + 2])) / m : 0);
-    let full = 1;
-    for (let a = 0; a < pixels.length; a += 4) {
-      const m = top(a);
-      if (pixels[a + 3] > 250 && m > full && sat(a, m) > 0.6) full = m;
-    }
-    for (let a = 0; a < pixels.length; a += 4) {
-      const m = top(a),
-        s = clamp01((sat(a, m) - 0.3) / 0.3),
-        lit = Math.min(1, m / (full * 0.85));
-      if (s) for (let k = 0; k < 3; k++) pixels[a + k] += (tc[k] * lit - pixels[a + k]) * s;
-    }
-  }
   function bake(im, t) {
-    const g = canvas2d(),
-      h = (t.crop[1] - t.crop[0]) * im.height,
-      scale = Math.min((586 * FINE) / im.width, (290 * FINE) / h),
-      w = im.width * scale;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(im, 0, im.height * t.crop[0], im.width, h, (W - w) / 2, (H - h * scale) / 2, w, h * scale);
+    const g = place(im, t);
     const pixels = g.getImageData(0, 0, W, H).data,
       N = W * H;
     tint(pixels, t);

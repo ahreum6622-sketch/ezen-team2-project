@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { asset } from '../asset.js';
 import { RANKING, GAMES } from '../data/ranking.js';
 import { TEAMS } from '../data/teams.js';
-import { createLogoCard } from '../engine/logoCard.js';
+import { createLogoCard, flatLogo } from '../engine/logoCard.js';
 import { usePenta } from '../context/PentaContext.jsx';
 import css from './Ranking.module.css';
 
@@ -22,6 +22,27 @@ const gapText = (t, i) => {
 };
 
 const TILT = 0.5; // 카드가 기울고 로고가 움직이는 정도. 1이면 예전 크기(가로 19도 · 세로 16도)
+
+// 입체 로고 대신 보여 주는 평평한 로고. 팀 색을 입힌 그림이 준비되면 바뀌고, 만들지 못하면 원본 그림
+function FlatLogo({ team }) {
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    if (!team) {
+      setSrc(LCK.image);
+      return;
+    }
+    let alive = true;
+    const image = logoOf(team);
+    flatLogo({ ...team, image }).then(
+      (url) => alive && setSrc(url),
+      () => alive && setSrc(image),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [team]);
+  return src && <img className={css.flat} src={src} alt="" />;
+}
 
 // LCK 순위. 위쪽 카드는 기울이면 로고가 입체로 움직이고, 아래 목록을 누르면 그 팀 카드로 바뀝니다.
 export default function Ranking() {
@@ -147,7 +168,7 @@ export default function Ranking() {
               <span className={css.holo}>{selected?.id ?? 'LCK'}</span>
               {selected && <small>LCK</small>}
             </div>
-            {noWebGL && <img className={css.flat} src={selected ? logoOf(selected) : LCK.image} alt="" />}
+            {noWebGL && <FlatLogo team={selected} />}
             <canvas
               ref={canvasRef}
               className={css.logo}
