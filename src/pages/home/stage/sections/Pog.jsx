@@ -15,6 +15,7 @@ const LOGOS = FLOW_LOGOS.map(([team, w, h]) => {
   loop += w + GAP;
   return { team, x, w, h };
 });
+const wrap = (x) => ((x % loop) + loop) % loop; // 한 바퀴 안의 자리로
 const startOf = (i) => LOGOS.find((l) => l.team === POG[i].team).x;
 const logo = (name) => asset(`images/logos/pog-flow/${name}.webp`);
 const hasColor = (team) => POG.some((p) => p.team === team);
@@ -23,11 +24,11 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 // POG. 이름을 누르면 사진, 기록, 팀 로고가 그 선수 것으로 바뀜. 누르기 전에는 일정 시간마다 다음 선수로 넘어감.
 export default function Pog() {
   const [index, setIndex] = useState(0);
-  const [lit, setLit] = useState(POG[0].team); // 색이 켜진 팀 로고. 지나가는 동안은 null(전부 회색)
   const [picked, setPicked] = useState(false); // 직접 고르면 자동으로 넘기지 않음
   const [seen, setSeen] = useState(false); // 화면에 보일 때만 움직임
   const sectionRef = useRef(null);
   const stripRef = useRef(null);
+  const lit = POG[index].team; // 색이 켜진 팀 로고. 선수가 바뀌면 바로 같이 바뀜
   const flow = useRef({ off: 0, glide: null, rest: POG_MOTION.stay });
 
   const show = (i) => {
@@ -38,11 +39,10 @@ export default function Pog() {
     if (reducedMotion()) {
       f.off = to;
       stripRef.current.style.transform = `translate3d(${-to}px, 0, 0)`;
-      setLit(POG[i].team);
       return;
     }
-    setLit(null);
-    f.glide = { team: POG[i].team, from: f.off, dist: (to - f.off + loop) % loop, t: 0 };
+    const ahead = wrap(to - f.off);
+    f.glide = { from: f.off, dist: ahead > loop / 2 ? ahead - loop : ahead, t: 0 }; // 가까운 쪽으로 돎
   };
 
   useEffect(() => {
@@ -69,11 +69,7 @@ export default function Pog() {
       if (f.glide) {
         const g = f.glide;
         g.t = Math.min(1, g.t + dt / POG_MOTION.glide);
-        f.off = (g.from + g.dist * (1 - (1 - g.t) ** 4 * (1 + 4 * g.t))) % loop;
-        if (g.t > 0.72 && g.team) {
-          setLit(g.team);
-          g.team = null;
-        }
+        f.off = wrap(g.from + g.dist * (1 - (1 - g.t) ** 4 * (1 + 4 * g.t)));
         if (g.t === 1) {
           f.glide = null;
           f.rest = POG_MOTION.stay;

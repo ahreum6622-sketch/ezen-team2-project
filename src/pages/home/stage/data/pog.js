@@ -25,7 +25,7 @@ export const FLOW_LOGOS = [
 // 움직이는 속도(초). 여기만 바꾸면 됨
 export const POG_MOTION = {
   next: 4.5, // 다음 선수로 넘어가는 간격
-  glide: 1.2, // 고른 팀 로고가 맨 앞으로 오는 시간
+  glide: 0.6, // 고른 팀 로고가 맨 앞으로 오는 시간
   stay: 1.2, // 도착한 뒤 멈춰 있는 시간
   loop: 30, // 로고 줄이 한 바퀴 도는 시간
 };
