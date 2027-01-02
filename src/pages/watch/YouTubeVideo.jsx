@@ -43,7 +43,7 @@ export default function YouTubeVideo({ yt, start, paused, muted, onTime, onEnd, 
         },
       })
     }).catch(fail)
-    const tick = setInterval(() => { const s = player.current?.getCurrentTime?.(); if (s && !now.current.paused) now.current.onTime(s) }, 250)
+    const tick = setInterval(() => { const s = player.current?.getCurrentTime?.(); if (s && !now.current.paused) now.current.onTime(s, player.current.getDuration?.()) }, 250)
     return () => { off = true; clearTimeout(wait); clearTimeout(reveal); clearInterval(tick); player.current = null; try { p?.destroy() } catch { /* 이미 없어진 플레이어 */ } }
   }, [yt])
   useEffect(() => { const p = player.current; if (p) { if (paused) p.pauseVideo(); else p.playVideo() } }, [paused])

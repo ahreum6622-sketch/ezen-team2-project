@@ -39,7 +39,7 @@ export function TabBar() {
         {item(TABS[1])}
         <div className="tabbar-center">
           <button className="tabbar-poro" onClick={() => setChat(true)} aria-label={t('poro.open')} aria-haspopup="dialog">
-            <img src={img('chat/p-mark.svg')} alt="" />
+            <i style={{ '--ic': `url("${new URL(img('chat/p-mark.svg'), document.baseURI).href}")` }} />
           </button>
         </div>
         {item(TABS[2])}

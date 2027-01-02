@@ -35,6 +35,7 @@
 
 /* 영상 제목 (세 탭의 높이가 모두 같아요: 줄 3px + 제목 한 줄 + 설명 한 줄) */
 .wt-info { position: relative; padding: 20px 20px 0; border-top: 3px solid var(--live); }
+.wt-info.no-bar { border-top-color: transparent; } /* 유튜브 영상: 재생바 없음 (높이는 그대로) */
 .wt-info h1, .wt-info p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wt-info h1 { font-size: 20px; font-weight: 600; line-height: 1.3; color: #f5f5f5; }
 .wt-info p { margin-top: 8px; font-size: 12px; line-height: 1.3; color: #9f9f9f; }
@@ -90,7 +91,7 @@
 /* 채팅: 닉네임 바로 뒤 16px 띄고 글이 이어져요 (피그마 '와치 수정함'. 닉네임이 너무 길면 …) */
 .wt-livebox > .wt-chat-box { flex: 1; min-height: 20px; margin: 6px 25px 0; overflow: hidden; }
 .wt-chat-win { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
-.wt-chat { flex: none; display: grid; row-gap: 12px; }
+.wt-chat { flex: none; display: grid; row-gap: var(--gap, 12px); }
 .wt-chat li { display: flex; column-gap: 16px; align-items: center; min-height: 20px; font-size: 14px; line-height: 20px; }
 .wt-chat li b { flex: none; max-width: 50%; display: flex; align-items: center; gap: 4px; font-weight: 500; white-space: nowrap; color: #9f9f9f; }
 .wt-chat li b > .wt-nick { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -105,7 +106,7 @@
 .wt-chat.roll.has-out { animation: wt-roll 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .wt-chat.roll.has-out li:first-child { animation: wt-out 0.45s both; }
 .wt-chat.roll li:last-child { animation: wt-in 0.45s both; }
-@keyframes wt-roll { from { transform: translateY(32px); } }
+@keyframes wt-roll { from { transform: translateY(calc(20px + var(--gap, 12px))); } }
 @keyframes wt-out { to { opacity: 0; } }
 @keyframes wt-in { from { opacity: 0; } }
 

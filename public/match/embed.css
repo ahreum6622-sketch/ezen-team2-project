@@ -55,8 +55,32 @@ section { gap: var(--rule-title-gap); }
 .detail.result .pogcard > img[src$="/wm-gen.webp"] { left: 28px !important; top: 25px !important; width: 162px !important; height: 137px !important; }
 .poster, .mcard, .statcard { padding: var(--rule-card-pad); }
 .lineup { padding: var(--rule-card-pad) var(--rule-card-pad) 6px; }
-.statcard .slogos { padding: 0 47px; }
-.lineup .slogos { padding: 0 46px; }
+/* 경기 상세의 팀 로고: 크게, 서로 가깝게. 크게 보여도 선명하게 앱 공통 로고(public/images/logos)를 써요 */
+.detail .slogos { justify-content: center; gap: 40px; height: 64px; padding: 0; }
+.detail .statcard .slogos { margin-bottom: 32px; }
+.detail .lineup .slogos { margin-bottom: 20px; }
+.detail .slogos > span { width: 104px; }
+.detail .slogos .ticon { width: 104px !important; height: 64px !important; margin: 0 !important; }
+.detail .slogos .ticon > span { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+.vsrow { padding: 0 32px; }
+.vsrow > span { width: 150px; }
+.vsrow .biglogo { left: 0 !important; top: 0 !important; width: 150px !important; height: 84px !important; translate: none !important; }
+:is(.detail .slogos, .vsrow) img { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain; }
+:is(.detail .slogos, .vsrow) img[src*='-t1.png'] { content: url(../images/logos/t1.png); }
+:is(.detail .slogos, .vsrow) img[src*='-gen.png'] { content: url(../images/logos/gen.png); }
+:is(.detail .slogos, .vsrow) img[src*='team-dk.png'] { content: url(../images/logos/dk.png); }
+:is(.detail .slogos, .vsrow) img[src*='-hle.png'] { content: url(../images/logos/hle.png); }
+:is(.detail .slogos, .vsrow) img[src*='-kt.png'] { content: url(../images/logos/kt.png); }
+:is(.detail .slogos, .vsrow) img[src*='-drx.png'] { content: url(../images/logos/drx.png); }
+:is(.detail .slogos, .vsrow) img[src*='-ns.png'] { content: url(../images/logos/ns.png); }
+:is(.detail .slogos, .vsrow) img[src*='-bro.png'] { content: url(../images/logos/bro.png); }
+:is(.detail .slogos, .vsrow) img[src*='-dns.png'] { content: url(../images/logos/dns.png); }
+:is(.detail .slogos, .vsrow) img[src*='-bnk.png'] { content: url(../images/logos/bfx.png); }
+/* 로고 아래 작은 글씨(ROLSTER · KIWOOM · Hanwha Life)는 전처럼 잘라서 그림만 보여요 */
+.detail .slogos .ticon > span, .vsrow .biglogo { overflow: hidden; }
+:is(.detail .slogos, .vsrow) img[src*='-kt.png'] { height: 143% !important; object-position: top; }
+:is(.detail .slogos, .vsrow) img[src*='-drx.png'] { height: 124% !important; object-position: top; }
+:is(.detail .slogos, .vsrow) img[src*='-hle.png'] { top: 18% !important; object-position: top; clip-path: inset(0 0 37% 0); }
 /* 가장 작은 글자 12 (LIVE · 예정 배지만 10) */
 .teampoints small, .teampoints strong, .sets li, .pname > span { font-size: var(--rule-min); line-height: 16px; }
 
@@ -64,7 +88,7 @@ section { gap: var(--rule-title-gap); }
 /* 선수 순위: 응원팀 선수 사진 125×150, 옆으로 밀어서 봐요 (마우스로 끄는 부분은 embed.js) */
 .playerrank .rhead small { display: none; }
 .teamrank .rhead small { font-size: 14px; font-weight: 500; }
-.teampoints { justify-content: flex-start; gap: 15px; margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.teampoints { justify-content: flex-start; gap: 8px; margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .teampoints::-webkit-scrollbar { display: none; }
 .teampoints.drag { cursor: grabbing; user-select: none; }
 .teampoints.drag li { opacity: 1 !important; }

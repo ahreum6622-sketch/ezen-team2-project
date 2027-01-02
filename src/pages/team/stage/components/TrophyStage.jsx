@@ -69,8 +69,8 @@ function Cup({ team, index, zoom }) {
     <>
       <span className={`tro-word ${key}`}>{word}</span>
       <div
-        className="tro-cup"
-        style={{ left: (430 - w) / 2, top, width: w, height: h, opacity: years.length ? undefined : 0.35 }}
+        className={years.length ? 'tro-cup' : 'tro-cup yet'}
+        style={{ left: (430 - w) / 2, top, width: w, height: h }}
       >
         <img src={src} alt="" />
         {/* 금속에 비친 빛줄기. 트로피 모양으로 오려서 그 위로만 지나감 */}

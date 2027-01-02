@@ -7,8 +7,8 @@
 .my-edit::after { content: ''; position: absolute; inset: -9px; } /* 버튼이 작아져서 눌리는 자리만 넓혀요 */
 .my-edit > span { transform: scale(0.79); } /* 연필 15 → 11.84 */
 .my-profile > div { flex: 1; min-width: 0; }
-.my-nick { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; font-weight: 600; line-height: 1.3; }
-.my-cheer { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.5; }
+.my-nick { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.my-cheer { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 14px; line-height: 1.5; }
 .my-cheer .logo-3d, .my-cheer .team-logo { margin: 0 -2px 0 4px; } /* 로고를 오른쪽으로 4px, 글자와는 6px 간격 */
 .my-cheer .logo-3d { width: 24px; height: auto; flex: none; }
 .my-cheer .logo-3d-gen { width: 18px; }

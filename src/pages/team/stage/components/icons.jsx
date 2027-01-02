@@ -50,9 +50,11 @@ export const DownIcon = ({ up }) => (
     <path d="M4.5 6.25L8 9.75L11.5 6.25" />
   </svg>
 );
+/* 상단바의 종과 같은 모양 (src/components/Icon.jsx 의 bell) */
 export const AlarmIcon = ({ on }) => (
-  <svg {...icon(16, LINE)} strokeWidth="1.333" fill={on ? 'currentColor' : 'none'}>
-    <path d="M4 6.666a4 4 0 0 1 8 0v2.667l1 2H3l1-2V6.666ZM6.666 13.334h2.667" />
+  <svg {...icon(24, LINE)} width="18" height="18" strokeWidth="1.8">
+    <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" fill={on ? 'currentColor' : 'none'} />
+    <path d="M10 20.5a2 2 0 0 0 4 0" />
   </svg>
 );
 export const NextIcon = () => (
