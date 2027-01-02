@@ -1189,7 +1189,7 @@ const BASE = (d, h, t, land, ht, hlen) => {
     el: (FLOAT.el + (o.el ?? 0)) * rest,
     roll: (FLOAT.roll + (o.roll ?? 0)) * rest,
     az: (o.az ?? 0) * rest,
-    bg: [1 - ss(e, 0.06, 0.34), e, f.lift ? 1 - ss(e, 0.002, 0.042) : 1 - ss(e, 0.015, 0.16)],
+    bg: [1 - ss(e, 0.06, 0.34), e, f.lift ? 1 - ss(e, 0.002, 0.042) : 1 - ss(e, 0.002, 0.16)],
     ll: ss(e, 0.3, 0.95),
     tier: light(sat((d - 0.5) / 0.5), h2).tier,
     rim: (1 + 0.3 * rest) * mix(1, k.rim ?? 1, w),

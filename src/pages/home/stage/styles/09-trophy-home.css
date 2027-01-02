@@ -701,7 +701,7 @@ body.tools-open .flow {
 }
 .hft {
   z-index: 16;
-  transform: translateY(calc(var(--he, 0) * -1100px));
+  transform: translateY(calc(var(--he, 0) * 130px)); /* 내려갈 때 트로피와 같은 방향으로 살짝 가라앉으며 사라짐 */
 }
 #phero:not(.is-stage) :is(.hbt, .hft) {
   visibility: hidden;
