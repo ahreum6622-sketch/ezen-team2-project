@@ -143,6 +143,9 @@
 .ncf:not(.on) > .ncface.back,
 .ncf.on > .ncfront {
   pointer-events: none;
+  /* 다 돌아간 뒤에는 뒤쪽 면을 아예 숨김: 휴대폰에서 반대쪽 면이 비쳐 보이지 않게 */
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
 }
 @media (prefers-reduced-motion: reduce) {
   .ncf {
